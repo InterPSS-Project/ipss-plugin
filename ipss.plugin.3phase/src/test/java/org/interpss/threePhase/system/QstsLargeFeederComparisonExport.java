@@ -14,9 +14,9 @@ import java.util.Locale;
 
 import org.interpss.threePhase.dataParser.opendss.OpenDSSDataParser;
 import org.interpss.threePhase.dataParser.opendss.OpenDSSStaticDataParser;
-import org.interpss.threePhase.powerflow.DistributionPostSolveOutputMode;
-import org.interpss.threePhase.powerflow.DistributionPowerFlowAlgorithm;
-import org.interpss.threePhase.powerflow.control.RegulatorControlData;
+import com.interpss.core.threephase.powerflow.DistributionPostSolveOutputMode;
+import com.interpss.core.threephase.powerflow.DistributionPowerFlowAlgorithm;
+import com.interpss.core.threephase.powerflow.control.RegulatorControlData;
 import org.interpss.threePhase.qsts.QstsControlMode;
 import org.interpss.threePhase.qsts.QstsCsvExporter;
 import org.interpss.threePhase.qsts.QstsDevicePowerSample;

@@ -13,7 +13,7 @@ import java.util.logging.Level;
 import org.apache.commons.math3.complex.Complex;
 import org.interpss.IpssCorePlugin;
 import org.interpss.numeric.datatype.Complex3x3;
-import org.interpss.threePhase.basic.LineConfiguration;
+import com.interpss.core.threephase.line.LineConfiguration;
 import com.interpss.dstab.threephase.DStab1PLoad;
 import com.interpss.dstab.threephase.DStab3PBranch;
 import com.interpss.dstab.threephase.DStab3PBus;

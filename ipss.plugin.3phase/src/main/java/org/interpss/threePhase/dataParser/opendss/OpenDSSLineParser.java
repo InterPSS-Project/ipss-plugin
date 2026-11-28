@@ -5,7 +5,7 @@ import java.util.regex.Pattern;
 
 import org.apache.commons.math3.complex.Complex;
 import org.interpss.numeric.datatype.Complex3x3;
-import org.interpss.threePhase.basic.LineConfiguration;
+import com.interpss.core.threephase.line.LineConfiguration;
 import com.interpss.dstab.threephase.DStab3PBranch;
 import com.interpss.dstab.threephase.DStab3PBus;
 import com.interpss.dstab.threephase.DStabNetwork3Phase;

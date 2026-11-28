@@ -10,8 +10,8 @@ import org.interpss.IpssCorePlugin;
 import org.interpss.fadapter.psse.PSSEMultiFileLoader;
 import org.interpss.numeric.datatype.Complex3x1;
 import org.interpss.threePhase.dataParser.opendss.OpenDSSDataParser;
-import org.interpss.threePhase.powerflow.DistributionPowerFlowAlgorithm;
-import org.interpss.threePhase.powerflow.DistributionPostSolveOutputMode;
+import com.interpss.core.threephase.powerflow.DistributionPowerFlowAlgorithm;
+import com.interpss.core.threephase.powerflow.DistributionPostSolveOutputMode;
 import org.interpss.threePhase.util.ThreePhaseObjectFactory;
 
 import com.interpss.core.aclf.AclfGenCode;

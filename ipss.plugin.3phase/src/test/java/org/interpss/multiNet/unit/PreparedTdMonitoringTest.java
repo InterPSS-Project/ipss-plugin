@@ -27,9 +27,9 @@ import com.interpss.dstab.threephase.DStabNetwork3Phase;
 import org.interpss.threePhase.dynamic.algo.DynamicEventProcessor3Phase;
 import com.interpss.dstab.threephase.impl.DStabNetwork3phaseImpl;
 import com.interpss.dstab.threephase.model.impl.SinglePhaseACMotor;
-import org.interpss.threePhase.powerflow.DistributionPowerFlowAlgorithm;
+import com.interpss.core.threephase.powerflow.DistributionPowerFlowAlgorithm;
 import org.interpss.threePhase.powerflow.impl.DistPowerFlowOutFunc;
-import org.interpss.threePhase.powerflow.impl.DistributionPowerFlowAlgorithmImpl;
+import com.interpss.core.threephase.powerflow.impl.DistributionPowerFlowAlgorithmImpl;
 import org.interpss.threePhase.util.ThreePhaseObjectFactory;
 import org.junit.jupiter.api.Test;
 

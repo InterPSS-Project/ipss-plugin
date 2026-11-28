@@ -28,7 +28,7 @@ import org.interpss.threePhase.dataParser.opendss.OpenDSSDataParser;
 import com.interpss.dstab.threephase.DStabNetwork3Phase;
 import org.interpss.threePhase.dynamic.algo.DynamicEventProcessor3Phase;
 import com.interpss.dstab.threephase.model.DynLoadModel3Phase;
-import org.interpss.threePhase.powerflow.DistributionPowerFlowAlgorithm;
+import com.interpss.core.threephase.powerflow.DistributionPowerFlowAlgorithm;
 import org.interpss.threePhase.powerflow.impl.DistPowerFlowOutFunc;
 import org.interpss.threePhase.util.ThreePhaseAclfOutFunc;
 import org.interpss.threePhase.util.ThreePhaseObjectFactory;

@@ -19,7 +19,7 @@ import org.interpss.threePhase.qsts.QstsInverterAdapterStore;
 import org.interpss.threePhase.qsts.QstsLoadBaseState;
 import org.interpss.threePhase.qsts.QstsLoadStateStore;
 import org.interpss.threePhase.qsts.QstsStorageStateStore;
-import org.interpss.threePhase.powerflow.control.InverterControlData;
+import com.interpss.core.threephase.powerflow.control.InverterControlData;
 
 public class OpenDSSTimeSeriesData {
 	private final OpenDSSShapeRegistry shapeRegistry = new OpenDSSShapeRegistry();

@@ -11,12 +11,12 @@ import java.util.Map;
 
 import org.interpss.threePhase.dataParser.opendss.OpenDSSDataParser;
 import org.interpss.threePhase.dataParser.opendss.OpenDSSStaticDataParser;
-import org.interpss.threePhase.powerflow.DistributionPowerFlowAlgorithm;
-import org.interpss.threePhase.powerflow.DistributionPowerFlowOptions;
-import org.interpss.threePhase.powerflow.control.CapacitorControlData;
-import org.interpss.threePhase.powerflow.control.CapacitorControlData.ControlType;
-import org.interpss.threePhase.powerflow.control.CapacitorControlData.PhaseSelection;
-import org.interpss.threePhase.powerflow.control.RegulatorControlData;
+import com.interpss.core.threephase.powerflow.DistributionPowerFlowAlgorithm;
+import com.interpss.core.threephase.powerflow.DistributionPowerFlowOptions;
+import com.interpss.core.threephase.powerflow.control.CapacitorControlData;
+import com.interpss.core.threephase.powerflow.control.CapacitorControlData.ControlType;
+import com.interpss.core.threephase.powerflow.control.CapacitorControlData.PhaseSelection;
+import com.interpss.core.threephase.powerflow.control.RegulatorControlData;
 import org.interpss.threePhase.qsts.QstsBusVoltageSample;
 import org.interpss.threePhase.qsts.QstsControlMode;
 import org.interpss.threePhase.qsts.QstsMode;

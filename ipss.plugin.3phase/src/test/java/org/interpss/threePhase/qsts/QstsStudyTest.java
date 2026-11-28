@@ -12,11 +12,11 @@ import org.apache.commons.math3.complex.Complex;
 import org.interpss.numeric.datatype.Complex3x1;
 import org.interpss.numeric.datatype.Complex3x3;
 import org.interpss.numeric.datatype.Unit.UnitType;
-import org.interpss.threePhase.powerflow.DistributionPFMethod;
-import org.interpss.threePhase.powerflow.DistributionPowerFlowAlgorithm;
-import org.interpss.threePhase.powerflow.control.CapacitorControlData;
-import org.interpss.threePhase.powerflow.control.InverterControlData;
-import org.interpss.threePhase.powerflow.control.RegulatorControlData;
+import com.interpss.core.threephase.powerflow.DistributionPFMethod;
+import com.interpss.core.threephase.powerflow.DistributionPowerFlowAlgorithm;
+import com.interpss.core.threephase.powerflow.control.CapacitorControlData;
+import com.interpss.core.threephase.powerflow.control.InverterControlData;
+import com.interpss.core.threephase.powerflow.control.RegulatorControlData;
 import org.interpss.threePhase.util.ThreePhaseObjectFactory;
 import org.junit.jupiter.api.Test;
 
@@ -907,7 +907,7 @@ public class QstsStudyTest {
 		}
 
 		@Override
-		public org.interpss.threePhase.powerflow.control.InverterControlModel.InverterControlResult apply(
+		public com.interpss.core.threephase.powerflow.control.InverterControlModel.InverterControlResult apply(
 				InverterControlData control, QstsStepContext context, double networkBaseKva) {
 			applyCount++;
 			return super.apply(control, context, networkBaseKva);

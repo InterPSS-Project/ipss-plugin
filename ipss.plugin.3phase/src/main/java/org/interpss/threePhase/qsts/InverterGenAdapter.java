@@ -7,9 +7,9 @@ import java.util.Map;
 import org.apache.commons.math3.complex.Complex;
 import org.interpss.numeric.datatype.Complex3x1;
 import org.interpss.numeric.datatype.Unit.UnitType;
-import org.interpss.threePhase.powerflow.control.InverterControlData;
-import org.interpss.threePhase.powerflow.control.InverterControlModel;
-import org.interpss.threePhase.powerflow.control.InverterControlModel.InverterControlResult;
+import com.interpss.core.threephase.powerflow.control.InverterControlData;
+import com.interpss.core.threephase.powerflow.control.InverterControlModel;
+import com.interpss.core.threephase.powerflow.control.InverterControlModel.InverterControlResult;
 
 public class InverterGenAdapter {
 	private final com.interpss.core.threephase.AclfGen3Phase generator;

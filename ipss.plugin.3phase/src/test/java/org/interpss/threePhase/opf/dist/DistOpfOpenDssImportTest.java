@@ -13,7 +13,7 @@ import org.interpss.threePhase.dataParser.opendss.OpenDSSDataParser;
 import com.interpss.dstab.threephase.DStabNetwork3Phase;
 import org.interpss.threePhase.opf.dist.model.DistOpfModelData;
 import org.interpss.threePhase.opf.dist.model.DistOpfModelDataExtractor;
-import org.interpss.threePhase.powerflow.DistributionPowerFlowAlgorithm;
+import com.interpss.core.threephase.powerflow.DistributionPowerFlowAlgorithm;
 import org.interpss.threePhase.util.ThreePhaseObjectFactory;
 import org.junit.jupiter.api.Test;
 

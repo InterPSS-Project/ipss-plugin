@@ -10,7 +10,7 @@ import org.interpss.numeric.datatype.Complex3x1;
 import com.interpss.dstab.threephase.DStab3PBus;
 import org.interpss.threePhase.dataParser.opendss.OpenDSSDataParser;
 import com.interpss.dstab.threephase.DStabNetwork3Phase;
-import org.interpss.threePhase.powerflow.DistributionPowerFlowAlgorithm;
+import com.interpss.core.threephase.powerflow.DistributionPowerFlowAlgorithm;
 import org.interpss.threePhase.powerflow.impl.DistPowerFlowOutFunc;
 import org.interpss.threePhase.util.ThreePhaseObjectFactory;
 import org.junit.jupiter.api.Test;

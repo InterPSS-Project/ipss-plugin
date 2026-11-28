@@ -19,8 +19,8 @@ import com.interpss.dstab.threephase.model.impl.DStabGen3PhaseAdapterImpl;
 
 import org.interpss.threePhase.opf.dist.DistOpfAlgorithm;
 import org.interpss.threePhase.opf.dist.impl.DistOpfAlgorithmImpl;
-import org.interpss.threePhase.powerflow.DistributionPowerFlowAlgorithm;
-import org.interpss.threePhase.powerflow.impl.DistributionPowerFlowAlgorithmImpl;
+import com.interpss.core.threephase.powerflow.DistributionPowerFlowAlgorithm;
+import com.interpss.core.threephase.powerflow.impl.DistributionPowerFlowAlgorithmImpl;
 import org.interpss.threePhase.qsts.QstsScheduleData;
 import org.interpss.threePhase.qsts.QstsStudy;
 
@@ -123,19 +123,12 @@ public class ThreePhaseObjectFactory {
 	}
 
 	public static DistributionPowerFlowAlgorithm createDistPowerFlowAlgorithm(INetwork3Phase net){
-		if (net == null) {
-			throw new IllegalArgumentException("Network must implement INetwork3Phase: null");
-		}
-		return new DistributionPowerFlowAlgorithmImpl(net);
-	}
+        return com.interpss.core.threephase.ThreePhaseObjectFactory.createDistPowerFlowAlgorithm(net);
+    }
 
-	public static DistributionPowerFlowAlgorithm createDistPowerFlowAlgorithm(Object net){
-		if (!(net instanceof INetwork3Phase)) {
-			throw new IllegalArgumentException("Network must implement INetwork3Phase: "
-					+ (net == null ? "null" : net.getClass().getName()));
-		}
-		return createDistPowerFlowAlgorithm((INetwork3Phase) net);
-	}
+    public static DistributionPowerFlowAlgorithm createDistPowerFlowAlgorithm(Object net){
+        return com.interpss.core.threephase.ThreePhaseObjectFactory.createDistPowerFlowAlgorithm(net);
+    }
 
 	public static DistOpfAlgorithm createDistOpfAlgorithm(INetwork3Phase net){
 		return new DistOpfAlgorithmImpl(net);

@@ -22,7 +22,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.interpss.numeric.datatype.Complex3x3;
 import org.interpss.numeric.datatype.Unit.UnitType;
-import org.interpss.threePhase.basic.LineConfiguration;
+import com.interpss.core.threephase.line.LineConfiguration;
 import com.interpss.dstab.threephase.DStab1PLoad;
 import com.interpss.dstab.threephase.DStab3PBranch;
 import com.interpss.dstab.threephase.DStab3PBus;
@@ -31,9 +31,9 @@ import org.interpss.threePhase.dataParser.opendss.timeseries.OpenDSSLoadShapePar
 import org.interpss.threePhase.dataParser.opendss.timeseries.OpenDSSTemperatureShapeParser;
 import org.interpss.threePhase.dataParser.opendss.timeseries.OpenDSSTimeSeriesData;
 import com.interpss.dstab.threephase.DStabNetwork3Phase;
-import org.interpss.threePhase.powerflow.control.CapacitorControlData;
-import org.interpss.threePhase.powerflow.control.InverterControlData;
-import org.interpss.threePhase.powerflow.control.RegulatorControlData;
+import com.interpss.core.threephase.powerflow.control.CapacitorControlData;
+import com.interpss.core.threephase.powerflow.control.InverterControlData;
+import com.interpss.core.threephase.powerflow.control.RegulatorControlData;
 import org.interpss.threePhase.util.ThreePhaseObjectFactory;
 
 import com.interpss.core.aclf.AclfBranch;

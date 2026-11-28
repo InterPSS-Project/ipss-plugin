@@ -6,8 +6,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-import org.interpss.threePhase.powerflow.control.InverterControlData;
-import org.interpss.threePhase.powerflow.control.InverterControlData.ControlMode;
+import com.interpss.core.threephase.powerflow.control.InverterControlData;
+import com.interpss.core.threephase.powerflow.control.InverterControlData.ControlMode;
 import org.interpss.threePhase.dataParser.opendss.timeseries.OpenDSSGeneratorModel;
 import org.interpss.threePhase.dataParser.opendss.timeseries.OpenDSSParserDiagnostic;
 import org.interpss.threePhase.dataParser.opendss.timeseries.OpenDSSParserDiagnostic.Severity;
