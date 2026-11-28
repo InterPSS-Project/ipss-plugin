@@ -125,7 +125,8 @@ public class Chvdc2TerminalReferenceTest extends CorePluginTestSetup {
         boolean faultEnabled=true;
         final double[] states,boundary=new double[10];
         Recorder(com.interpss.dstab.algo.DynamicSimuAlgorithm a,Chvdc2NetworkPreparation.Binding b,Chvdc2TerminalPorts p){algorithm=a;binding=b;ports=p;states=new double[b.runtime().staggeredStateCount()];}
-        void before(double time){if(enabled&&(Math.abs(time-.05)<1e-9||Math.abs(time-.1)<1e-9))capture(time);}
+        boolean scheduledEvent(double time){return faultEnabled&&(Math.abs(time-.05)<1e-9||Math.abs(time-.1)<1e-9);}
+        void before(double time){if(enabled&&scheduledEvent(time))capture(time);}
         void capture(double time){
             var r=ports.rectifierPort().getDStabBus().getVoltage();var i=ports.inverterPort().getDStabBus().getVoltage();
             // Compare the actual published terminal injection, not a fresh electrical-history evaluation.
@@ -139,9 +140,18 @@ public class Chvdc2TerminalReferenceTest extends CorePluginTestSetup {
         }
     }
     private static final class Ordinary extends DefaultDynamicSimulationSolver {
-        final Recorder r;Ordinary(Recorder r){super(r.algorithm);this.r=r;converge_tol=1e-10;setMaxIterationTimes(50);}
-        @Override public void beforeStep(double time)throws DStabSimuException{r.before(time);super.beforeStep(time);}
-        @Override public boolean networkSolutionStep()throws DStabSimuException{r.networkSolves++;boolean ok=super.networkSolutionStep();if(ok&&r.enabled&&"INITIAL".equals(networkSolutionStage))r.capture(dstabAlgo.getSimuTime());return ok;}
+        final Recorder r;Ordinary(Recorder r){
+            super(r.algorithm);this.r=r;converge_tol=1e-10;setMaxIterationTimes(50);
+            // Exact-event stepping performs multiple beforeStep/INITIAL calls at one
+            // timestamp. Only the converged observer limits are reference observations.
+            setEventBoundaryObserver((time,left)->{if(r.enabled)r.capture(time);});
+        }
+        @Override public boolean networkSolutionStep()throws DStabSimuException{
+            r.networkSolves++;boolean ok=super.networkSolutionStep();
+            double time=dstabAlgo.getSimuTime();
+            if(ok&&r.enabled&&"INITIAL".equals(networkSolutionStage)&&!r.scheduledEvent(time))r.capture(time);
+            return ok;
+        }
     }
     private static final class Shared extends StaggeredEulerSolver {
         final Recorder r;Shared(Recorder r){super(r.algorithm);this.r=r;converge_tol=1e-10;setMaxIterationTimes(50);setReuseNetworkEndpoint(false);}
@@ -248,6 +258,11 @@ public class Chvdc2TerminalReferenceTest extends CorePluginTestSetup {
         try{while(a.getSimuTime()<.5-h/2)if(!a.solveDEqnStep(true))throw new IllegalStateException("Attached network step did not converge");recorder.capture(a.getSimuTime());}
         catch(Exception failure){stopped=failure;}
         Path output=Files.createTempDirectory(Files.createDirectories(Path.of(localSteps>1?"../target/chvdc2-terminal-local-reference":"../target/chvdc2-terminal-reference")),staggered?"staggered-":"euler-");
+        // Diagnose cardinality before indexing either complete trace. Do not trim
+        // extra observations or discard reference rows to manufacture alignment.
+        assertTrue(recorder.rows.size()<=reference.size(),
+                "Recorded "+recorder.rows.size()+" observations for "+reference.size()+" reference rows");
+        if(stopped==null)assertEquals(reference.size(),recorder.rows.size(),"Complete event-side observation grid");
         int channels=10+recorder.states.length;
         double[] maximum=new double[channels],times=new double[channels];int duplicates=0,step=0;
         double[] referenceMin=new double[channels],referenceMax=new double[channels];
@@ -424,7 +439,7 @@ public class Chvdc2TerminalReferenceTest extends CorePluginTestSetup {
         if(stopped!=null){report.put("stopped_time_s",a.getSimuTime());report.put("failure",stopped.toString());}
         try(var w=BenchmarkOutputGuard.newWriter(output.resolve("comparison.json"),20000)){JSON.writerWithDefaultPrettyPrinter().writeValue(w,report);}
         if(stopped!=null)throw stopped;
-        assertEquals(reference.size(),recorder.rows.size());assertEquals(2,duplicates);
+        assertEquals(reference.size(),recorder.rows.size());assertEquals(recorder.faultEnabled?2:0,duplicates);
         if(recorder.faultEnabled)assertEquals((int)Math.round(.05/h)+1,periodSamples[1],
                 "Fault-on count includes application-right and clearing-left samples");
         else assertEquals(0,periodSamples[1]);
