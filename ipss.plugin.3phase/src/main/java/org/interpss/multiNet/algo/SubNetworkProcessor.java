@@ -6,7 +6,7 @@ import java.util.Hashtable;
 import java.util.List;
 
 import org.apache.commons.math3.complex.Complex;
-import org.interpss.threePhase.dynamic.DStabNetwork3Phase;
+import com.interpss.dstab.threephase.DStabNetwork3Phase;
 import org.interpss.threePhase.util.ThreePhaseObjectFactory;
 
 import com.interpss.common.exp.InterpssException;

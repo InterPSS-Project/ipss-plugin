@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import org.apache.commons.math3.complex.Complex;
 import org.interpss.IpssCorePlugin;
 import org.interpss.numeric.datatype.Complex3x1;
-import org.interpss.threePhase.dynamic.impl.DStabNetwork3phaseImpl;
+import com.interpss.dstab.threephase.impl.DStabNetwork3phaseImpl;
 import org.interpss.threePhase.model.TestSinglePhaseACMotorModel;
 import org.interpss.threePhase.util.ThreePhaseObjectFactory;
 import org.junit.jupiter.api.Test;

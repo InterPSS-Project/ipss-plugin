@@ -75,7 +75,7 @@ public class Cmldblu1CompressorLifecycleTest {
         return rows;
     }
     static Stream<Arguments> methods() { return Stream.of(.0005,.00025).flatMap(h->Stream.of(false,true).map(s->Arguments.of(h,s))); }
-    private static void input(org.interpss.dstab.dynLoad.impl.Cmldblu1Model model, Map<String,Double> row) {
+    private static void input(com.interpss.dstab.dynLoad.impl.Cmldblu1Model model, Map<String,Double> row) {
         // Published compressor boundary inputs, retained independently of its
         // distribution diagnostic and sensed-voltage differential state.
         model.getLoadBus().setVoltage(new Complex(row.get("VAR117"),0));

@@ -61,7 +61,7 @@ public final class DynamicParameterValidator {
         var uncovered=new TreeMap<String,Integer>();
         var seen=java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<Object,Boolean>());
         for(var bus:network.getBusList()) {
-            if (bus.getInfoOnlyDynModel() instanceof org.interpss.dstab.dynLoad.impl.Cmldblu1Model composite
+            if (bus.getInfoOnlyDynModel() instanceof com.interpss.dstab.dynLoad.impl.Cmldblu1Model composite
                     && seen.add(composite)) {
                 var data=composite.getData();
                 for (int motor=0; motor<3; motor++) {

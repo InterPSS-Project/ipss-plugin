@@ -16,7 +16,7 @@ import org.interpss.multiNet.algo.MultiNetDStabSolverImpl;
 import org.interpss.multiNet.algo.MultiNetDynamicEventProcessor;
 import org.interpss.multiNet.algo.SubNetworkProcessor;
 import org.interpss.numeric.util.PerformanceTimer;
-import org.interpss.threePhase.dynamic.DStabNetwork3Phase;
+import com.interpss.dstab.threephase.DStabNetwork3Phase;
 import org.junit.jupiter.api.Test;
 
 import com.interpss.common.exp.InterpssException;

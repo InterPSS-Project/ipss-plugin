@@ -6,7 +6,7 @@ import java.util.*;
 import org.apache.commons.math3.complex.Complex;
 import org.interpss.IpssCorePlugin;
 import org.interpss.fadapter.psse.dyr.PsseDyrRecordReader;
-import org.interpss.dstab.dynLoad.impl.Cmldblu1Model;
+import com.interpss.dstab.dynLoad.impl.Cmldblu1Model;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -45,9 +45,9 @@ class CompositeInitialVoltageBoundaryTest {
     @Test void omittedTransformerUsesFiniteFeederFloorAndPreservesTheLowVoltageBoundary() throws Exception {
         var context=load(true);
         var parentBefore=context.getDStabilityNet().getDStabBus("Bus2");
-        assertEquals(1,parentBefore.getDynLoadModelList().stream().filter(org.interpss.dstab.dynLoad.impl.IeelLoadModel.class::isInstance).count());
-        var characteristic=(org.interpss.dstab.dynLoad.impl.IeelLoadModel)parentBefore.getDynLoadModelList().stream()
-                .filter(org.interpss.dstab.dynLoad.impl.IeelLoadModel.class::isInstance).findFirst().orElseThrow();
+        assertEquals(1,parentBefore.getDynLoadModelList().stream().filter(com.interpss.dstab.dynLoad.impl.IeelLoadModel.class::isInstance).count());
+        var characteristic=(com.interpss.dstab.dynLoad.impl.IeelLoadModel)parentBefore.getDynLoadModelList().stream()
+                .filter(com.interpss.dstab.dynLoad.impl.IeelLoadModel.class::isInstance).findFirst().orElseThrow();
         assertEquals("2",characteristic.getParentLoad().getId());
         var algorithm=context.getDynSimuAlgorithm();assertTrue(algorithm.getAclfAlgorithm().loadflow());
         var parent=context.getDStabilityNet().getDStabBus("Bus2");
@@ -66,15 +66,15 @@ class CompositeInitialVoltageBoundaryTest {
         assertTrue(loader.getLastDynamicImportReport().isStrictlyComplete(),loader.getLastDynamicImportReport().failureSummary());
         assertEquals(1,loader.getLastDynamicImportReport().count(org.interpss.fadapter.psse.dyr.DynamicModelImportStatus.SKIPPED_LOAD_PRIORITY));
         assertTrue(context.getDStabilityNet().getDStabBus("Bus2").getDynLoadModelList().stream()
-                .noneMatch(org.interpss.dstab.dynLoad.impl.IeelLoadModel.class::isInstance));
+                .noneMatch(com.interpss.dstab.dynLoad.impl.IeelLoadModel.class::isInstance));
     }
 
     @Test void stagedRelayFollowsZoneCompositeSourceIntoItsExpandedDistribution() throws Exception {
         var context=load(false);var parent=context.getDStabilityNet().getDStabBus("Bus2");
         var legacy=(Cmldblu1Model)parent.getInfoOnlyDynModel();
         var constants=Arrays.copyOf(legacy.getLegacyConstants(),133);constants[132]=1;
-        var zone=new org.interpss.dstab.dynLoad.impl.Cmldznu2Model("zone",parent,Set.of("1"),
-                parent.getContributeLoad("1").getLoad(parent.getVoltageMag()),new org.interpss.dstab.dynLoad.Cmldznu2Data(constants));
+        var zone=new com.interpss.dstab.dynLoad.impl.Cmldznu2Model("zone",parent,Set.of("1"),
+                parent.getContributeLoad("1").getLoad(parent.getVoltageMag()),new com.interpss.dstab.dynLoad.Cmldznu2Data(constants));
         parent.setInfoOnlyDynModel(zone);
         var stages=new ArrayList<com.interpss.dstab.relay.model.LoadSheddingStage>();
         stages.add(new com.interpss.dstab.relay.model.LoadSheddingStage(1.1,0,0,.25));
@@ -101,7 +101,7 @@ class CompositeInitialVoltageBoundaryTest {
             source.append("1 /\n");Files.writeString(temp.resolve("zone.dyr"),source);
             var context=new PSSEMultiFileLoader().loadDStab(temp.resolve("low.raw").toString(),temp.resolve("zone.dyr").toString());
             var parent=context.getDStabilityNet().getDStabBus("Bus2");
-            var first=(org.interpss.dstab.dynLoad.impl.Cmldznu2Model)parent.getInfoOnlyDynModel();
+            var first=(com.interpss.dstab.dynLoad.impl.Cmldznu2Model)parent.getInfoOnlyDynModel();
             assertEquals(2,first.getSourceModels().size());
             var one=first.getSourceModels().stream().filter(m->m.getTargetLoadIds().contains("1")).findFirst().orElseThrow();
             var two=first.getSourceModels().stream().filter(m->m.getTargetLoadIds().contains("2")).findFirst().orElseThrow();

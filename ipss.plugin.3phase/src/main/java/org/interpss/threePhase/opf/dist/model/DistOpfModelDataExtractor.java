@@ -17,10 +17,10 @@ import org.interpss.numeric.datatype.Complex3x1;
 import org.interpss.numeric.datatype.Complex3x3;
 import org.interpss.numeric.datatype.LimitType;
 import org.interpss.numeric.datatype.Unit.UnitType;
-import org.interpss.threePhase.basic.dstab.DStab1PLoad;
-import org.interpss.threePhase.basic.dstab.DStab3PBus;
-import org.interpss.threePhase.basic.dstab.DStab3PGen;
-import org.interpss.threePhase.basic.dstab.DStab3PLoad;
+import com.interpss.dstab.threephase.DStab1PLoad;
+import com.interpss.dstab.threephase.DStab3PBus;
+import com.interpss.dstab.threephase.DStab3PGen;
+import com.interpss.dstab.threephase.DStab3PLoad;
 
 import com.interpss.core.aclf.AclfBranch;
 import com.interpss.core.aclf.AclfGen;

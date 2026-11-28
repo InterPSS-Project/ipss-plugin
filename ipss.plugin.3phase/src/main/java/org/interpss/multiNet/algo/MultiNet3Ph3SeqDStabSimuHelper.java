@@ -14,8 +14,8 @@ import org.interpss.numeric.exp.IpssNumericException;
 import org.interpss.numeric.matrix.FullMatrixUtil;
 import org.interpss.numeric.sparse.ISparseEqnComplex;
 import org.interpss.numeric.sparse.ISparseEqnComplexMatrix3x3;
-import org.interpss.threePhase.basic.dstab.DStab3PBus;
-import org.interpss.threePhase.dynamic.DStabNetwork3Phase;
+import com.interpss.dstab.threephase.DStab3PBus;
+import com.interpss.dstab.threephase.DStabNetwork3Phase;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 

@@ -12,7 +12,7 @@ import org.interpss.multiNet.algo.SubNetworkProcessor;
 import org.interpss.multiNet.equivalent.NetworkEquivUtil;
 import org.interpss.multiNet.equivalent.NetworkEquivalent;
 import org.interpss.numeric.matrix.FullMatrixUtil;
-import org.interpss.threePhase.dynamic.DStabNetwork3Phase;
+import com.interpss.dstab.threephase.DStabNetwork3Phase;
 import org.junit.jupiter.api.Test;
 
 import com.interpss.common.exp.InterpssException;

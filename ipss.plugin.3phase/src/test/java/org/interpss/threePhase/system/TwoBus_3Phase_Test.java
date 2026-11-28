@@ -9,11 +9,11 @@ import org.interpss.numeric.datatype.Complex3x3;
 import org.interpss.numeric.datatype.Unit.UnitType;
 import org.interpss.numeric.sparse.ISparseEqnComplexMatrix3x3;
 import org.interpss.numeric.util.NumericUtil;
-import org.interpss.threePhase.basic.dstab.DStab3PBranch;
-import org.interpss.threePhase.basic.dstab.DStab3PBus;
-import org.interpss.threePhase.basic.dstab.DStab3PGen;
-import org.interpss.threePhase.dynamic.DStabNetwork3Phase;
-import org.interpss.threePhase.dynamic.impl.DStabNetwork3phaseImpl;
+import com.interpss.dstab.threephase.DStab3PBranch;
+import com.interpss.dstab.threephase.DStab3PBus;
+import com.interpss.dstab.threephase.DStab3PGen;
+import com.interpss.dstab.threephase.DStabNetwork3Phase;
+import com.interpss.dstab.threephase.impl.DStabNetwork3phaseImpl;
 import org.interpss.threePhase.util.ThreePhaseObjectFactory;
 import org.junit.jupiter.api.Test;
 

@@ -81,7 +81,7 @@ public class DistributedStaticPortLifecycleTest {
   algorithm.setSolver(staggered ? new org.interpss.dstab.algo.StaggeredEulerSolver(algorithm)
           : new org.interpss.dstab.algo.DefaultDynamicSimulationSolver(algorithm));
   check(algorithm.initialization(),"Dynamic initialization");
-  var model=(org.interpss.dstab.dynLoad.impl.Cmldblu1Model)algorithm.getNetwork().getDStabBus("Bus2").getInfoOnlyDynModel();
+  var model=(com.interpss.dstab.dynLoad.impl.Cmldblu1Model)algorithm.getNetwork().getDStabBus("Bus2").getInfoOnlyDynModel();
    var net=algorithm.getNetwork();var parent=model.getDStabBus();var bus=model.getLoadBus();
    var port=bus.getDynLoadModelList().stream().filter(d->d.getId().endsWith("_S")).findFirst().orElseThrow();
    var aware=(NetworkIterationAware)port;var states=(ICMLStateProvider)port;var trialContext=new NetworkIterationAware.Context("INITIAL",.05,.05,50,1e-4);

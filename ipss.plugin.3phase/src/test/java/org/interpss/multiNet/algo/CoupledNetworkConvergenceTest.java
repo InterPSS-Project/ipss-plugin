@@ -16,7 +16,7 @@ import org.interpss.multiNet.algo.T3seqD3phaseMultiNetDStabSolverImpl;
 import org.interpss.multiNet.algo.TposseqD3phaseMultiNetDStabSolverImpl;
 import org.interpss.numeric.datatype.Complex3x1;
 import org.interpss.numeric.sparse.ISparseEqnComplex;
-import org.interpss.threePhase.dynamic.impl.DStabNetwork3phaseImpl;
+import com.interpss.dstab.threephase.impl.DStabNetwork3phaseImpl;
 import org.interpss.threePhase.util.ThreePhaseObjectFactory;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.params.ParameterizedTest;

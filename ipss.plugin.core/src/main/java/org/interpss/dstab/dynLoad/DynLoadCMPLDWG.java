@@ -1,5 +1,7 @@
 package org.interpss.dstab.dynLoad;
 
+import com.interpss.dstab.dynLoad.DynLoadVFreqDependentModel;
+
 import com.interpss.dstab.dynLoad.InductionMotor;
 import com.interpss.dstab.dynLoad.LD1PAC;
 

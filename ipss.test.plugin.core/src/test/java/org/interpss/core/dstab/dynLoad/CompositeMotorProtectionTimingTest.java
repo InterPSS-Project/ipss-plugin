@@ -82,7 +82,7 @@ public class CompositeMotorProtectionTimingTest {
         var context=new org.interpss.fadapter.psse.PSSEMultiFileLoader().loadDStab(Cmldblu1SharedSmibTest.CASE.resolve("load-network.raw").toString(),dynamic.toString());
         var algorithm=context.getDynSimuAlgorithm();assertTrue(algorithm.getAclfAlgorithm().loadflow());
         algorithm.setSimuStepSec(.0005);algorithm.setSimuOutputHandler(new com.interpss.dstab.cache.StateMonitor());assertTrue(algorithm.initialization());
-        var owner=(org.interpss.dstab.dynLoad.impl.Cmldblu1Model)algorithm.getNetwork().getDStabBus("Bus2").getInfoOnlyDynModel();
+        var owner=(com.interpss.dstab.dynLoad.impl.Cmldblu1Model)algorithm.getNetwork().getDStabBus("Bus2").getInfoOnlyDynModel();
         var motor=(com.interpss.dstab.dynLoad.impl.InductionMotorImpl)owner.getInductionMotorA();
         assertThrows(IllegalStateException.class,()->motor.setLegacyCompositeProtectionScheduling(false));
         motor.getDStabBus().setVoltage(new org.apache.commons.math3.complex.Complex(.7,0));

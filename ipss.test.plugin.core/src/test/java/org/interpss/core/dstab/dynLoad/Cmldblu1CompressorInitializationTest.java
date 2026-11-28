@@ -1,5 +1,8 @@
 package org.interpss.core.dstab.dynLoad;
 
+import com.interpss.dstab.dynLoad.impl.Cmldblu1Model;
+import com.interpss.dstab.dynLoad.impl.Cmldznu2Model;
+
 import com.interpss.dstab.dynLoad.impl.LD1PACImpl;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -15,7 +18,7 @@ import org.interpss.IpssCorePlugin;
 import org.interpss.core.dstab.reference.BenchmarkOutputGuard;
 import org.interpss.dstab.algo.DefaultDynamicSimulationSolver;
 import org.interpss.dstab.algo.StaggeredEulerSolver;
-import org.interpss.dstab.dynLoad.Cmldznu2Data;
+import com.interpss.dstab.dynLoad.Cmldznu2Data;
 import org.interpss.dstab.dynLoad.impl.*;
 import org.interpss.fadapter.psse.PSSEMultiFileLoader;
 import org.interpss.test.TestConfig;

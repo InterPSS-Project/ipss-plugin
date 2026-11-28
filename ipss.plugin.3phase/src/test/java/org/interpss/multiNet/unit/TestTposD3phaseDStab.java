@@ -1,6 +1,6 @@
 package org.interpss.multiNet.unit;
 
-import static org.interpss.threePhase.util.ThreePhaseUtilFunction.threePhaseXfrAptr;
+import static com.interpss.dstab.threephase.util.ThreePhaseUtilFunction.threePhaseXfrAptr;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.apache.commons.math3.complex.Complex;
@@ -19,15 +19,15 @@ import org.interpss.numeric.NumericConstant;
 import org.interpss.numeric.datatype.Complex3x1;
 import org.interpss.numeric.datatype.Unit.UnitType;
 import org.interpss.numeric.util.PerformanceTimer;
-import org.interpss.threePhase.basic.dstab.DStab3PBranch;
-import org.interpss.threePhase.basic.dstab.DStab3PBus;
-import org.interpss.threePhase.basic.dstab.DStab3PGen;
-import org.interpss.threePhase.basic.dstab.DStab3PLoad;
-import org.interpss.threePhase.basic.dstab.impl.DStab3PLoadImpl;
-import org.interpss.threePhase.dynamic.DStabNetwork3Phase;
+import com.interpss.dstab.threephase.DStab3PBranch;
+import com.interpss.dstab.threephase.DStab3PBus;
+import com.interpss.dstab.threephase.DStab3PGen;
+import com.interpss.dstab.threephase.DStab3PLoad;
+import com.interpss.dstab.threephase.impl.DStab3PLoadImpl;
+import com.interpss.dstab.threephase.DStabNetwork3Phase;
 import org.interpss.threePhase.dynamic.algo.DynamicEventProcessor3Phase;
-import org.interpss.threePhase.dynamic.impl.DStabNetwork3phaseImpl;
-import org.interpss.threePhase.dynamic.model.impl.SinglePhaseACMotor;
+import com.interpss.dstab.threephase.impl.DStabNetwork3phaseImpl;
+import com.interpss.dstab.threephase.model.impl.SinglePhaseACMotor;
 import org.interpss.threePhase.powerflow.DistributionPowerFlowAlgorithm;
 import org.interpss.threePhase.powerflow.impl.DistPowerFlowOutFunc;
 import org.interpss.threePhase.powerflow.impl.DistributionPowerFlowAlgorithmImpl;

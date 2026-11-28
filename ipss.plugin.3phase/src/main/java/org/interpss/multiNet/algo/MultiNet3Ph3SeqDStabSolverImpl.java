@@ -6,7 +6,7 @@ import org.apache.commons.math3.complex.Complex;
 import org.interpss.multiNet.algo.powerflow.TDMultiNetPowerflowAlgorithm;
 import org.interpss.numeric.datatype.Complex3x1;
 import org.interpss.numeric.util.NumericUtil;
-import org.interpss.threePhase.dynamic.DStabNetwork3Phase;
+import com.interpss.dstab.threephase.DStabNetwork3Phase;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 

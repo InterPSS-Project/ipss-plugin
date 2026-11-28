@@ -142,7 +142,7 @@ public class CompressorShortLagTest {
         int constants = 11 + Integer.parseInt(fields[6]); for (int offset : new int[]{99, 100, 124}) fields[constants + offset] = ".004";
         Path dir = Files.createTempDirectory(Path.of("target"), "composite-short-lags-"); Files.writeString(dir.resolve("dynamic.dyr"), source.substring(0, start) + String.join(" ", fields) + " /\n");
         var loader = new PSSEMultiFileLoader(); var c = loader.loadDStab("testData/adpter/psse/v33/HspModels/load-network.raw", dir.resolve("dynamic.dyr").toString()); assertTrue(loader.getLastDynamicImportReport().isStrictlyComplete());
-        var root = assertInstanceOf(org.interpss.dstab.dynLoad.impl.Cmldblu1Model.class, c.getDStabilityNet().getDStabBus("Bus2").getInfoOnlyDynModel());
+        var root = assertInstanceOf(com.interpss.dstab.dynLoad.impl.Cmldblu1Model.class, c.getDStabilityNet().getDStabBus("Bus2").getInfoOnlyDynModel());
         var m = assertInstanceOf(LD1PACImpl.class, root.get1PhaseACMotor()); assertEquals(.004, m.getEffectiveTv());
         var a = c.getDynSimuAlgorithm(); assertTrue(a.getAclfAlgorithm().loadflow()); a.setSimuStepSec(1.0 / 240); a.setSimuOutputHandler(new com.interpss.dstab.cache.StateMonitor());
         if (shared) a.setSolver(new org.interpss.dstab.algo.StaggeredEulerSolver(a)); assertTrue(a.initialization());

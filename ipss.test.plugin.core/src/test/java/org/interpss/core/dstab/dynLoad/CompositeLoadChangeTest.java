@@ -2,7 +2,7 @@ package org.interpss.core.dstab.dynLoad;
 
 import static org.junit.jupiter.api.Assertions.*;
 import org.interpss.IpssCorePlugin;
-import org.interpss.dstab.dynLoad.impl.Cmldblu1Model;
+import com.interpss.dstab.dynLoad.impl.Cmldblu1Model;
 import org.interpss.dstab.algo.StaggeredEulerSolver;
 import org.interpss.fadapter.psse.PSSEMultiFileLoader;
 import org.junit.jupiter.params.ParameterizedTest;

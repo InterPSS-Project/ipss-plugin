@@ -4,11 +4,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.apache.commons.math3.complex.Complex;
 import org.interpss.numeric.datatype.Complex3x1;
-import org.interpss.threePhase.basic.dstab.DStab3PBus;
-import org.interpss.threePhase.basic.dstab.DStab1PLoad;
-import org.interpss.threePhase.basic.dstab.DStab3PLoad;
-import org.interpss.threePhase.basic.dstab.impl.DStab1PLoadImpl;
-import org.interpss.threePhase.basic.dstab.impl.DStab3PLoadImpl;
+import com.interpss.dstab.threephase.DStab3PBus;
+import com.interpss.dstab.threephase.DStab1PLoad;
+import com.interpss.dstab.threephase.DStab3PLoad;
+import com.interpss.dstab.threephase.impl.DStab1PLoadImpl;
+import com.interpss.dstab.threephase.impl.DStab3PLoadImpl;
 import org.interpss.threePhase.dataParser.opendss.OpenDSSDataParser;
 import org.interpss.threePhase.dataParser.opendss.OpenDSSLoadParser;
 import org.junit.jupiter.api.Test;

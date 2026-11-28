@@ -102,7 +102,7 @@ public class CompositePartlyCollapsedFullTripTest {
         a.setSimuOutputHandler(new com.interpss.dstab.cache.StateMonitor());
         if(staggered)a.setSolver(new org.interpss.dstab.algo.StaggeredEulerSolver(a));
         assertTrue(a.initialization());
-        var model=(org.interpss.dstab.dynLoad.impl.Cmldblu1Model)parent.getInfoOnlyDynModel();
+        var model=(com.interpss.dstab.dynLoad.impl.Cmldblu1Model)parent.getInfoOnlyDynModel();
         assertNotSame(parent,model.getLoadBus());
         if(topology.equals("transformer"))assertSame(parent,model.getLowVoltBus());
         else assertSame(model.getLowVoltBus(),model.getLoadBus());

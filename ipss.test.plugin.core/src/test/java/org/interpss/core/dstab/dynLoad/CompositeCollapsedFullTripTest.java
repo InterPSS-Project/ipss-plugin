@@ -96,7 +96,7 @@ public class CompositeCollapsedFullTripTest {
         a.setSimuOutputHandler(new com.interpss.dstab.cache.StateMonitor());
         if(staggered)a.setSolver(new org.interpss.dstab.algo.StaggeredEulerSolver(a));
         assertTrue(a.initialization());
-        var model=(org.interpss.dstab.dynLoad.impl.Cmldblu1Model)parent.getInfoOnlyDynModel();
+        var model=(com.interpss.dstab.dynLoad.impl.Cmldblu1Model)parent.getInfoOnlyDynModel();
         assertSame(parent,model.getLoadBus());assertSame(parent,model.getLowVoltBus());
         var source=a.getNetwork().getMachine("Bus1-mach1");boolean sourceActive=source.isActive();
         var parentVoltage=parent.getVoltage();

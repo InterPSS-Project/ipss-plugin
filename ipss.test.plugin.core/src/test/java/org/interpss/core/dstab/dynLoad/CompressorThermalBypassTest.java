@@ -116,7 +116,7 @@ public class CompressorThermalBypassTest {
         var loader = new PSSEMultiFileLoader(); var context = loader.loadDStab("testData/adpter/psse/v33/HspModels/load-network.raw", dir.resolve("dynamic.dyr").toString());
         assertTrue(loader.getLastDynamicImportReport().isStrictlyComplete()); var a = context.getDynSimuAlgorithm(); assertTrue(a.getAclfAlgorithm().loadflow()); a.setSimuStepSec(.0005);
         a.setSimuOutputHandler(new com.interpss.dstab.cache.StateMonitor()); if (shared) a.setSolver(new org.interpss.dstab.algo.StaggeredEulerSolver(a)); assertTrue(a.initialization());
-        var composite = assertInstanceOf(org.interpss.dstab.dynLoad.impl.Cmldblu1Model.class, context.getDStabilityNet().getDStabBus("Bus2").getInfoOnlyDynModel());
+        var composite = assertInstanceOf(com.interpss.dstab.dynLoad.impl.Cmldblu1Model.class, context.getDStabilityNet().getDStabBus("Bus2").getInfoOnlyDynModel());
         var m = assertInstanceOf(LD1PACImpl.class, composite.get1PhaseACMotor()); assertEquals(0, m.getTth()); assertEquals(9, m.staggeredStateCount());
         double[] rates = new double[9]; m.evaluateStaggered(.0005, rates, 0); assertEquals(0, rates[2]); assertEquals(0, rates[3]);
         for (double r : rates) assertTrue(Double.isFinite(r)); assertTrue(a.solveDEqnStep(true));

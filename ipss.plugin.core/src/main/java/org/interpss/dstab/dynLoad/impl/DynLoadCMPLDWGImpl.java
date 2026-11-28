@@ -6,7 +6,7 @@ import com.interpss.dstab.dynLoad.impl.LD1PACImpl;
 import org.apache.commons.math3.complex.Complex;
 import org.interpss.dstab.dynLoad.DER_A_PosSeq;
 import org.interpss.dstab.dynLoad.DynLoadCMPLDWG;
-import org.interpss.dstab.dynLoad.DynLoadVFreqDependentModel;
+import com.interpss.dstab.dynLoad.DynLoadVFreqDependentModel;
 import com.interpss.dstab.dynLoad.InductionMotor;
 import com.interpss.dstab.dynLoad.LD1PAC;
 import org.slf4j.Logger;

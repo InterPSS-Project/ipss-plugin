@@ -1,5 +1,7 @@
 package org.interpss.core.adapter.psse.raw;
 
+import com.interpss.dstab.dynLoad.LoadModelThresholds;
+
 import static org.junit.jupiter.api.Assertions.*;
 import java.nio.file.*;
 import java.util.Hashtable;
@@ -13,7 +15,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.interpss.plugin.dstab.config.*;
 import org.interpss.fadapter.psse.*;
 import com.interpss.dstab.algo.dynamic.*;
-import org.interpss.dstab.dynLoad.impl.Cmldznu2Model;
+import com.interpss.dstab.dynLoad.impl.Cmldznu2Model;
 
 /** Ordered script conversion, explicit overrides and physical initialization admission. */
 @SuppressWarnings("deprecation")
@@ -229,7 +231,7 @@ public class DynamicRunConfigTest {
         for(String records:new String[]{local+regional,regional+local}) {
             var c=priorityCase(records,"{}");
             var owner=(Cmldznu2Model)c.getDStabilityNet().getDStabBus("Bus2").getInfoOnlyDynModel();
-            assertInstanceOf(org.interpss.dstab.dynLoad.impl.Cmldblu1Model.class,owner);assertEquals(1,owner.getSourceModels().size());
+            assertInstanceOf(com.interpss.dstab.dynLoad.impl.Cmldblu1Model.class,owner);assertEquals(1,owner.getSourceModels().size());
             var report=((PsseDStabSolver)c.getDynSimuAlgorithm().getSolver()).getLoadModelAssignmentReport();
             assertEquals(1,report.size());assertEquals("CMLDBLU1",report.get(0).appliedModel());
         }
