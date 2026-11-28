@@ -17,7 +17,7 @@ import com.interpss.dstab.threephase.DStab3PBus;
 import com.interpss.dstab.threephase.DStab3PGen;
 import com.interpss.dstab.threephase.DStab3PLoad;
 import com.interpss.dstab.threephase.DStabNetwork3Phase;
-import org.interpss.threePhase.dynamic.algo.DynamicEventProcessor3Phase;
+import com.interpss.dstab.threephase.algo.DynamicEventProcessor3Phase;
 import com.interpss.dstab.threephase.impl.DStabNetwork3phaseImpl;
 import org.interpss.threePhase.util.ThreePhaseAclfOutFunc;
 import org.interpss.threePhase.util.ThreePhaseObjectFactory;

@@ -8,7 +8,7 @@ import java.util.List;
 import org.apache.commons.math3.complex.Complex;
 import org.interpss.IpssCorePlugin;
 import com.interpss.dstab.threephase.DStabNetwork3Phase;
-import org.interpss.threePhase.dynamic.algo.DynamicEventProcessor3Phase;
+import com.interpss.dstab.threephase.algo.DynamicEventProcessor3Phase;
 import com.interpss.dstab.threephase.model.impl.SinglePhaseACMotor;
 import org.interpss.threePhase.model.TestSinglePhaseACMotorModel;
 import org.interpss.threePhase.util.ThreePhaseObjectFactory;

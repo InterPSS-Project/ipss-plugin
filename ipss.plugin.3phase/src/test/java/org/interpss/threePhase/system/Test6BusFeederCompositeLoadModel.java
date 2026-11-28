@@ -11,7 +11,7 @@ import com.interpss.dstab.threephase.DStab3PBus;
 import com.interpss.dstab.threephase.DStab3PGen;
 import com.interpss.dstab.threephase.impl.DStab3PGenImpl;
 import com.interpss.dstab.threephase.DStabNetwork3Phase;
-import org.interpss.threePhase.dynamic.algo.DynamicEventProcessor3Phase;
+import com.interpss.dstab.threephase.algo.DynamicEventProcessor3Phase;
 import com.interpss.dstab.threephase.model.InductionMotor3PhaseAdapter;
 import com.interpss.dstab.threephase.model.PVDistGen3Phase;
 import com.interpss.dstab.threephase.model.impl.SinglePhaseACMotor;

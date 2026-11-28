@@ -15,7 +15,7 @@ import com.interpss.dstab.threephase.DStab3PLoad;
 import com.interpss.dstab.threephase.impl.DStab3PGenImpl;
 import com.interpss.dstab.threephase.impl.DStab3PLoadImpl;
 import com.interpss.dstab.threephase.DStabNetwork3Phase;
-import org.interpss.threePhase.dynamic.algo.DynamicEventProcessor3Phase;
+import com.interpss.dstab.threephase.algo.DynamicEventProcessor3Phase;
 import com.interpss.dstab.threephase.model.PVDistGen3Phase;
 import com.interpss.dstab.threephase.model.impl.MachModel_DER_A_v4;
 import com.interpss.core.threephase.powerflow.DistributionPowerFlowAlgorithm;

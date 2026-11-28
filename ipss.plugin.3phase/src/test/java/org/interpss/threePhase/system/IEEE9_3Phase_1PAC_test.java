@@ -15,7 +15,7 @@ import org.interpss.numeric.util.PerformanceTimer;
 import com.interpss.dstab.threephase.DStab3PBranch;
 import com.interpss.dstab.threephase.DStab3PBus;
 import com.interpss.dstab.threephase.DStabNetwork3Phase;
-import org.interpss.threePhase.dynamic.algo.DynamicEventProcessor3Phase;
+import com.interpss.dstab.threephase.algo.DynamicEventProcessor3Phase;
 import com.interpss.dstab.threephase.model.impl.SinglePhaseACMotor;
 import org.interpss.threePhase.util.ThreePhaseAclfOutFunc;
 import org.interpss.threePhase.util.ThreePhaseObjectFactory;

@@ -13,7 +13,7 @@ import org.interpss.numeric.datatype.Complex3x1;
 import org.interpss.numeric.util.PerformanceTimer;
 import com.interpss.dstab.threephase.DStab3PBus;
 import com.interpss.dstab.threephase.DStabNetwork3Phase;
-import org.interpss.threePhase.dynamic.algo.DynamicEventProcessor3Phase;
+import com.interpss.dstab.threephase.algo.DynamicEventProcessor3Phase;
 import com.interpss.dstab.threephase.model.DStabGen3PhaseAdapter;
 import org.interpss.threePhase.util.ThreePhaseAclfOutFunc;
 import org.junit.jupiter.api.Test;
