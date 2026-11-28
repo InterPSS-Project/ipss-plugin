@@ -21,8 +21,8 @@ import org.interpss.threePhase.opf.dist.DistOpfAlgorithm;
 import org.interpss.threePhase.opf.dist.impl.DistOpfAlgorithmImpl;
 import com.interpss.core.threephase.powerflow.DistributionPowerFlowAlgorithm;
 import com.interpss.core.threephase.powerflow.impl.DistributionPowerFlowAlgorithmImpl;
-import org.interpss.threePhase.qsts.QstsScheduleData;
-import org.interpss.threePhase.qsts.QstsStudy;
+import com.interpss.core.threephase.qsts.QstsScheduleData;
+import com.interpss.core.threephase.qsts.QstsStudy;
 
 
 import com.interpss.common.datatype.Constants;
@@ -135,7 +135,7 @@ public class ThreePhaseObjectFactory {
 	}
 
 	public static QstsStudy createQstsStudy(INetwork3Phase net, QstsScheduleData scheduleData){
-		return QstsStudy.from(net, scheduleData);
-	}
+        return com.interpss.core.threephase.ThreePhaseObjectFactory.createQstsStudy(net,scheduleData);
+    }
 
 }

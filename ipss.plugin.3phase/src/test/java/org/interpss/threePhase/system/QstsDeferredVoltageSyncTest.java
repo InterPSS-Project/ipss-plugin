@@ -1,5 +1,9 @@
 package org.interpss.threePhase.system;
 
+import com.interpss.core.threephase.qsts.QstsControlMode;
+import com.interpss.core.threephase.qsts.QstsMode;
+import com.interpss.core.threephase.qsts.QstsResultSamplingMode;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.LinkedHashMap;

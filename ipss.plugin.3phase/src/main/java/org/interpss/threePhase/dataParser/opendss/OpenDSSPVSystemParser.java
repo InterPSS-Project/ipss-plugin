@@ -14,9 +14,9 @@ import com.interpss.dstab.threephase.DStab3PGen;
 import org.interpss.threePhase.dataParser.opendss.timeseries.OpenDSSGeneratorModel;
 import org.interpss.threePhase.dataParser.opendss.timeseries.OpenDSSProfileBinding;
 import org.interpss.threePhase.dataParser.opendss.timeseries.OpenDSSProfileType;
-import org.interpss.threePhase.qsts.InverterCapabilityData;
-import org.interpss.threePhase.qsts.QstsControlCurve;
-import org.interpss.threePhase.qsts.QstsDeviceStatus;
+import com.interpss.core.threephase.qsts.InverterCapabilityData;
+import com.interpss.core.threephase.qsts.QstsControlCurve;
+import com.interpss.core.threephase.qsts.QstsDeviceStatus;
 import org.interpss.threePhase.util.ThreePhaseObjectFactory;
 
 import com.interpss.core.aclf.AclfGenCode;

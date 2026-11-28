@@ -9,7 +9,7 @@ import org.interpss.threePhase.dataParser.opendss.timeseries.OpenDSSProfileBindi
 import org.interpss.threePhase.dataParser.opendss.timeseries.OpenDSSProfileType;
 import com.interpss.dstab.threephase.impl.DStab1PLoadImpl;
 import com.interpss.dstab.threephase.impl.DStab3PLoadImpl;
-import org.interpss.threePhase.qsts.QstsDeviceStatus;
+import com.interpss.core.threephase.qsts.QstsDeviceStatus;
 import org.interpss.threePhase.util.ThreePhaseObjectFactory;
 
 import java.util.ArrayList;

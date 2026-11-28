@@ -16,9 +16,9 @@ import java.util.Map;
 
 import org.interpss.threePhase.dataParser.opendss.OpenDSSDataParser;
 import org.interpss.threePhase.dataParser.opendss.OpenDSSStaticDataParser;
-import org.interpss.threePhase.qsts.QstsDevicePowerSample;
-import org.interpss.threePhase.qsts.QstsMode;
-import org.interpss.threePhase.qsts.QstsResult;
+import com.interpss.core.threephase.qsts.QstsDevicePowerSample;
+import com.interpss.core.threephase.qsts.QstsMode;
+import com.interpss.core.threephase.qsts.QstsResult;
 import org.interpss.threePhase.qsts.opendss.OpenDSSQstsStudyFactory;
 import org.junit.jupiter.api.Test;
 

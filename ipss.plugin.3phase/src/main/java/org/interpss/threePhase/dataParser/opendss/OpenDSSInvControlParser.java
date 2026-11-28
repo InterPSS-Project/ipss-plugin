@@ -11,9 +11,9 @@ import com.interpss.core.threephase.powerflow.control.InverterControlData.Contro
 import org.interpss.threePhase.dataParser.opendss.timeseries.OpenDSSGeneratorModel;
 import org.interpss.threePhase.dataParser.opendss.timeseries.OpenDSSParserDiagnostic;
 import org.interpss.threePhase.dataParser.opendss.timeseries.OpenDSSParserDiagnostic.Severity;
-import org.interpss.threePhase.qsts.InverterGenAdapter;
-import org.interpss.threePhase.qsts.InverterCapabilityData;
-import org.interpss.threePhase.qsts.QstsControlCurve;
+import com.interpss.core.threephase.qsts.InverterGenAdapter;
+import com.interpss.core.threephase.qsts.InverterCapabilityData;
+import com.interpss.core.threephase.qsts.QstsControlCurve;
 
 public class OpenDSSInvControlParser {
 	private final OpenDSSDataParser dataParser;

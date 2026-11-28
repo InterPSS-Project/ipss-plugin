@@ -8,10 +8,10 @@ import org.interpss.threePhase.dataParser.opendss.OpenDSSDataParser;
 import com.interpss.core.threephase.powerflow.control.InverterControlData;
 import com.interpss.core.threephase.powerflow.control.InverterControlData.ControlMode;
 import com.interpss.core.threephase.powerflow.control.InverterControlModel.InverterControlResult;
-import org.interpss.threePhase.qsts.InverterGenAdapter;
-import org.interpss.threePhase.qsts.QstsControlMode;
-import org.interpss.threePhase.qsts.QstsMode;
-import org.interpss.threePhase.qsts.QstsStepContext;
+import com.interpss.core.threephase.qsts.InverterGenAdapter;
+import com.interpss.core.threephase.qsts.QstsControlMode;
+import com.interpss.core.threephase.qsts.QstsMode;
+import com.interpss.core.threephase.qsts.QstsStepContext;
 import org.junit.jupiter.api.Test;
 
 import com.interpss.core.threephase.AclfGen3Phase;

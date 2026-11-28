@@ -16,13 +16,13 @@ import org.interpss.threePhase.dataParser.opendss.timeseries.OpenDSSGeneratorMod
 import org.interpss.threePhase.dataParser.opendss.timeseries.OpenDSSLoadShape;
 import org.interpss.threePhase.dataParser.opendss.timeseries.OpenDSSProfileBinding;
 import org.interpss.threePhase.dataParser.opendss.timeseries.OpenDSSProfileType;
-import org.interpss.threePhase.qsts.QstsProfileBinding;
-import org.interpss.threePhase.qsts.QstsProfile;
-import org.interpss.threePhase.qsts.QstsControlMode;
-import org.interpss.threePhase.qsts.QstsMode;
-import org.interpss.threePhase.qsts.QstsScheduleData;
-import org.interpss.threePhase.qsts.QstsStateApplier;
-import org.interpss.threePhase.qsts.QstsStepContext;
+import com.interpss.core.threephase.qsts.QstsProfileBinding;
+import com.interpss.core.threephase.qsts.QstsProfile;
+import com.interpss.core.threephase.qsts.QstsControlMode;
+import com.interpss.core.threephase.qsts.QstsMode;
+import com.interpss.core.threephase.qsts.QstsScheduleData;
+import com.interpss.core.threephase.qsts.QstsStateApplier;
+import com.interpss.core.threephase.qsts.QstsStepContext;
 import org.junit.jupiter.api.Test;
 
 import org.apache.commons.math3.complex.Complex;

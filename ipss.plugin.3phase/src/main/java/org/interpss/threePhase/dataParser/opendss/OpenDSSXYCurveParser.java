@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-import org.interpss.threePhase.qsts.QstsControlCurve;
+import com.interpss.core.threephase.qsts.QstsControlCurve;
 
 public class OpenDSSXYCurveParser {
 	private final OpenDSSDataParser dataParser;
