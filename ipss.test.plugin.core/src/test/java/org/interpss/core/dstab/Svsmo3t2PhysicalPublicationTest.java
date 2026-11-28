@@ -7,11 +7,14 @@ import com.interpss.dstab.svc.Svsmo3t2Model;
 
 /** Physical publication is separate from the zero-time algebraic observation. */
 public class Svsmo3t2PhysicalPublicationTest extends org.interpss.CorePluginTestSetup {
+    private static Svsmo3t2Model model(java.nio.file.Path path)throws Exception {
+        return Svsmo3t2DeadbandRelockTest.model(path, Svsmo3t2Model.DEFAULT_LOCAL_STEPS);
+    }
     private static double[] states(Svsmo3t2Model m){double[] x=new double[6];m.readStaggeredState(x,0);return x;}
     @Test void eventObservationPublishesOnlyOnNextRealStepAndDiscardRestoresBothMethods() throws Exception {
         var root=Svsmo3t2DeadbandRelockTest.reference();
         for(boolean shared:new boolean[]{false,true}) {
-            var m=Svsmo3t2DeadbandRelockTest.model(root.resolve("bypass-a"));
+            var m=model(root.resolve("bypass-a"));
             double original=m.getCurrent();m.setScheduledVoltage(1.007);
             assertTrue(m.nextStep(0,DynamicSimuMethod.MODIFIED_EULER,0));
             double observation=states(m)[2];assertEquals(.14,observation-original,1e-10);
@@ -57,7 +60,7 @@ public class Svsmo3t2PhysicalPublicationTest extends org.interpss.CorePluginTest
         }
     }
     @Test void standalonePredictorCorrectorPublishesWithoutOptionalSolverWrapper() throws Exception {
-        var m=Svsmo3t2DeadbandRelockTest.model(Svsmo3t2DeadbandRelockTest.reference().resolve("bypass-a"));
+        var m=model(Svsmo3t2DeadbandRelockTest.reference().resolve("bypass-a"));
         double initial=m.getCurrent();m.setScheduledVoltage(1.007);assertTrue(m.nextStep(0,DynamicSimuMethod.MODIFIED_EULER,0));
         double command=states(m)[2];assertEquals(initial,m.getCurrent(),0);
         assertTrue(m.nextStep(.0005,DynamicSimuMethod.MODIFIED_EULER,0));assertEquals(command,m.getCurrent(),0);
@@ -66,14 +69,14 @@ public class Svsmo3t2PhysicalPublicationTest extends org.interpss.CorePluginTest
         double next=states(m)[2];assertNotEquals(command,next);assertTrue(m.nextStep(.0005,DynamicSimuMethod.MODIFIED_EULER,0));assertEquals(next,m.getCurrent(),0);
         m.discardPhysicalStepTrial();assertEquals(command,m.getCurrent(),0);
     }
-    @Test void rejectedBeginDoesNotChangeCheckpointAndFiniteLagNeedsNoTrial() throws Exception {
+    @Test void rejectedBeginDoesNotChangeCheckpointAndSubsteppedFiniteLagHasRollback() throws Exception {
         var root=Svsmo3t2DeadbandRelockTest.reference();
-        var m=Svsmo3t2DeadbandRelockTest.model(root.resolve("bypass-a"));double[] x=states(m);double current=m.getCurrent();
+        var m=model(root.resolve("bypass-a"));double[] x=states(m);double current=m.getCurrent();
         assertThrows(IllegalStateException.class,()->m.beginPhysicalStepTrial(.05,Double.NaN));
         m.discardPhysicalStepTrial();assertArrayEquals(x,states(m),0);assertEquals(current,m.getCurrent(),0);
         m.beginPhysicalStepTrial(.05,.0005);assertThrows(IllegalStateException.class,m::validatePhysicalStepAcceptance);
         m.discardPhysicalStepTrial();assertArrayEquals(x,states(m),0);
-        var lag=Svsmo3t2DeadbandRelockTest.model(root.resolve("enabled-a"));assertFalse(lag.requiresPhysicalStepTrial());
+        var lag=model(root.resolve("enabled-a"));assertTrue(lag.requiresPhysicalStepTrial());
         lag.beginPhysicalStepTrial(.05,.0005);lag.publishPhysicalStepTrial();lag.validatePhysicalStepAcceptance();lag.acceptPhysicalStepTrial();lag.discardPhysicalStepTrial();
     }
 }

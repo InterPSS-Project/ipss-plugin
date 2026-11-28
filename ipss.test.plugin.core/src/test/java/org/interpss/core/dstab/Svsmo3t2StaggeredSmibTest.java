@@ -92,6 +92,7 @@ public class Svsmo3t2StaggeredSmibTest extends CorePluginTestSetup {
         for (var context : List.of(retried, clean)) {
             var algo = context.getDynSimuAlgorithm();
             algo.setSimuStepSec(nominalStep);
+            model(context).setLocalStepCount(1);
             assertTrue(algo.initialization());
             var device = model(context);
             assertEquals(nominalStep * 2, device.getData().firingTime(), 0);
@@ -140,6 +141,7 @@ public class Svsmo3t2StaggeredSmibTest extends CorePluginTestSetup {
         var context = load(folder.resolve("staggered"));
         var algo = context.getDynSimuAlgorithm();
         var device = model(context);
+        device.setLocalStepCount(1); // Explicit coarse-step sampling discriminator.
         double step = device.getData().firingTime() / 2;
         var solver = new StaggeredEulerSolver(algo);
         algo.setSolver(solver);
@@ -171,6 +173,7 @@ public class Svsmo3t2StaggeredSmibTest extends CorePluginTestSetup {
         assertFalse(device.requiresPhysicalStepTrial());
 
         var modified = load(folder.resolve("modified"));
+        model(modified).setLocalStepCount(1);
         modified.getDynSimuAlgorithm().setSimuStepSec(step);
         assertTrue(modified.getDynSimuAlgorithm().initialization());
         assertTrue(model(modified).requiresPhysicalStepTrial());
@@ -255,6 +258,7 @@ public class Svsmo3t2StaggeredSmibTest extends CorePluginTestSetup {
         var model = model(context);
         var method = DynamicSimuMethod.MODIFIED_EULER;
         assertFalse(model.nextStep(.0005, method, 0));
+        model.setLocalStepCount(1); // This test retries the historical predictor, without a transaction.
         assertTrue(context.getDynSimuAlgorithm().initialization());
         model.setScheduledVoltage(model.getScheduledVoltage() - .02);
         var initial = model.getNamedStates();

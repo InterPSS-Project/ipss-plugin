@@ -169,9 +169,12 @@ public class Svsmo3t2DeadbandRelockTest extends CorePluginTestSetup {
         shared.applyStaggeredState(x,0,0);assertEquals(x[2]+.14,numerical(shared)[2],2e-7);
     }
     private static double[] numerical(Svsmo3t2Model m){double[] x=new double[6];m.readStaggeredState(x,0);return x;}
-    static Svsmo3t2Model model(Path root)throws Exception {
+    static Svsmo3t2Model model(Path root)throws Exception { return model(root, 1); }
+    static Svsmo3t2Model model(Path root, int steps)throws Exception {
         var c=new PSSEMultiFileLoader().loadDStab(root.resolve("smib.raw").toString(),root.resolve("smib.dyr").toString());
         var a=c.getDynSimuAlgorithm();
+        for(var bus:a.getNetwork().getBusList()) for(var device:bus.getDynamicBusDeviceList())
+            if(device instanceof Svsmo3t2Model model) model.setLocalStepCount(steps);
         // The recorded fixture and the manual stages below use this same physical interval.
         a.setSimuStepSec(H);
         a.getAclfAlgorithm().getLfAdjAlgo().setLocalContinuousSvcAsPv(true);

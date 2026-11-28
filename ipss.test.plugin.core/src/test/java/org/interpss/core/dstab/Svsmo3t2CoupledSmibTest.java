@@ -62,6 +62,7 @@ public class Svsmo3t2CoupledSmibTest extends CorePluginTestSetup {
                 SimpleFaultCode.GROUND_3P, new Complex(0, 100. / 529.), null, .05, .05), "fault");
         var recorder = new Recording(algorithm);
         algorithm.setSolver(staggered ? new StaggeredRecorder(algorithm, recorder) : new Recorder(algorithm, recorder));
+        Svsmo3t2TestResolution.retainSourceResolution(algorithm);
         assertTrue(algorithm.initialization());
         recorder.enabled = true;
         double[] initial = recorder.frame(0);

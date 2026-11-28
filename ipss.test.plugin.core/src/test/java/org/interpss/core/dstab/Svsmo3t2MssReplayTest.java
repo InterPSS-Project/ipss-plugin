@@ -112,7 +112,8 @@ public class Svsmo3t2MssReplayTest extends CorePluginTestSetup {
             if (singlePrecisionTime && staggered) staggeredSolver.setEndpointTimePrecision(org.interpss.dstab.algo.StaggeredEulerSolver.EndpointTimePrecision.SINGLE);
             algo.setSolver(staggered ? staggeredSolver : new StartRecorder(algo, starts, singlePrecisionTime));
             algo.setSimuOutputHandler(new com.interpss.dstab.cache.StateMonitor());
-            assertTrue(algo.initialization());
+            Svsmo3t2TestResolution.retainSourceResolution(algo);
+        assertTrue(algo.initialization());
             var model = (Svsmo3t2Model) net.getDStabBus("Bus3").getDynamicBusDeviceList().stream()
                     .filter(Svsmo3t2Model.class::isInstance).findFirst().orElseThrow();
             double initialSchedule = model.getScheduledVoltage();

@@ -203,6 +203,7 @@ public class Svsmo3t2LimiterSmibTest extends CorePluginTestSetup {
         algorithm.setSolver(staggered ? staggeredSolver : new Recorder(algorithm, starts));
         // Samples after each step hold the pre-event side at an event tick.
         var left = EventLeftLimits.capture(algorithm, step, () -> frame(algorithm));
+        Svsmo3t2TestResolution.retainSourceResolution(algorithm);
         assertTrue(algorithm.initialization());
         var model = model(algorithm);
         double schedule = model.getScheduledVoltage();
