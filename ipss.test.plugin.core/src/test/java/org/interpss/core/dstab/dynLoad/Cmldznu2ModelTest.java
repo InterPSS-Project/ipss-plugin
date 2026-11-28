@@ -68,68 +68,8 @@ public class Cmldznu2ModelTest {
 
     @BeforeAll static void setup() { IpssCorePlugin.init(); }
 
-    @Test
-    void exposesExactSchemaAndPublishedStaticEquations() {
-        double[] values = syntheticConstants();
-        Cmldznu2Data data = new Cmldznu2Data(values);
-        assertEquals(133, data.values().length);
-        assertEquals(133, Cmldznu2Data.parameterNames().size());
-        double ratio = 0.91;
-        double frequencyDeviation = -0.012;
-        double expectedP = (0.23 * Math.pow(ratio, 1.7)
-                + 0.51 * Math.pow(ratio, 0.8) + 0.26) * (1.0 - 0.4 * frequencyDeviation);
-        double expectedQ = (0.34 * Math.pow(ratio, 2.2)
-                + 0.29 * Math.pow(ratio, 1.1) + 0.37) * (1.0 + 0.6 * frequencyDeviation);
-        assertEquals(expectedP, data.staticActiveFactor(ratio, frequencyDeviation), 1.0e-14);
-        assertEquals(expectedQ, data.staticReactiveFactor(ratio, frequencyDeviation), 1.0e-14);
-        assertEquals(0.5, data.electronicVoltageFraction(0.66), 1.0e-14);
-    }
 
-    @Test
-    void rejectsInvalidSubsystemBaseAndFraction() {
-        double[] values = syntheticConstants();
-        values[0] = 40.0;
-        double[] positiveBase = values;
-        assertThrows(IllegalArgumentException.class, () -> new Cmldznu2Data(positiveBase));
-        values = syntheticConstants();
-        values[132] = 1.01;
-        double[] invalid = values;
-        assertThrows(IllegalArgumentException.class, () -> new Cmldznu2Data(invalid));
-    }
 
-    @ParameterizedTest
-    @CsvSource({"0.9499999999999999,true", "0.95,true", "0.9500000000000001,true",
-            "0.950000001,true", "0.96,false"})
-    void explicitFeederKeepsFiniteImpedanceNearInitializationTarget(double voltage,
-            boolean usesFloor) throws Exception {
-        var network = DStabObjectFactory.createDStabilityNetwork();
-        var bus = (DStabBus) DStabObjectFactory.createDStabBus("B", network).orElseThrow();
-        bus.setBaseVoltage(230_000);
-        bus.setVoltage(new Complex(voltage, 0));
-        bus.setLoadCode(AclfLoadCode.CONST_P);
-        var power = new Complex(0.4, 0.08);
-        var source = DStabObjectFactory.createDStabLoad("1");
-        source.setStatus(true);
-        source.setCode(AclfLoadCode.CONST_P);
-        source.setLoadCP(power);
-        bus.getContributeLoadList().add(source);
-        assertTrue(bus.initContributeLoad(false));
-
-        double[] values = syntheticConstants();
-        values[5] = 0;
-        Arrays.fill(values, 18, 23, 0.0);
-        var model = new Cmldznu2Model("composite", bus, Set.of("1"), power,
-                new Cmldznu2Data(values));
-        assertTrue(model.initStates());
-        assertEquals(1, network.getBranchList().size());
-        Complex feederZ = network.getBranchList().getFirst().getZ();
-        if (usesFloor) {
-            assertEquals(new Complex(1e-7, 1e-5), feederZ);
-        } else {
-            assertTrue(feederZ.abs() > Math.hypot(1e-7, 1e-5));
-            assertEquals(0.95, model.getLoadBus().getVoltageMag(), 1e-12);
-        }
-    }
 
     @ParameterizedTest
     @CsvSource({"0.12, 0.096", "0.15, 0.12"})

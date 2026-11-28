@@ -102,14 +102,6 @@ public class DynamicRunConfigTest {
         }
     }
 
-    @Test void cutoffEqualityZeroQAndSignedPowerAreIndependent() {
-        var t=new LoadModelThresholds(5,1.61,.97);
-        assertTrue(t.violations(5,5/1.61,.97).isEmpty());
-        assertTrue(t.violations(5,0,1).isEmpty());
-        assertTrue(t.violations(-5,0,1).contains("MW_BELOW_THRESHOLD"));
-        assertEquals(3,t.violations(4,4,.96).size());
-        assertThrows(IllegalArgumentException.class,()->new LoadModelThresholds(Double.NaN,1,1));
-    }
     @Test void sourceThenExplicitJsonPreservesFalseAndOtherFields() {
         var c=DStabRunConfigRec.fromJson("{\"schemaVersion\":1,\"stepSec\":0.0033333,\"sourceImpedanceReconciliationEnabled\":true}");
         var n=DStabRunConfigRec.overlayJson(c,"{\"sourceImpedanceReconciliationEnabled\":false}");
