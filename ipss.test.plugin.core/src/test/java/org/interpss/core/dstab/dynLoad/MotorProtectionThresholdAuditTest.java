@@ -40,7 +40,7 @@ public class MotorProtectionThresholdAuditTest {
             var net=com.interpss.dstab.DStabObjectFactory.createDStabilityNetwork();net.setBaseKva(100000);net.setFrequency(60);
             var bus=(com.interpss.dstab.DStabBus)com.interpss.dstab.DStabObjectFactory.createDStabBus("B",net).get();
             bus.setLoadCode(com.interpss.core.aclf.AclfLoadCode.CONST_P);bus.setBaseVoltage(1000);bus.setVoltage(org.apache.commons.math3.complex.Complex.ONE);bus.setInitLoad(new org.apache.commons.math3.complex.Complex(.6,.2));
-            var motor=new org.interpss.dstab.dynLoad.impl.InductionMotorImpl(bus,"M");
+            var motor=new com.interpss.dstab.dynLoad.impl.InductionMotorImpl(bus,"M");
             motor.setXm(3);motor.setXl(.07);motor.setRa(.032);motor.setXr1(.2);motor.setRr1(.01);motor.setMvaBase(50);motor.setH(1);motor.setLoadPercent(50);motor.setRatedVoltage(1000);motor.setInitLoadPQ(new org.apache.commons.math3.complex.Complex(.3,.12));
             motor.setVtr1(.9);motor.setTtr1(.01);motor.setFtr1(.25);motor.setVrc1(2);motor.setTrc1(999);
             motor.setVtr2(.9);motor.setTtr2(.01);motor.setFtr2(.25);motor.setVrc2(2);motor.setTrc2(999);motor.setLegacyCompositeProtectionScheduling(true);assertTrue(motor.initStates());

@@ -15,7 +15,7 @@ import org.interpss.core.dstab.reference.BenchmarkOutputGuard;
 import org.interpss.dstab.algo.DefaultDynamicSimulationSolver;
 import org.interpss.dstab.algo.StaggeredEulerSolver;
 import org.interpss.dstab.dynLoad.impl.Cmldblu1Model;
-import org.interpss.dstab.dynLoad.impl.LD1PACImpl;
+import com.interpss.dstab.dynLoad.impl.LD1PACImpl;
 import org.interpss.fadapter.psse.PSSEMultiFileLoader;
 import org.interpss.test.TestConfig;
 import org.junit.jupiter.api.*;
@@ -96,7 +96,7 @@ public class CompositeOmittedDistributionTest {
             double peak = mapping[1].endsWith(".V") ? mixed ? .00008 * scale + 2e-6 : shared ? 1.8e-6 : .000035 * scale + 2e-6 : shared ? mapping[1].endsWith("P") ? 1e-5 : 5e-6 : mapping[1].endsWith("P") ? 3e-5 : 1.2e-5;
             assertTrue(e.maximum() <= peak, mapping[1] + ": " + e);
         }
-        int index = 0; for (var motor : new org.interpss.dstab.dynLoad.InductionMotor[]{model.getInductionMotorA(), model.getInductionMotorB(), model.getInductionMotorC()}) {
+        int index = 0; for (var motor : new com.interpss.dstab.dynLoad.InductionMotor[]{model.getInductionMotorA(), model.getInductionMotorB(), model.getInductionMotorC()}) {
             if (motor != null) { assertEquals(source.getFirst().get("VAR" + (47 + index * 2)), motor.getInitLoadPQ().getReal(), 2e-7); assertEquals(source.getFirst().get("VAR" + (48 + index * 2)), motor.getInitLoadPQ().getImaginary(), 2e-7); } index++;
         }
         if (model.get1PhaseACMotor() != null) assertEquals(source.getFirst().get("VAR53"), model.get1PhaseACMotor().getInitLoadPQ().getReal(), 2e-7);

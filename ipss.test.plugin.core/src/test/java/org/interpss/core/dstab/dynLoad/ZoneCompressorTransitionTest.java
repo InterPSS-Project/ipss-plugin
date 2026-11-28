@@ -2,7 +2,7 @@ package org.interpss.core.dstab.dynLoad;
 
 import static org.junit.jupiter.api.Assertions.*;
 import org.apache.commons.math3.complex.Complex;
-import org.interpss.dstab.dynLoad.impl.LD1PACImpl;
+import com.interpss.dstab.dynLoad.impl.LD1PACImpl;
 import org.junit.jupiter.api.Test;
 import com.interpss.dstab.DStabObjectFactory;
 import com.interpss.core.aclf.AclfLoadCode;

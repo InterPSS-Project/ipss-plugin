@@ -7,7 +7,7 @@ import java.util.LinkedList;
 import java.util.Queue;
 
 import org.apache.commons.math3.complex.Complex;
-import org.interpss.dstab.dynLoad.InductionMotor;
+import com.interpss.dstab.dynLoad.InductionMotor;
 import org.interpss.numeric.datatype.Complex3x1;
 import org.interpss.numeric.datatype.Complex3x3;
 import org.interpss.numeric.datatype.Unit.UnitType;

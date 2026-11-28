@@ -16,7 +16,7 @@ import org.interpss.IpssCorePlugin;
 import org.interpss.dstab.algo.DefaultDynamicSimulationSolver;
 import org.interpss.dstab.algo.StaggeredEulerSolver;
 import org.interpss.dstab.dynLoad.impl.Cmldblu1Model;
-import org.interpss.dstab.dynLoad.impl.InductionMotorImpl;
+import com.interpss.dstab.dynLoad.impl.InductionMotorImpl;
 import org.interpss.fadapter.psse.PSSEMultiFileLoader;
 import org.interpss.test.TestConfig;
 import org.junit.jupiter.api.*;

@@ -3,7 +3,7 @@ package org.interpss.threePhase.dynamic.model;
 import java.util.Hashtable;
 
 import org.apache.commons.math3.complex.Complex;
-import org.interpss.dstab.dynLoad.InductionMotor;
+import com.interpss.dstab.dynLoad.InductionMotor;
 import org.interpss.numeric.datatype.Complex3x1;
 import org.interpss.numeric.datatype.Complex3x3;
 import org.interpss.numeric.datatype.Unit.UnitType;
@@ -38,8 +38,8 @@ public class InductionMotor3PhaseAdapter extends DynLoadModel3Phase {
         public ModelState(InductionMotor3PhaseAdapter source){
             super(source);
             if(source.getClass()!=InductionMotor3PhaseAdapter.class)throw new IllegalArgumentException("Unsupported induction adapter subclass");
-            if(!(source.indMotor instanceof org.interpss.dstab.dynLoad.impl.InductionMotorImpl motor)
-                    ||motor.getClass()!=org.interpss.dstab.dynLoad.impl.InductionMotorImpl.class)
+            if(!(source.indMotor instanceof com.interpss.dstab.dynLoad.impl.InductionMotorImpl motor)
+                    ||motor.getClass()!=com.interpss.dstab.dynLoad.impl.InductionMotorImpl.class)
                 throw new IllegalArgumentException("Unsupported adapted induction motor");
             var bus=motor.getDStabBus();
             if(!(bus instanceof DStab3PBus)||source.getDStabBus()!=null&&source.getDStabBus()!=bus
@@ -59,7 +59,7 @@ public class InductionMotor3PhaseAdapter extends DynLoadModel3Phase {
             initialPower=source.initLoadPQ3phase==null?null:new com.interpss.common.datatype.Complex3x1ValueBean(source.initLoadPQ3phase);
         }
         public InductionMotor3PhaseAdapter create(DStab3PBus bus,java.util.List<com.interpss.dstab.device.DynamicBusDevice> copies){
-            if(motorIndex<0||motorIndex>=copies.size()||!(copies.get(motorIndex) instanceof org.interpss.dstab.dynLoad.impl.InductionMotorImpl motor)
+            if(motorIndex<0||motorIndex>=copies.size()||!(copies.get(motorIndex) instanceof com.interpss.dstab.dynLoad.impl.InductionMotorImpl motor)
                     ||motor.getDStabBus()!=bus)throw new IllegalArgumentException("Adapter motor reference is missing or foreign");
             var target=new InductionMotor3PhaseAdapter();map2EObject(target);target.indMotor=motor;
             if(busBound)target.setDStabBus(bus);target.parentBus=parentBound?bus:null;

@@ -67,7 +67,7 @@ public class CollapsedWildcardLoadRelayTest {
         assertFalse(relays[0].afterStep(.01));assertEquals(0,relays[0].getPosition(),0);
         assertEquals(1,model.getRemainingCapacity(),0);assertEquals(before,net.getYMatrix().getA(row,row));
         outside.setLoadCP(OUTSIDE);
-        var foreign=new org.interpss.dstab.dynLoad.impl.InductionMotorImpl(bus,"unattributed");
+        var foreign=new com.interpss.dstab.dynLoad.impl.InductionMotorImpl(bus,"unattributed");
         assertFalse(ports.getFirst().initStates(bus),"Unprepared external dynamic remainder is unsupported");
         assertFalse(relays[0].afterStep(.01));assertEquals(1,model.getRemainingCapacity(),0);
         bus.getDynLoadModelList().remove(foreign);bus.getDynamicBusDeviceList().remove(foreign);

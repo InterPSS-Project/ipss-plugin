@@ -83,7 +83,7 @@ public class CompositeMotorProtectionTimingTest {
         var algorithm=context.getDynSimuAlgorithm();assertTrue(algorithm.getAclfAlgorithm().loadflow());
         algorithm.setSimuStepSec(.0005);algorithm.setSimuOutputHandler(new com.interpss.dstab.cache.StateMonitor());assertTrue(algorithm.initialization());
         var owner=(org.interpss.dstab.dynLoad.impl.Cmldblu1Model)algorithm.getNetwork().getDStabBus("Bus2").getInfoOnlyDynModel();
-        var motor=(org.interpss.dstab.dynLoad.impl.InductionMotorImpl)owner.getInductionMotorA();
+        var motor=(com.interpss.dstab.dynLoad.impl.InductionMotorImpl)owner.getInductionMotorA();
         assertThrows(IllegalStateException.class,()->motor.setLegacyCompositeProtectionScheduling(false));
         motor.getDStabBus().setVoltage(new org.apache.commons.math3.complex.Complex(.7,0));
         for(int i=0;i<10;i++)motor.afterStep(.0005);
@@ -96,7 +96,7 @@ public class CompositeMotorProtectionTimingTest {
         assertTrue(motor.changeLoad(-.2));assertEquals(.8,motor.getFonline(),1e-14,"Capacity scales applied rather than pending protection");
         var bus=(com.interpss.dstab.DStabBus)com.interpss.dstab.DStabObjectFactory.createDStabBus("copy",com.interpss.dstab.DStabObjectFactory.createDStabilityNetwork()).get();
         bus.setVoltage(motor.getDStabBus().getVoltage());
-        var copy=new org.interpss.dstab.dynLoad.impl.InductionMotorImpl.ModelState(motor).create(bus);
+        var copy=new com.interpss.dstab.dynLoad.impl.InductionMotorImpl.ModelState(motor).create(bus);
         assertEquals(motor.getIntegrationHistories(),copy.getIntegrationHistories());
         motor.afterStep(.0005);copy.afterStep(.0005);
         assertEquals(.6,motor.getFonline(),1e-14);assertEquals(motor.getIntegrationHistories(),copy.getIntegrationHistories());

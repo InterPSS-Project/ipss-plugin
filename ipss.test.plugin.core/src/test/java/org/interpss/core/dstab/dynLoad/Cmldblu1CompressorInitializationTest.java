@@ -1,5 +1,7 @@
 package org.interpss.core.dstab.dynLoad;
 
+import com.interpss.dstab.dynLoad.impl.LD1PACImpl;
+
 import static org.junit.jupiter.api.Assertions.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;

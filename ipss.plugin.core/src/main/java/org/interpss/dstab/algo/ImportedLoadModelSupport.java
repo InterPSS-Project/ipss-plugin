@@ -6,7 +6,7 @@ import java.util.List;
 import org.interpss.dstab.dynLoad.impl.Cmldblu1Model;
 import org.interpss.dstab.dynLoad.impl.Cmldznu2Model;
 import org.interpss.dstab.dynLoad.impl.IeelLoadModel;
-import org.interpss.dstab.dynLoad.impl.InductionMotorImpl;
+import com.interpss.dstab.dynLoad.impl.InductionMotorImpl;
 import org.interpss.fadapter.psse.PsseDStabSolver.LoadModelAssignment;
 import org.interpss.plugin.dstab.config.LoadModelThresholds;
 

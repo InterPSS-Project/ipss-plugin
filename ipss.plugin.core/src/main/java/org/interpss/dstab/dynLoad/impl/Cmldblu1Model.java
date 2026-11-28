@@ -1,9 +1,12 @@
 package org.interpss.dstab.dynLoad.impl;
 
+import com.interpss.dstab.dynLoad.impl.InductionMotorImpl;
+import com.interpss.dstab.dynLoad.impl.LD1PACImpl;
+
 import java.util.Arrays;
 import java.util.Set;
 import org.apache.commons.math3.complex.Complex;
-import org.interpss.dstab.dynLoad.InductionMotor;
+import com.interpss.dstab.dynLoad.InductionMotor;
 import org.interpss.dstab.dynLoad.Cmldznu2Data;
 import com.interpss.dstab.BaseDStabBus;
 

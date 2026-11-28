@@ -1,8 +1,8 @@
 package org.interpss.dstab.algo;
 
 import org.interpss.dstab.dynLoad.impl.Cmldznu2Model;
-import org.interpss.dstab.dynLoad.impl.InductionMotorImpl;
-import org.interpss.dstab.dynLoad.impl.LD1PACImpl;
+import com.interpss.dstab.dynLoad.impl.InductionMotorImpl;
+import com.interpss.dstab.dynLoad.impl.LD1PACImpl;
 import org.interpss.dstab.validation.DynamicParameterValidator;
 import org.interpss.dstab.validation.ParameterValidatingSolver;
 

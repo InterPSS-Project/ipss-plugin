@@ -16,7 +16,7 @@ import javax.xml.parsers.DocumentBuilderFactory;
 import org.apache.commons.math3.complex.Complex;
 
 import org.interpss.IpssCorePlugin;
-import org.interpss.dstab.dynLoad.InductionMotor;
+import com.interpss.dstab.dynLoad.InductionMotor;
 import org.interpss.numeric.datatype.Complex3x1;
 import org.interpss.numeric.datatype.Complex3x3;
 import org.interpss.numeric.datatype.Unit.UnitType;

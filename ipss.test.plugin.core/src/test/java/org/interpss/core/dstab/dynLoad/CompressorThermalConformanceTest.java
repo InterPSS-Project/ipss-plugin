@@ -10,7 +10,7 @@ import java.util.stream.Stream;
 import java.util.zip.ZipFile;
 import com.google.gson.*;
 import org.apache.commons.math3.complex.Complex;
-import org.interpss.dstab.dynLoad.impl.LD1PACImpl;
+import com.interpss.dstab.dynLoad.impl.LD1PACImpl;
 import com.interpss.dstab.algo.DynamicSimuMethod;
 import org.interpss.IpssCorePlugin;
 import org.interpss.test.TestConfig;

@@ -1,5 +1,8 @@
 package org.interpss.dstab.dynLoad;
 
+import com.interpss.dstab.dynLoad.InductionMotor;
+import com.interpss.dstab.dynLoad.LD1PAC;
+
 import com.interpss.dstab.BaseDStabBus;
 import com.interpss.dstab.dynLoad.DistNetworkEquivalentModel;
 import com.interpss.dstab.dynLoad.DynLoadModel;

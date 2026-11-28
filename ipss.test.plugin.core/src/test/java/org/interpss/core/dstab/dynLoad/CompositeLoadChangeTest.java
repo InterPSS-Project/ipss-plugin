@@ -34,7 +34,7 @@ public class CompositeLoadChangeTest {
         assertTrue(model.ownsCapacityLoad(model.getInductionMotorA()));
         assertTrue(model.ownsCapacityLoad(model.get1PhaseACMotor()));
         assertFalse(model.ownsCapacityLoad(null));
-        assertFalse(model.ownsCapacityLoad(new org.interpss.dstab.dynLoad.impl.LD1PACImpl()));
+        assertFalse(model.ownsCapacityLoad(new com.interpss.dstab.dynLoad.impl.LD1PACImpl()));
         for(var leaf:model.getLoadBus().getDynLoadModelList())assertTrue(model.ownsCapacityLoad(leaf));
         var feeder=a.getNetwork().getBranchList().stream().filter(b->b.getFromBus()==model.getLowVoltBus()
                 && b.getToBus()==model.getLoadBus()).findFirst().orElseThrow();

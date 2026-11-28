@@ -9,9 +9,9 @@ import java.util.ArrayList;
 
 import org.apache.commons.math3.complex.Complex;
 import org.interpss.numeric.datatype.Complex3x1;
-import org.interpss.threePhase.qsts.control.QstsControlAction;
-import org.interpss.threePhase.qsts.control.QstsControlQueue;
-import org.interpss.threePhase.qsts.QstsLoadPowerSampler;
+import com.interpss.core.threephase.qsts.control.QstsControlAction;
+import com.interpss.core.threephase.qsts.control.QstsControlQueue;
+import com.interpss.core.threephase.qsts.QstsLoadPowerSampler;
 import org.interpss.threePhase.powerflow.control.CapacitorControlData.ControlType;
 import org.interpss.threePhase.powerflow.control.CapacitorControlData.PhaseSelection;
 

@@ -14,8 +14,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-import org.interpss.dstab.dynLoad.impl.InductionMotorImpl;
-import org.interpss.dstab.dynLoad.impl.LD1PACImpl;
+import com.interpss.dstab.dynLoad.impl.InductionMotorImpl;
+import com.interpss.dstab.dynLoad.impl.LD1PACImpl;
 import com.interpss.core.acsc.fault.SimpleFaultCode;
 import com.interpss.dstab.DStabObjectFactory;
 import com.interpss.dstab.algo.DynamicSimuMethod;
@@ -48,7 +48,7 @@ public class Cmldblu1SharedSmibTest {
         var motor = (InductionMotorImpl) recording.model.getInductionMotorA();
         var compressor = (LD1PACImpl) recording.model.get1PhaseACMotor();
         if (motor != null) assertEquals(staggered, motor.getStaggeredEvaluationCount() > 0);
-        for (var child : new org.interpss.dstab.dynLoad.InductionMotor[] {
+        for (var child : new com.interpss.dstab.dynLoad.InductionMotor[] {
                 recording.model.getInductionMotorB(), recording.model.getInductionMotorC() })
             if (child != null) assertEquals(staggered, ((InductionMotorImpl) child).getStaggeredEvaluationCount() > 0);
         if (compressor != null) {

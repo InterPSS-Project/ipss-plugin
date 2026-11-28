@@ -3,7 +3,7 @@ package org.interpss.core.dstab.dynLoad;
 import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Test;
 import org.apache.commons.math3.complex.Complex;
-import org.interpss.dstab.dynLoad.impl.InductionMotorImpl;
+import com.interpss.dstab.dynLoad.impl.InductionMotorImpl;
 import com.interpss.dstab.*;
 import com.interpss.dstab.algo.DynamicSimuMethod;
 

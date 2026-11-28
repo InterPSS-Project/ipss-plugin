@@ -10,7 +10,7 @@ import org.apache.commons.math3.complex.Complex;
 import org.interpss.numeric.datatype.Complex3x1;
 import org.interpss.threePhase.powerflow.control.CapacitorControlData.ControlType;
 import org.interpss.threePhase.powerflow.control.CapacitorControlData.PhaseSelection;
-import org.interpss.threePhase.qsts.control.QstsControlQueue;
+import com.interpss.core.threephase.qsts.control.QstsControlQueue;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;

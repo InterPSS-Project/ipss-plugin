@@ -1,7 +1,7 @@
 package org.interpss.dstab.dynLoad;
 
-import org.interpss.dstab.dynLoad.InductionMotor;
-import org.interpss.dstab.dynLoad.LD1PAC;
+import com.interpss.dstab.dynLoad.InductionMotor;
+import com.interpss.dstab.dynLoad.LD1PAC;
 
 import com.interpss.core.net.NameTag;
 import com.interpss.dstab.BaseDStabBus;

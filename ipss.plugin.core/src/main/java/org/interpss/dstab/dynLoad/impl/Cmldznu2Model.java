@@ -1,5 +1,7 @@
 package org.interpss.dstab.dynLoad.impl;
 
+import com.interpss.dstab.dynLoad.impl.LD1PACImpl;
+
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.Map;
@@ -7,8 +9,8 @@ import java.util.Set;
 
 import org.apache.commons.math3.complex.Complex;
 import org.interpss.dstab.dynLoad.Cmldznu2Data;
-import org.interpss.dstab.dynLoad.InductionMotor;
-import org.interpss.dstab.dynLoad.LD1PAC;
+import com.interpss.dstab.dynLoad.InductionMotor;
+import com.interpss.dstab.dynLoad.LD1PAC;
 import com.interpss.dstab.controller.runtime.IntegrationStateAccess;
 import com.interpss.dstab.controller.runtime.IntegrationStepAware;
 

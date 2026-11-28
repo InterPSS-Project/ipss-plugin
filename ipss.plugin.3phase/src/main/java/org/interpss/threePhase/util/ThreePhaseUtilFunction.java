@@ -2,7 +2,7 @@ package org.interpss.threePhase.util;
 
 import java.util.function.Function;
 
-import org.interpss.dstab.dynLoad.InductionMotor;
+import com.interpss.dstab.dynLoad.InductionMotor;
 import org.interpss.threePhase.basic.dstab.DStab3PBranch;
 import org.interpss.threePhase.dynamic.model.DStabGen3PhaseAdapter;
 import org.interpss.threePhase.dynamic.model.InductionMotor3PhaseAdapter;

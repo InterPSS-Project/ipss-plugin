@@ -13,8 +13,8 @@ import java.util.Set;
 
 import org.apache.commons.math3.complex.Complex;
 
-import org.interpss.dstab.dynLoad.LD1PAC;
-import org.interpss.dstab.dynLoad.impl.LD1PACImpl;
+import com.interpss.dstab.dynLoad.LD1PAC;
+import com.interpss.dstab.dynLoad.impl.LD1PACImpl;
 import org.interpss.dstab.dynLoad.Perc1Data;
 import org.interpss.dstab.dynLoad.Cmldznu2Data;
 import org.interpss.dstab.dynLoad.IeelLoadData;

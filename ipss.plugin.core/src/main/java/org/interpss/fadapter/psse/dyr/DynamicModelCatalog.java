@@ -556,7 +556,7 @@ public final class DynamicModelCatalog {
                     "Load%20Characteristic%20CMPLDW.htm"),
             new DynamicModelDescriptor("ACMTBLU1", Set.of(), LOAD_CHARACTERISTIC,
                     DynamicModelRecordSchema.exact(42), LOADABLE,
-                    "org.interpss.dstab.dynLoad.impl.LD1PACImpl",
+                    "com.interpss.dstab.dynLoad.impl.LD1PACImpl",
                     URI.create("https://www.wecc.org/sites/default/files/documents/meeting/2024/WECC%20Comp%20Load%20Model%20Specification_final.pdf")),
             descriptor("CMLDZNU2", Set.of(), LOAD_CHARACTERISTIC, 142, LOADABLE,
                     "org.interpss.dstab.dynLoad.impl.Cmldznu2Model",
