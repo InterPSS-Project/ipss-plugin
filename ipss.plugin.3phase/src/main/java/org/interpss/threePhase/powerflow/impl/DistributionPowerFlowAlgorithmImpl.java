@@ -1026,6 +1026,63 @@ public class DistributionPowerFlowAlgorithmImpl implements DistributionPowerFlow
 		FIXED_POINT_PROFILE.addSwingPower(FIXED_POINT_PROFILE.elapsed(start));
 	}
 
+    @Override
+    public Complex3x3 calculateSourceNortonAdmittance(String sourceBusId) throws IpssNumericException {
+        var network = aclfNetwork();
+        var source = network.getBus(sourceBusId);
+        if(source == null || !source.isActive() || !source.isSwing()
+                || network.getBusList().stream().filter(bus -> bus.isActive() && bus.isSwing()).count() != 1)
+            throw new IllegalArgumentException("Norton reduction requires the single active swing source");
+        if(!network.isLfConverged()) throw new IllegalStateException("Solve the feeder before Norton reduction");
+        var matrix = fixedPointYMatrix(network);
+        var self = threePhaseBus(source).getYiiAbcForPowerflow().add(fixedPointLoadNortonYabc(source));
+        for(Branch branch : source.getBranchIterable()) {
+            if(branch.isActive() && !disableTransformerAntiFloat() && branch instanceof AcscBranch acsc
+                    && ((AclfBranch) branch).isXfr()
+                    && (isFloatingTransformerWinding(acsc.getFromGrounding().getXfrConnectCode(),
+                            acsc.getFromGrounding().getGroundCode())
+                    || isFloatingTransformerWinding(acsc.getToGrounding().getXfrConnectCode(),
+                            acsc.getToGrounding().getGroundCode())))
+                self = self.add(Complex3x3.createUnitMatrix().multiply(
+                        new Complex(this.transformerAntiFloatAdmittance, 0)));
+        }
+        Complex3x1[] columns = new Complex3x1[3];
+        for(int phase = 0; phase < 3; phase++) {
+            var unit = new Complex3x1(phase == 0 ? Complex.ONE : Complex.ZERO,
+                    phase == 1 ? Complex.ONE : Complex.ZERO, phase == 2 ? Complex.ONE : Complex.ZERO);
+            matrix.setB2Zero();
+            matrix.setBi(unit, source.getSortNumber());
+            for(Branch branch : source.getBranchIterable()) {
+                if(!branch.isActive()) continue;
+                boolean from = branch.getFromBus() == source;
+                var other = (BaseAclfBus<?, ?>) (from ? branch.getToBus() : branch.getFromBus());
+                if(!other.isActive()) continue;
+                var abc = threePhaseBranch((AclfBranch) branch);
+                matrix.addToB((from ? abc.getYtfabc() : abc.getYftabc()).multiply(unit).multiply(-1),
+                        other.getSortNumber());
+            }
+            matrix.solveEqn();
+            var current = self.multiply(unit);
+            for(Branch branch : source.getBranchIterable()) {
+                if(!branch.isActive()) continue;
+                boolean from = branch.getFromBus() == source;
+                var other = (BaseAclfBus<?, ?>) (from ? branch.getToBus() : branch.getFromBus());
+                if(!other.isActive()) continue;
+                var abc = threePhaseBranch((AclfBranch) branch);
+                current = current.add((from ? abc.getYftabc() : abc.getYtfabc())
+                        .multiply(matrix.getX(other.getSortNumber())));
+            }
+            columns[phase] = current;
+        }
+        // Yss - YsL * inverse(YLL) * YLs. Only numerical RHS workspaces
+        // changed; solved physical bus voltages and control state are untouched.
+        var reduced = new Complex3x3();
+        reduced.aa = columns[0].a_0; reduced.ba = columns[0].b_1; reduced.ca = columns[0].c_2;
+        reduced.ab = columns[1].a_0; reduced.bb = columns[1].b_1; reduced.cb = columns[1].c_2;
+        reduced.ac = columns[2].a_0; reduced.bc = columns[2].b_1; reduced.cc = columns[2].c_2;
+        return reduced;
+    }
+
 	private ISparseEqnComplexMatrix3x3 fixedPointYMatrix(
 			BaseAclfNetwork<? extends BaseAclfBus<? extends AclfGen, ? extends AclfLoad>, ? extends AclfBranch> distNet)
 			throws IpssNumericException {
@@ -1036,6 +1093,7 @@ public class DistributionPowerFlowAlgorithmImpl implements DistributionPowerFlow
 				&& this.fixedPointYMatrixCache != null
 				&& this.fixedPointYMatrixCacheNetwork == distNet
 				&& signature.equals(this.fixedPointYMatrixCacheSignature)) {
+			refreshSwingBusVoltageBoundaryCurrent(distNet);
 			return this.fixedPointYMatrixCache;
 		}
 
@@ -1096,6 +1154,7 @@ public class DistributionPowerFlowAlgorithmImpl implements DistributionPowerFlow
 		this.fixedPointYMatrixValueUpdateCacheNetwork = distNet;
 		this.fixedPointRegulatorValueUpdateAdmittance = regulatorBranchAdmittance(distNet);
 		this.fixedPointYMatrixCacheInvalidatedByRegulatorChange = false;
+		refreshSwingBusVoltageBoundaryCurrent(distNet);
 		return yMatrix;
 	}
 
@@ -1192,8 +1251,7 @@ public class DistributionPowerFlowAlgorithmImpl implements DistributionPowerFlow
 		builder.append(System.identityHashCode(distNet)).append('|')
 				.append(distNet.getNoBus()).append('|');
 		for(BaseAclfBus<?, ?> bus : fixedPointYMatrixSignatureSwingBuses(distNet)) {
-			builder.append(bus.getId()).append(':').append(bus.getSortNumber()).append(':')
-					.append(threePhaseBus(bus).get3PhaseVotlages()).append(';');
+			builder.append(bus.getId()).append(':').append(bus.getSortNumber()).append(';');
 		}
 		if(fixedPointLoadNortonAdmittanceFactor() != 0.0) {
 			builder.append("loadNortonFactor:")
@@ -1570,6 +1628,36 @@ public class DistributionPowerFlowAlgorithmImpl implements DistributionPowerFlow
 
 	private boolean disableFloatingComponentDeactivation() {
 		return !getPowerFlowOptions().floatingComponentDeactivationEnabled();
+	}
+
+	/** Source voltage changes the eliminated-column RHS, not the factored matrix. */
+	private void refreshSwingBusVoltageBoundaryCurrent(BaseAclfNetwork<?, ?> network) {
+		Map<Integer, Complex3x1> updated = new LinkedHashMap<>();
+		for(BaseAclfBus<?, ?> swing : fixedPointYMatrixSignatureSwingBuses(network)) {
+			Complex3x1 voltage = threePhaseBus(swing).get3PhaseVotlages();
+			for(Branch branch : swing.getBranchIterable()) {
+				if(!branch.isActive()) continue;
+				boolean fromSwing = branch.getFromBus() == swing;
+				BaseAclfBus<?, ?> other = (BaseAclfBus<?, ?>) (fromSwing
+						? branch.getToBus() : branch.getFromBus());
+				if(!other.isActive() || other.isSwing()) continue;
+				IBranch3Phase abc = threePhaseBranch((AclfBranch) branch);
+				Complex3x1 current = (fromSwing ? abc.getYtfabc() : abc.getYftabc()).multiply(voltage);
+				updated.merge(other.getSortNumber(), current, Complex3x1::add);
+			}
+		}
+		boolean changed = updated.size() != this.swingBusVoltageBoundaryCurrent.size();
+		for(Map.Entry<Integer, Complex3x1> entry : updated.entrySet()) {
+			Complex3x1 previous = this.swingBusVoltageBoundaryCurrent.get(entry.getKey());
+			Complex3x1 current = entry.getValue();
+			if(previous == null || !current.a_0.equals(previous.a_0)
+					|| !current.b_1.equals(previous.b_1) || !current.c_2.equals(previous.c_2)) changed = true;
+		}
+		if(changed) {
+			this.swingBusVoltageBoundaryCurrent.clear();
+			this.swingBusVoltageBoundaryCurrent.putAll(updated);
+			this.swingBusVoltageBoundaryCurrentVersion++;
+		}
 	}
 
 	private void applySwingBusVoltageBoundary(ISparseEqnComplexMatrix3x3 yMatrix) {

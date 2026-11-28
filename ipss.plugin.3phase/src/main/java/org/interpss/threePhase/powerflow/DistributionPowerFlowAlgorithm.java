@@ -1,6 +1,8 @@
 package org.interpss.threePhase.powerflow;
 
 import java.util.List;
+import org.interpss.numeric.datatype.Complex3x3;
+import org.interpss.numeric.exp.IpssNumericException;
 
 import com.interpss.core.threephase.INetwork3Phase;
 import org.interpss.threePhase.powerflow.control.CapacitorControlData;
@@ -8,6 +10,16 @@ import org.interpss.threePhase.powerflow.control.RegulatorControlData;
 
 
 public interface DistributionPowerFlowAlgorithm {
+
+    /**
+     * Reduce the configured static fixed-point Norton matrix to its single ABC
+     * source port, on feeder base. Independent current sources are suppressed.
+     * Three numerical RHS solves leave physical voltages and controls unchanged.
+     * This excludes dynamic-model admittances and is not a nonlinear load Jacobian.
+     */
+    default Complex3x3 calculateSourceNortonAdmittance(String sourceBusId) throws IpssNumericException {
+        throw new UnsupportedOperationException("Source Norton reduction is not supported");
+    }
 
 
     /** Explicit options override legacy runtime settings for this algorithm. */

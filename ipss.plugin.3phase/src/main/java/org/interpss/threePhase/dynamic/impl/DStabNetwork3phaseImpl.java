@@ -47,6 +47,65 @@ import org.slf4j.LoggerFactory;
 
 public class DStabNetwork3phaseImpl extends BaseDStabNetworkImpl<DStab3PBus, DStab3PBranch> implements DStabNetwork3Phase {
 
+    private record EndpointMatrixIdentity(Object matrix) {
+        @Override public boolean equals(Object other) {
+            return other instanceof EndpointMatrixIdentity key && matrix == key.matrix;
+        }
+        @Override public int hashCode() { return System.identityHashCode(matrix); }
+    }
+
+    private double endpointQualityTolerance;
+    private double endpointMaximumPhaseChange = Double.POSITIVE_INFINITY;
+    private boolean endpointIterationSucceeded;
+
+    /** Optional Core capability; older Core versions leave tracking disabled. */
+    public void prepareNetworkEndpointState(double tolerance) {
+        endpointQualityTolerance = Double.isFinite(tolerance) && tolerance > 0 ? tolerance : 0;
+        endpointMaximumPhaseChange = Double.POSITIVE_INFINITY;
+        endpointIterationSucceeded = false;
+    }
+
+    /** Certificate of the ABC equations at an accepted endpoint; never solves the network. */
+    // No @Override: retain compilation compatibility with older Core interfaces.
+    public Object captureNetworkEndpointState() {
+        if (!(endpointQualityTolerance > 0) || !endpointIterationSucceeded
+                || !Double.isFinite(endpointMaximumPhaseChange)
+                || endpointMaximumPhaseChange > endpointQualityTolerance
+                || isYMatrixDirty() || yMatrixAbc == null
+                || !(yMatrixAbc.getSparseEqnComplex()
+                        instanceof com.interpss.core.sparse.impl.klu.JKLUSparseEqnComplexImpl matrix)) return null;
+        var state = new java.util.ArrayList<Object>();
+        state.add(new EndpointMatrixIdentity(yMatrixAbc));
+        state.add(new EndpointMatrixIdentity(matrix));
+        state.add(matrix.getJkluSolver().getMatrixRevision());
+        for (var bus : getBusList()) {
+            state.add(bus); state.add(bus.isActive()); state.add(bus.getSortNumber());
+            if (!bus.isActive()) continue;
+            if (!appendEndpointPhasors(state, bus.get3PhaseVotlages())
+                    || !appendEndpointPhasors(state, bus.injCurDynamic3Phase())) return null;
+            var custom = threePhaseCurInjTable == null ? null : threePhaseCurInjTable.get(bus.getId());
+            if (!appendEndpointPhasors(state, custom == null ? new Complex3x1() : custom)) return null;
+        }
+        return state;
+    }
+
+    private static boolean appendEndpointPhasors(java.util.List<Object> state, Complex3x1 value) {
+        if (value == null) return false;
+        for (var phase : new Complex[] {value.a_0, value.b_1, value.c_2}) {
+            if (phase == null || !Double.isFinite(phase.getReal()) || !Double.isFinite(phase.getImaginary())) return false;
+            state.add(phase);
+        }
+        return true;
+    }
+
+    private static double endpointPhaseChange(Complex3x1 previous, Complex3x1 voltage) {
+        if (previous == null || voltage == null) return Double.POSITIVE_INFINITY;
+        double a = Math.hypot(voltage.a_0.getReal()-previous.a_0.getReal(), voltage.a_0.getImaginary()-previous.a_0.getImaginary());
+        double b = Math.hypot(voltage.b_1.getReal()-previous.b_1.getReal(), voltage.b_1.getImaginary()-previous.b_1.getImaginary());
+        double c = Math.hypot(voltage.c_2.getReal()-previous.c_2.getReal(), voltage.c_2.getImaginary()-previous.c_2.getImaginary());
+        return Math.max(a, Math.max(b,c));
+    }
+
     /** Copy through phase-aware state companions rather than flattening to scalar buses. */
     @Override @SuppressWarnings("unchecked")
     public <T> T jsonCopy() {
@@ -406,6 +465,9 @@ public class DStabNetwork3phaseImpl extends BaseDStabNetworkImpl<DStab3PBus, DSt
 
 	@Override
 	public boolean solveNetEqn() {
+
+        boolean trackEndpointQuality = endpointQualityTolerance > 0;
+        if (trackEndpointQuality) { endpointMaximumPhaseChange = 0.; endpointIterationSucceeded = false; }
   		try {
 
   			if(isYMatrixDirty()){
@@ -452,7 +514,9 @@ public class DStabNetwork3phaseImpl extends BaseDStabNetworkImpl<DStab3PBus, DSt
 
 						//if(bus instanceof Bus3Phase){
 
-							 bus.set3PhaseVotlages(vabc);
+								 if (trackEndpointQuality) endpointMaximumPhaseChange = Math.max(endpointMaximumPhaseChange,
+                                         endpointPhaseChange(bus.get3PhaseVotlages(), vabc));
+								 bus.set3PhaseVotlages(vabc);
 
 							 // update the positive sequence voltage
 							 Complex v = bus.getThreeSeqVoltage().b_1;
@@ -473,6 +537,7 @@ public class DStabNetwork3phaseImpl extends BaseDStabNetworkImpl<DStab3PBus, DSt
   			return false;
   		}
 
+		if (trackEndpointQuality) endpointIterationSucceeded = true;
 		return true;
 	}
 
