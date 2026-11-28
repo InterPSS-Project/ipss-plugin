@@ -1,5 +1,7 @@
 package org.interpss.threePhase.opf.dist;
 
+import com.interpss.core.license.EngineStudyAccess;
+
 import java.util.List;
 
 import org.interpss.threePhase.opf.dist.impl.DistOpfResultMapper;
@@ -12,6 +14,7 @@ import org.interpss.threePhase.opf.dist.solver.DistOpfSolverResult;
 public class DistOpfScheduleSolver {
 
 	public DistOpfScheduleResult solve(DistOpfModelData modelData, List<DistOpfSchedulePeriod> periods) {
+		EngineStudyAccess.require(EngineStudyAccess.DISTRIBUTION_OPF);
 		DistOpfScheduleResult scheduleResult = new DistOpfScheduleResult();
 		for (DistOpfSchedulePeriod period : periods) {
 			DistOpfOptions options = period.getOptions();

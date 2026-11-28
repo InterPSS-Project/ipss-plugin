@@ -1,5 +1,7 @@
 package org.interpss.threePhase.powerflow.impl;
 
+import com.interpss.core.license.EngineStudyAccess;
+
 import java.util.ArrayList;
 import java.util.ArrayDeque;
 import java.util.Collections;
@@ -490,6 +492,7 @@ public class DistributionPowerFlowAlgorithmImpl implements DistributionPowerFlow
 
 	@Override
 	public boolean powerflow() {
+		EngineStudyAccess.require(EngineStudyAccess.DISTRIBUTION_POWERFLOW);
 		boolean useRegulatorControls = this.regulatorControlEnabled && !this.regulatorControls.isEmpty();
 		boolean useCapacitorControls = this.capacitorControlEnabled && !this.capacitorControls.isEmpty();
 		if(!useRegulatorControls && !useCapacitorControls) {
