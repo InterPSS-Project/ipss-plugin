@@ -22,7 +22,9 @@ public final class BenchmarkOutputGuard {
 
     /** Keep retained test artifacts under the active Maven build directory. */
     public static Path createTempDirectory(String prefix) throws IOException {
-        return createTempDirectory(Path.of(System.getProperty("ipss.test.outputRoot", "target")), prefix);
+        String output = CONFIG.string("outputDirectory", "target");
+        if (output.equals("${project.build.directory}")) output = "target";
+        return createTempDirectory(Path.of(output), prefix);
     }
 
     static Path createTempDirectory(Path outputRoot, String prefix) throws IOException {

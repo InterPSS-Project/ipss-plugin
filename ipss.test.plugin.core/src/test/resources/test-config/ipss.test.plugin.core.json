@@ -7,6 +7,7 @@
     "recording.enabled": false
   },
   "BenchmarkOutputGuard": {
+    "outputDirectory": "${project.build.directory}",
     "ipss.benchmark.maxFileBytes": 536870912,
     "ipss.benchmark.minFreeBytes": 2147483648
   },

@@ -80,7 +80,30 @@
     </dependencies>
 
     <build>
+        <testResources>
+            <testResource>
+                <directory>src/test/resources</directory>
+                <excludes>
+                    <exclude>test-config/ipss.test.plugin.core.json</exclude>
+                </excludes>
+            </testResource>
+            <testResource>
+                <directory>src/test/resources</directory>
+                <filtering>true</filtering>
+                <includes>
+                    <include>test-config/ipss.test.plugin.core.json</include>
+                </includes>
+            </testResource>
+        </testResources>
         <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-resources-plugin</artifactId>
+                <version>3.3.1</version>
+                <configuration>
+                    <escapeWindowsPaths>true</escapeWindowsPaths>
+                </configuration>
+            </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
@@ -97,9 +120,6 @@
                 <version>3.5.2</version>
                 <configuration>
                     <excludedGroups>${test.excludedGroups}</excludedGroups>
-                    <systemPropertyVariables>
-                        <ipss.test.outputRoot>${project.build.directory}</ipss.test.outputRoot>
-                    </systemPropertyVariables>
                 </configuration>
             </plugin>
         </plugins>
