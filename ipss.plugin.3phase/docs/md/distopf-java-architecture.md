@@ -1,5 +1,8 @@
 # Java DistOPF Architecture for InterPSS
 
+> Historical design record, superseded by the current distribution OPF migration in `ipss-optimization/docs/dist-opf-migration-plan.md` and its execution record. DistOPF formulation and execution now belong to `ipss.optimization.algo`; network integration belongs to `ipss.optimization.plugin`. The active implementation uses HiGHS exclusively, with native selection first and command fallback. Legacy solver names, defaults and Plugin factory APIs below describe the retired implementation.
+
+
 ## 1. Purpose
 
 This document defines the proposed Java architecture for implementing distribution optimal power flow (DistOPF) in InterPSS. The design is inspired by GRIDAPPSD/distopf and by the existing InterPSS OPF framework under `org.interpss.plugin.opf`.
