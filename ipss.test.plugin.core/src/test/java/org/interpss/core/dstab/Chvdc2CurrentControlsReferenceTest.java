@@ -81,7 +81,7 @@ public class Chvdc2CurrentControlsReferenceTest {
                 errors[control]=Math.max(errors[control],Math.abs(x-b.get("STATE4")));
             }
         }
-        Path out=Files.createTempDirectory(Path.of("target"),"chvdc2-current-precision-");
+        Path out=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("chvdc2-current-precision-");
         try(var w=BenchmarkOutputGuard.newWriter(out.resolve("precision.json"),20000)) {
             JSON.writerWithDefaultPrettyPrinter().writeValue(w,Map.of("profile",tag,"single_precision_subdivisions",subdivisions,
                     "maximum_rectifier_pi_error_deg",errors,"production_precision_changed",false,"coupled_acceptance_is_separate",true));
@@ -101,7 +101,7 @@ public class Chvdc2CurrentControlsReferenceTest {
         double[] x=new double[4],f=new double[4],previous=new double[4],left=new double[4],trial=new double[4],max=new double[4],at=new double[4];
         RelativeRmse[] relative=new RelativeRmse[4];for(int i=0;i<relative.length;i++)relative[i]=new RelativeRmse();
         boolean started=false,event=false;int duplicates=0;
-        Path out=Files.createTempDirectory(Path.of("target"),"chvdc2-current-"+(shared?"staggered-":"euler-"));
+        Path out=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("chvdc2-current-"+(shared?"staggered-":"euler-"));
         try(var w=BenchmarkOutputGuard.newWriter(out.resolve("replay.csv"),BenchmarkOutputGuard.estimateCsvBytes(rows.size(),13))) {
             w.write("source_time_s,pi_r,reference_pi_r,error_pi_r,alpha_r,reference_alpha_r,error_alpha_r,pi_i,reference_pi_i,error_pi_i,alpha_i,reference_alpha_i,error_alpha_i\n");
             for(int row=0;row<rows.size();row++) {

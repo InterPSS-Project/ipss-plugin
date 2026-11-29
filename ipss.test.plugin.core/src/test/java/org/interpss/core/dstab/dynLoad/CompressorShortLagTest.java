@@ -67,7 +67,7 @@ public class CompressorShortLagTest {
     static Stream<Arguments> methods() { return REFERENCES.keySet().stream().flatMap(n -> Stream.of(false, true).map(s -> Arguments.of(n, s))); }
     static Stream<String> profiles() { return REFERENCES.keySet().stream(); }
     private static LD1PACImpl motor(Acmtblu1SharedSmibTest.Reference ref) throws Exception {
-        Path dir = Files.createTempDirectory(Path.of("target"), "compressor-short-lag-input-"); Files.writeString(dir.resolve("dynamic.dyr"), ref.dyr());
+        Path dir = org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory( "compressor-short-lag-input-"); Files.writeString(dir.resolve("dynamic.dyr"), ref.dyr());
         var loader = new PSSEMultiFileLoader(); var c = loader.loadDStab("testData/adpter/psse/v33/HspModels/load-network.raw", dir.resolve("dynamic.dyr").toString());
         assertTrue(loader.getLastDynamicImportReport().isStrictlyComplete()); var a = c.getDynSimuAlgorithm(); assertTrue(a.getAclfAlgorithm().loadflow()); a.setSimuStepSec(ref.h());
         a.setSimuOutputHandler(new com.interpss.dstab.cache.StateMonitor()); assertTrue(a.initialization());
@@ -140,7 +140,7 @@ public class CompressorShortLagTest {
         String source = Files.readString(Path.of("testData/adpter/psse/v33/HspModels/cmldblu1-restart.dyr"));
         int pos = source.indexOf("'USRLOD'"), start = source.lastIndexOf('\n', pos) + 1; String[] fields = source.substring(start, source.lastIndexOf('/')).strip().split("\\s+");
         int constants = 11 + Integer.parseInt(fields[6]); for (int offset : new int[]{99, 100, 124}) fields[constants + offset] = ".004";
-        Path dir = Files.createTempDirectory(Path.of("target"), "composite-short-lags-"); Files.writeString(dir.resolve("dynamic.dyr"), source.substring(0, start) + String.join(" ", fields) + " /\n");
+        Path dir = org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory( "composite-short-lags-"); Files.writeString(dir.resolve("dynamic.dyr"), source.substring(0, start) + String.join(" ", fields) + " /\n");
         var loader = new PSSEMultiFileLoader(); var c = loader.loadDStab("testData/adpter/psse/v33/HspModels/load-network.raw", dir.resolve("dynamic.dyr").toString()); assertTrue(loader.getLastDynamicImportReport().isStrictlyComplete());
         var root = assertInstanceOf(com.interpss.dstab.dynLoad.impl.Cmldblu1Model.class, c.getDStabilityNet().getDStabBus("Bus2").getInfoOnlyDynModel());
         var m = assertInstanceOf(LD1PACImpl.class, root.get1PhaseACMotor()); assertEquals(.004, m.getEffectiveTv());
@@ -151,7 +151,7 @@ public class CompressorShortLagTest {
     }
     @ParameterizedTest @MethodSource("methods")
     void independentCoupledFaultsRetainAllSamplesAndMethodSpecificStates(String name, boolean shared) throws Exception {
-        var ref = REFERENCES.get(name); Path out = Files.createTempDirectory(Path.of("target"), "compressor-short-lags-coupled-");
+        var ref = REFERENCES.get(name); Path out = org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory( "compressor-short-lags-coupled-");
         var report = Acmtblu1SharedSmibTest.runReference(name, ref, shared, out, false, new Acmtblu1SharedSmibTest.RunSettings(2, shared, 1e-4, true));
         var boundary = (Map<?, ?>) report.get("boundary_errors"); var states = (Map<?, ?>) report.get("state_errors"); var limits = new LinkedHashMap<String, Double>();
         for (String key : List.of("V1", "V2", "V3", "P_PU", "Q_PU", "ANGLE_DEG", "SPEED")) {

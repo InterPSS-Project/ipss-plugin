@@ -99,7 +99,7 @@ public class Pss2bInputLagPreparationTest {
         refs.requireConstantPowerLoads(name);
         var profile=new com.fasterxml.jackson.databind.ObjectMapper().createObjectNode()
                 .put("event","fault").put("variant","standard");
-        Path output=Files.createTempDirectory(Path.of("target"),"pss2b-input-lag-");
+        Path output=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("pss2b-input-lag-");
         System.out.println("PSS2B input lag diagnostic "+output.getFileName());
         Object result=Pss2bCoupledBoundaryConformanceTest.run(refs.stage(name), profile, output, staggered);
         var diagnostic=new com.fasterxml.jackson.databind.ObjectMapper().valueToTree(result);

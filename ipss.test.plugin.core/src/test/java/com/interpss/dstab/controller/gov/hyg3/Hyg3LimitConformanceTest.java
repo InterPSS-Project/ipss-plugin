@@ -138,7 +138,7 @@ public class Hyg3LimitConformanceTest {
     @ParameterizedTest @ValueSource(booleans={false,true})
     void coupledReferenceReversalsRetainCompleteStateAndBoundaryDiagnostics(boolean staggered,@TempDir Path staged) throws Exception {
         var fixture = new Hyg3ReferenceFixture(staged,CONFIG);
-        Path output = Files.createTempDirectory(Path.of("target"),staggered ? "hyg3-limit-staggered-" : "hyg3-limit-euler-");
+        Path output = org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory(staggered ? "hyg3-limit-staggered-" : "hyg3-limit-euler-");
         compare(fixture,staggered,output,entry -> true);
     }
 

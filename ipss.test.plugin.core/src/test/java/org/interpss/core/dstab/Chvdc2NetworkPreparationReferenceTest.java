@@ -69,7 +69,7 @@ public class Chvdc2NetworkPreparationReferenceTest extends CorePluginTestSetup {
                 int index=k;double error=x[k]-reference.get("STATE"+k);errors.put("STATE"+k,error);
                 checks.add(()->assertEquals(0,error,limits[index],"Initial state "+index));
             }
-            Path output=Files.createTempDirectory(Path.of("target"),"chvdc2-network-initialization-");
+            Path output=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("chvdc2-network-initialization-");
             try(var writer=BenchmarkOutputGuard.newWriter(output.resolve("comparison.json"),20000)) {
                 JSON.writerWithDefaultPrettyPrinter().writeValue(writer,Map.of("profile",tag,"initial_errors",errors,
                         "recorded_states_used_for_initialization",false,"full_trajectory_qualification",false));

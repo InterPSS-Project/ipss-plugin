@@ -186,7 +186,7 @@ public class Svsmo3t2DeadbandRelockTest extends CorePluginTestSetup {
     static Path reference()throws Exception {
         byte[] bytes;try(var in=Svsmo3t2DeadbandRelockTest.class.getResourceAsStream("/dynamic-models/svsmo3t2/deadband-relock.zip")){assertNotNull(in);bytes=in.readAllBytes();}
         assertEquals("b11a6d7d8b8ff49808e8091a8414723688815aab261fb9eefa543f62965a815b",HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes)));
-        Path root=Files.createTempDirectory(Path.of("target"),"svs-deadband-reference-").toAbsolutePath();
+        Path root=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("svs-deadband-reference-").toAbsolutePath();
         try(var z=new ZipInputStream(new java.io.ByteArrayInputStream(bytes))){java.util.zip.ZipEntry e;while((e=z.getNextEntry())!=null){Path p=root.resolve(e.getName()).normalize();assertTrue(p.startsWith(root));Files.createDirectories(p.getParent());Files.copy(z,p);}}
         return root;
     }

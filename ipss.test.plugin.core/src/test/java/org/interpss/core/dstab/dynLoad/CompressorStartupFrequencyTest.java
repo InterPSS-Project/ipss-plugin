@@ -91,7 +91,7 @@ public class CompressorStartupFrequencyTest {
         return motor(REFERENCES.get("partial-h0.0005"));
     }
     private static LD1PACImpl motor(Acmtblu1SharedSmibTest.Reference ref) throws Exception {
-        Path directory = Files.createTempDirectory(Path.of("target"), "compressor-startup-input-");
+        Path directory = org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory( "compressor-startup-input-");
         Files.writeString(directory.resolve("dynamic.dyr"), ref.dyr());
         var loader = new PSSEMultiFileLoader();
         var context = loader.loadDStab("testData/adpter/psse/v33/HspModels/load-network.raw", directory.resolve("dynamic.dyr").toString());
@@ -194,7 +194,7 @@ public class CompressorStartupFrequencyTest {
             stateError.add(m.getMeasuredFrequency() - 1, source.get("STATE1"), time); outputError.add(m.getFrequencyOutput(), source.get("VAR1"), time);
             var row = new LinkedHashMap<String, Double>(); row.put("source_time_s", time); row.put("state", m.getMeasuredFrequency() - 1); row.put("source_state", source.get("STATE1")); row.put("output", m.getFrequencyOutput()); row.put("source_output", source.get("VAR1")); row.put("analytic_held_state", exact); row.put("analytic_truncation_bound", envelope); row.putAll(m.getIntegrationHistories()); output.add(row);
         }
-        Path out = Files.createTempDirectory(Path.of("target"), "compressor-startup-replay-");
+        Path out = org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory( "compressor-startup-replay-");
         var report = Map.of("profile", name, "method", shared ? "staggered" : "modified-euler", "status", "recorded-phase-replay-other-continuous-coordinates-fed", "filter_time_constant", m.getTf(), "held_input_truncation_bound_applies", m.getTf() > 0, "state_error", stateError.report(), "output_error", outputError.report(), "maximum_analytic_excess", maximumExcess);
         try (var w = BenchmarkOutputGuard.newWriter(out.resolve("comparison.json"), 100000)) { new GsonBuilder().setPrettyPrinting().create().toJson(report, w); }
         var keys = output.getFirst().keySet();
@@ -205,7 +205,7 @@ public class CompressorStartupFrequencyTest {
         if (shared || m.getTf() == 0) { assertTrue(stateError.maximum <= (m.getTf() == 0 ? 2e-6 : 2e-7), stateError.report().toString()); assertTrue(outputError.maximum <= 2e-7, outputError.report().toString()); }
     }
     private static Map<String, Object> coupled(String name, boolean shared) throws Exception {
-        var ref = REFERENCES.get(name); Path out = Files.createTempDirectory(Path.of("target"), "compressor-startup-coupled-");
+        var ref = REFERENCES.get(name); Path out = org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory( "compressor-startup-coupled-");
         var report = Acmtblu1SharedSmibTest.runReference(name, ref, shared, out, false, new Acmtblu1SharedSmibTest.RunSettings(2, shared, 1e-4, true));
         var boundary = (Map<?, ?>) report.get("boundary_errors"); var states = (Map<?, ?>) report.get("state_errors");
         var limits = new LinkedHashMap<String, Double>(); var stateLimits = new LinkedHashMap<String, Double>();
@@ -286,7 +286,7 @@ public class CompressorStartupFrequencyTest {
     @ValueSource(strings = {"none-h0.0005", "none-h0.00025", "none-bypass-h0.0005", "none-bypass-h0.00025"})
     void heatingCurrentReplaySeparatesThermalIntegrationFromCoupledInputError(String name) throws Exception {
         var ref = REFERENCES.get(name); var m = motor(ref);
-        Path out = Files.createTempDirectory(Path.of("target"), "compressor-startup-heating-");
+        Path out = org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory( "compressor-startup-heating-");
         Acmtblu1SharedSmibTest.runReference(name, ref, true, out, false,
                 new Acmtblu1SharedSmibTest.RunSettings(2, true, 1e-4, true));
         var actual = rows(Files.readString(out.resolve("actual.csv")));

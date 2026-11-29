@@ -16,7 +16,7 @@ public class CompositeMotorRecloseTest {
     void repeatedProtection(boolean staggered,String protection)throws Exception {
         org.junit.jupiter.api.Assumptions.assumeTrue(Files.isRegularFile(ARCHIVE));
         String profile=protection.equals("disabled")?"disabled-cleared":protection;
-        var temporary=Files.createTempDirectory(Path.of("target"),"motor-protection-input-");
+        var temporary=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("motor-protection-input-");
         Path dynamic=temporary.resolve("dynamic.dyr");List<Map<String,Double>> rows;
         try(var zip=new java.util.zip.ZipFile(ARCHIVE.toFile())) {
             rows=csv(new String(read(zip,prefix(profile,"a",1)+"native.csv"),java.nio.charset.StandardCharsets.UTF_8)).stream().filter(r->r.get("time_s")>=0).toList();
@@ -24,7 +24,7 @@ public class CompositeMotorRecloseTest {
         }
         IpssCorePlugin.init();IpssCorePlugin.configureSparseSolver("java-klu");
         var recording=Cmldblu1SharedRecording.simulateStaticControl(dynamic,staggered,.0005,.2,.2);
-        var out=Files.createTempDirectory(Path.of("target"),"motor-reclose-");recording.write(out.resolve("complete.csv.gz"));
+        var out=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("motor-reclose-");recording.write(out.resolve("complete.csv.gz"));
         assertEquals(rows.size(),recording.frames.size());
         var nativeActions=new ArrayList<Double>();var actualActions=new ArrayList<Double>();
         var nativeFractions=new ArrayList<Double>();var actualFractions=new ArrayList<Double>();

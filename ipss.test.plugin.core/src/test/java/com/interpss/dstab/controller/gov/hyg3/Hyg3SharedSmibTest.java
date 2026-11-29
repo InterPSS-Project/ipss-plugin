@@ -54,7 +54,7 @@ public class Hyg3SharedSmibTest {
 
     @ParameterizedTest @ValueSource(booleans = {false, true})
     void coupledFaultRetainsEveryIndependentSampleAndBoundaryGate(boolean staggered) throws Exception {
-        Path out = Files.createTempDirectory(Path.of("target"), staggered ? "hyg3-shared-smib-" : "hyg3-euler-smib-");
+        Path out = org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory( staggered ? "hyg3-shared-smib-" : "hyg3-euler-smib-");
         System.out.println("HYG3 coupled diagnostics " + out.getFileName());
         var diagnostics = new LinkedHashMap<String, Object>();
         for (String profile : PROFILES) {

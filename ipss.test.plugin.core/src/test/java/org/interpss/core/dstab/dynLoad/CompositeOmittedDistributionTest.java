@@ -72,7 +72,7 @@ public class CompositeOmittedDistributionTest {
     }
     @ParameterizedTest @MethodSource("methods")
     void omittedElementsUseExactSharedNodesAndRetainIndependentTrajectories(String name, boolean shared) throws Exception {
-        var ref = REFERENCES.get(name); Path out = Files.createTempDirectory(Path.of("target"), "composite-omitted-coupled-"); Path input = out.resolve("dynamic.dyr"); Files.writeString(input, ref.dyr());
+        var ref = REFERENCES.get(name); Path out = org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory( "composite-omitted-coupled-"); Path input = out.resolve("dynamic.dyr"); Files.writeString(input, ref.dyr());
         var r = Cmldblu1SharedRecording.simulateStaticControl(input, shared, ref.h()); var model = r.model; var parent = model.getDStabBus(); var net = r.algorithm.getNetwork();
         boolean omitXf = ref.constants()[5] == 0, omitFdr = ref.constants()[3] == 0;
         assertEquals(omitXf, model.getLowVoltBus() == parent); assertEquals(omitFdr, model.getLoadBus() == model.getLowVoltBus());
@@ -123,7 +123,7 @@ public class CompositeOmittedDistributionTest {
     @ParameterizedTest @CsvSource({"false,false,false", "true,false,false", "false,true,false", "true,true,false",
             "false,false,true", "true,false,true", "false,true,true", "true,true,true"})
     void mergedBusPreservesUnownedLoadShuntsAndColocatedGeneration(boolean shared, boolean colocated, boolean allStatic) throws Exception {
-        var ref = REFERENCES.get((allStatic ? "both-static" : "both-compressor") + "-h0.0005"); Path dir = Files.createTempDirectory(Path.of("target"), "composite-omitted-ownership-"); Files.writeString(dir.resolve("dynamic.dyr"), ref.dyr());
+        var ref = REFERENCES.get((allStatic ? "both-static" : "both-compressor") + "-h0.0005"); Path dir = org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory( "composite-omitted-ownership-"); Files.writeString(dir.resolve("dynamic.dyr"), ref.dyr());
         var c = new PSSEMultiFileLoader().loadDStab("testData/adpter/psse/v33/HspModels/load-network.raw", dir.resolve("dynamic.dyr").toString()); var net = c.getDStabilityNet(); var parent = net.getDStabBus("Bus2");
         var outside = com.interpss.dstab.DStabObjectFactory.createDStabLoad("outside"); outside.setCode(com.interpss.core.aclf.AclfLoadCode.CONST_P); outside.setLoadCP(new Complex(.2, .04)); outside.setStatus(true); parent.getContributeLoadList().add(outside); assertTrue(parent.initContributeLoad(false)); parent.setShuntY(new Complex(.003, .02));
         if (colocated) {

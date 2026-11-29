@@ -52,7 +52,7 @@ public class Hyg3DerivativePreparationConformanceTest {
     void bothMethodsRetainCompleteZeroTimeStateAndBoundaryGates(boolean staggered,@TempDir Path staged) throws Exception {
         IpssCorePlugin.init(); IpssCorePlugin.configureSparseSolver("java-klu");
         var fixture=new Hyg3ReferenceFixture(staged,CONFIG);
-        var output=Files.createTempDirectory(Path.of("target"),staggered?"hyg3-derivative-staggered-":"hyg3-derivative-euler-");
+        var output=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory(staggered?"hyg3-derivative-staggered-":"hyg3-derivative-euler-");
         Hyg3StateConformanceTest.compare(fixture,staggered,output,manifest->{
             boolean fine=manifest.path("settings").path("step").asDouble()<.001;
             double[] states=fine

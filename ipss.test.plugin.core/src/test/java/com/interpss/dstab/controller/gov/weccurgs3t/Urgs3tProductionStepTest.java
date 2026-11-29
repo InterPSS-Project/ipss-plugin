@@ -40,7 +40,7 @@ public class Urgs3tProductionStepTest {
     static Stream<Arguments> profiles(){return TAGS.stream().flatMap(tag->Stream.of(false,true).map(shared->Arguments.of(tag,shared)));}
     @ParameterizedTest @MethodSource("profiles")
     void tenSecondStateAndBoundaryGates(String tag,boolean shared)throws Exception {
-        Path out=Files.createTempDirectory(Path.of("target"),"urgs3t-production-comparison-");
+        Path out=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("urgs3t-production-comparison-");
         try(var z=new ZipFile(ARCHIVE.toFile())) {
             for(String name:List.of("manifest.json","network.raw","dynamic.dyr","native.csv")) {
                 var e=z.getEntry(tag+"/"+name);assertNotNull(e);assertTrue(e.getSize()>=0&&e.getSize()<16*1024*1024);

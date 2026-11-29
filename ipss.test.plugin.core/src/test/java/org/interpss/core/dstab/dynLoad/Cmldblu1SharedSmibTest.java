@@ -36,7 +36,7 @@ public class Cmldblu1SharedSmibTest {
     @ParameterizedTest @MethodSource("profiles")
     void completeFlatAndFaultRecordings(String fixture, boolean staggered, boolean flat, double h) throws Exception {
         var recording = Cmldblu1SharedRecording.simulate(fixture, staggered, flat, h);
-        Path output = Files.createTempDirectory(Path.of("target"), "cmldblu1-shared-");
+        Path output = org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory( "cmldblu1-shared-");
         String name = fixture + "-" + (staggered ? "staggered" : "euler") + "-"
                 + (flat ? "flat" : "fault") + "-h" + h + ".csv.gz";
         recording.write(output.resolve(name));

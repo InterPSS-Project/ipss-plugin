@@ -56,7 +56,7 @@ public class Chvdc2ConverterReferenceTest {
         List<Map<String,Double>> rows;try(var z=new ZipFile(capture.archive().toFile())){rows=Tiocr1ResetReferenceTest.csv(z.getInputStream(z.getEntry(tag+"/native.csv")).readAllBytes());}
         var first=rows.getFirst();history.initialize(first.get("V7"),first.get("V9"),first.get("VAR4"),first.get("time_s"));
         double[] output=new double[3],maximum=new double[2],times=new double[2];int duplicates=0;double previous=Double.NaN;
-        Path out=Files.createTempDirectory(Path.of("target"),"chvdc2-inverter-history-");
+        Path out=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("chvdc2-inverter-history-");
         try(var w=BenchmarkOutputGuard.newWriter(out.resolve("comparison.csv"),BenchmarkOutputGuard.estimateCsvBytes(rows.size(),9))) {
             w.write("time_s,accepted_extinction_deg,published_extinction_deg,P_pu,reference_P_pu,P_error_pu,Q_pu,reference_Q_pu,Q_error_pu\n");
             for(int n=0;n<rows.size();n++) {
@@ -89,7 +89,7 @@ public class Chvdc2ConverterReferenceTest {
         assertEquals(c.manifest().path("samples").asInt(),rows.size());assertTrue(rows.getFirst().get("time_s")<0);
         double[] values=new double[8],maximum=new double[7],times=new double[7];double closure=0,closureTime=0,prior=Double.NaN;int duplicates=0;
         String[] names={"rectifier_dc_V","rectifier_ac_P_pu","rectifier_ac_Q_pu","inverter_dc_V","inverter_ac_P_pu","inverter_ac_Q_pu","extinction_rad"};
-        Path out=Files.createTempDirectory(Path.of("target"),"chvdc2-converter-");
+        Path out=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("chvdc2-converter-");
         try(var w=BenchmarkOutputGuard.newWriter(out.resolve("comparison.csv"),BenchmarkOutputGuard.estimateCsvBytes(rows.size(),23))) {
             w.write("time_s");for(String name:names)w.write(",value_"+name+",reference_"+name+",error_"+name);w.write(",source_inverter_power_closure_pu\n");
             for(int n=0;n<rows.size();n++) {

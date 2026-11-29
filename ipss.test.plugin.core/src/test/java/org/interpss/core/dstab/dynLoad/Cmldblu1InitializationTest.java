@@ -115,7 +115,7 @@ public class Cmldblu1InitializationTest {
         stateErrors.put("FeederR",feeder.getZ().getReal()-value(expected,"VAR40"));
         stateErrors.put("FeederX",feeder.getZ().getImaginary()-value(expected,"VAR41"));
         stateErrors.put("FarCompensation",model.getLoadBus().getShuntY().getImaginary()-value(expected,"VAR56"));
-        Path output = Files.createTempDirectory(Path.of("target"),"cmldblu1-initialization-");
+        Path output = org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("cmldblu1-initialization-");
         try (var writer = org.interpss.core.dstab.reference.BenchmarkOutputGuard.newWriter(output.resolve("motor-initial-errors.json"),10000)) {
             var report = java.util.Map.of("profile",name,"method",staggered?"staggered":"modified-euler",
                     "status",floorDiagnostic?"feeder-floor-source-endpoint-unqualified":"distribution-init-regression-motor-internal-qualification-incomplete","errors",stateErrors);

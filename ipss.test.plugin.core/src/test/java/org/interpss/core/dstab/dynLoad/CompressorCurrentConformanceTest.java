@@ -155,7 +155,7 @@ public class CompressorCurrentConformanceTest {
     }
     @ParameterizedTest @MethodSource("profiles")
     void recordedStatesQualifyCurrentAndHeatingAcrossAcceptedAndTrialVoltages(String name,boolean shared) throws Exception {
-        replay(name,shared,Files.createTempDirectory(Path.of("target"),"compressor-current-conformance-"),true);
+        replay(name,shared,org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("compressor-current-conformance-"),true);
     }
     @ParameterizedTest @ValueSource(booleans={false,true})
     void zeroVoltageHasFiniteCurrentAndThermalRates(boolean shared) throws Exception {

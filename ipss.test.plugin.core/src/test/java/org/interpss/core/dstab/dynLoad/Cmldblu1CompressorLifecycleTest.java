@@ -188,14 +188,14 @@ public class Cmldblu1CompressorLifecycleTest {
     }
     @ParameterizedTest @MethodSource("methods")
     void recordedInputsQualifyRepeatedStallAndRestartHistories(double h,boolean staggered) throws Exception {
-        replay(h,staggered,Files.createTempDirectory(Path.of("target"),"cmldblu1-compressor-replay-"),true);
+        replay(h,staggered,org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("cmldblu1-compressor-replay-"),true);
     }
     @ParameterizedTest @MethodSource("methods")
     void coupledRepeatedFaultRetainsCompleteUnqualifiedReferenceErrors(double h,boolean staggered) throws Exception {
         var recording=Cmldblu1SharedRecording.simulate("cmldblu1-restart",staggered,false,h);
         var source=REFERENCES.get(h);assertEquals(source.size(),recording.frames.size());var rows=new ArrayList<Map<String,Double>>();
         for(var frame:recording.frames){var row=new LinkedHashMap<String,Double>(frame.values());row.put("grid",Math.rint(frame.time()/h));rows.add(row);}
-        var output=Files.createTempDirectory(Path.of("target"),"cmldblu1-compressor-coupled-");recording.write(output.resolve("actual.csv.gz"));
+        var output=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("cmldblu1-compressor-coupled-");recording.write(output.resolve("actual.csv.gz"));
         var errors=new LinkedHashMap<String,Object>();
         for(String key:List.of("V1","V2","V3","P_PU","Q_PU","ANGLE_DEG","SPEED"))errors.put(key,error(source,rows,key,key,0));
         var report=new LinkedHashMap<String,Object>();report.put("status","coupled-lifecycle-diagnostic-reference-parity-incomplete");report.put("step_sec",h);report.put("method",staggered?"staggered":"modified-euler");report.put("unmasked_boundary_errors",errors);

@@ -97,6 +97,9 @@
                 <version>3.5.2</version>
                 <configuration>
                     <excludedGroups>${test.excludedGroups}</excludedGroups>
+                    <systemPropertyVariables>
+                        <ipss.test.outputRoot>${project.build.directory}</ipss.test.outputRoot>
+                    </systemPropertyVariables>
                 </configuration>
             </plugin>
         </plugins>

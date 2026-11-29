@@ -85,7 +85,7 @@ public class CompressorProtectionConformanceTest {
         }
     }
     static LD1PACImpl motor(Acmtblu1SharedSmibTest.Reference ref)throws Exception {
-        Path dir=Files.createTempDirectory(Path.of("target"),"compressor-protection-input-");Files.writeString(dir.resolve("dynamic.dyr"),ref.dyr());
+        Path dir=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("compressor-protection-input-");Files.writeString(dir.resolve("dynamic.dyr"),ref.dyr());
         var loader=new PSSEMultiFileLoader();var c=loader.loadDStab(RAW.toString(),dir.resolve("dynamic.dyr").toString());
         assertTrue(loader.getLastDynamicImportReport().isStrictlyComplete());var a=c.getDynSimuAlgorithm();assertTrue(a.getAclfAlgorithm().loadflow());
         var m=assertInstanceOf(LD1PACImpl.class,c.getDStabilityNet().getDStabBus("Bus2").getDynLoadModelList().getFirst());
@@ -130,7 +130,7 @@ public class CompressorProtectionConformanceTest {
         }
         var report=new LinkedHashMap<String,Object>();report.put("status","recorded-continuous-state-UV-contactor-history-and-current-only-not-coupled-acceptance");
         report.put("profile",name);report.put("method",shared?"staggered":"modified-euler");for(var e:errors.entrySet())report.put(e.getKey(),e.getValue().report());
-        write(Files.createTempDirectory(Path.of("target"),"compressor-protection-replay-"),rows,report);
+        write(org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("compressor-protection-replay-"),rows,report);
         for(var e:errors.entrySet()){
             double limit=e.getKey().startsWith("UvTimer")?(shared?2e-9:.25*ref.h()+2e-9):List.of("RunA","RunB","ContactorClosed").contains(e.getKey())?0:2.5e-6;
             assertTrue(e.getValue().maximum<=limit,e.getKey()+": "+e.getValue().report());
@@ -139,7 +139,7 @@ public class CompressorProtectionConformanceTest {
     @ParameterizedTest @MethodSource("methods")
     void fullImportedCompressorQualifiesUvAndContactorTrajectories(String name,boolean shared)throws Exception {
         var report=Acmtblu1SharedSmibTest.runReference(name,REFERENCES.get(name),shared,
-                Files.createTempDirectory(Path.of("target"),"compressor-protection-coupled-"),true);
+                org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("compressor-protection-coupled-"),true);
         var errors=(Map<?,?>)report.get("state_errors");
         for(String key:List.of("UvFraction","ContactorFraction","ContactorClosed")){
             double limit=key.equals("ContactorClosed")?0:key.equals("UvFraction")?1e-7:5e-5;

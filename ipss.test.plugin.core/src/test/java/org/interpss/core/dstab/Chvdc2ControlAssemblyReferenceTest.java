@@ -77,7 +77,7 @@ public class Chvdc2ControlAssemblyReferenceTest {
         var alignedRaml=new RelativeRmse();int actualFirst=-1,actualLast=-1,referenceFirst=-1,referenceLast=-1,ramlTransitionRows=0;
         double actualFirstTime=Double.NaN,actualLastTime=Double.NaN,referenceFirstTime=Double.NaN,referenceLastTime=Double.NaN;
         boolean started=false;long sequence=0,revision=0;int duplicates=0,activations=0,releases=0;double lastOutput=Double.NaN;
-        Path out=Files.createTempDirectory(Path.of("target"),"chvdc2-joint-"+(staggered?"staggered-":"euler-"));
+        Path out=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("chvdc2-joint-"+(staggered?"staggered-":"euler-"));
         try(var w=BenchmarkOutputGuard.newWriter(out.resolve("replay.csv"),BenchmarkOutputGuard.estimateCsvBytes(rows.size(),58))) {
             w.write("time_s");for(int i=0;i<19;i++)w.write(",value_"+i+",reference_"+i+",error_"+i);w.write("\n");
             for(int n=0;n<rows.size();n++) {

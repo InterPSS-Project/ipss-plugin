@@ -294,7 +294,7 @@ public class CompressorThermalConformanceTest {
         }
         var report=new LinkedHashMap<String,Object>();report.put("status","independent-thermal-integration-voltage-and-frequency-fed-not-coupled-acceptance");report.put("profile",name);report.put("method",shared?"staggered":"modified-euler");report.put("maximum_heun_equation_error",maximumHeunError);
         for(var e:errors.entrySet())report.put(e.getKey(),e.getValue().report());
-        Path out=Files.createTempDirectory(Path.of("target"),"compressor-thermal-replay-");
+        Path out=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("compressor-thermal-replay-");
         try(var w=BenchmarkOutputGuard.newWriter(out.resolve("comparison.json"),100000)){new GsonBuilder().setPrettyPrinting().create().toJson(report,w);}
         var keys=rows.getFirst().keySet();
         try(var w=BenchmarkOutputGuard.newWriter(out.resolve("actual.csv"),BenchmarkOutputGuard.estimateCsvBytes(rows.size(),keys.size()))) {
@@ -314,7 +314,7 @@ public class CompressorThermalConformanceTest {
         }
     }
     private static Map<String,Object> coupledControl(String name, boolean shared) throws Exception {
-        var ref=REFERENCES.get(name);Path out=Files.createTempDirectory(Path.of("target"), "compressor-thermal-coupled-");
+        var ref=REFERENCES.get(name);Path out=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory( "compressor-thermal-coupled-");
         var report = Acmtblu1SharedSmibTest.runReference(name, ref, shared,out, shared, 2, shared);
         var errors = (Map<?, ?>) report.get("state_errors");
         if(shared)for (String key : List.of("ThermalFractionA", "ThermalFractionB"))

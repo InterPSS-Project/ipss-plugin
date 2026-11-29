@@ -123,7 +123,7 @@ public class Wsieg1BypassLimitConformanceTest {
         compareCoupledTrajectories(fixture,staggered,prefix,gateCount,0);
     }
     static void compareCoupledTrajectories(Wsieg1ReferenceFixture fixture,boolean staggered,String prefix,int gateCount,int startupSteps)throws Exception {
-        Path output=Files.createTempDirectory(Path.of("target"),prefix+(staggered?"staggered-":"euler-"));
+        Path output=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory(prefix+(staggered?"staggered-":"euler-"));
         System.out.println("WSIEG1 bypass/limit comparison "+output.getFileName());var gates=new ArrayList<Executable>();
         for(var entry:fixture.matrix()) {
             if(!entry.path("repeat").asText().equals("a"))continue;

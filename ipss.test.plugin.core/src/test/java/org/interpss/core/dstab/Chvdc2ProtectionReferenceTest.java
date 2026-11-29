@@ -74,7 +74,7 @@ public class Chvdc2ProtectionReferenceTest {
         double[] x={0},f={0},measured=new double[10],measurementRate=new double[10],max=new double[3],times=new double[3];measurement.readStaggeredState(measured,0);
         double v=measured[6],memoryV=v,memoryX=0,rateV=0,rateX=0,prior=Double.NaN,filterMaximum=0,eventLeft=0;long sequence=0;
         int duplicates=0,activations=0,releases=0,rejectedTrials=0;
-        Path out=Files.createTempDirectory(Path.of("target"),"chvdc2-protection-native-"+(staggered?"direct-":"rollback-"));
+        Path out=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("chvdc2-protection-native-"+(staggered?"direct-":"rollback-"));
         // Native MODE2 owns ten local stages. STATE14 is its first published coordinate;
         // VAR19 uses its private final evaluation, except at the original RUN returns.
         // The boolean retains both original cases: the second path also rejects
@@ -168,7 +168,7 @@ public class Chvdc2ProtectionReferenceTest {
         int mismatches=0,transitions=0,sourceTransitions=0,duplicates=0;boolean sourceFailed=false;double maximumClockError=0,maximumPowerClosure=0,prior=Double.NaN;
         assertNotNull(equipment);var inverter=new LccConverterBoundary(false,2,equipment.path("EBASE").asDouble()*1000,
                 equipment.path("TR").asDouble(),equipment.path("TAP").asDouble(),equipment.path("XC").asDouble(),1e8);
-        double[] x=new double[1],f=new double[1],power=new double[3],powerErrors=new double[2];Path out=Files.createTempDirectory(Path.of("target"),"chvdc2-commutation-"+(staggered?"staggered-":"euler-"));
+        double[] x=new double[1],f=new double[1],power=new double[3],powerErrors=new double[2];Path out=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("chvdc2-commutation-"+(staggered?"staggered-":"euler-"));
         try(var w=BenchmarkOutputGuard.newWriter(out.resolve("replay.csv"),BenchmarkOutputGuard.estimateCsvBytes(rows.size(),13))) {
             w.write("time_s,shorted,reference_shorted,transition_time_s,reference_transition_time_s,source_ac_power_pu,source_dc_power_pu,history_P_pu,P_error_pu,history_Q_pu,Q_error_pu,nominal_time_s,nominal_clock_shorted\n");
             for(int n=0;n<rows.size();n++) {

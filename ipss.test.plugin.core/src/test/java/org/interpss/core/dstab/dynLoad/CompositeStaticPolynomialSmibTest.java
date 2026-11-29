@@ -72,7 +72,7 @@ public class CompositeStaticPolynomialSmibTest {
             if (name.startsWith("mixed")) assertTrue(otherError > 1e-4, "Keep the independently distinguished legacy convention");
             report.put(key, Map.of("ratio_convention_peak_error", ratioError, "absolute_normalization_peak_error", otherError));
         }
-        Path out = Files.createTempDirectory(Path.of("target"), "composite-static-equation-");
+        Path out = org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory( "composite-static-equation-");
         try (var w = BenchmarkOutputGuard.newWriter(out.resolve("comparison.json"), 100000)) { new GsonBuilder().setPrettyPrinting().create().toJson(report, w); }
     }
     private record Error(double maximumAbsolute, double rmse, Double rangeNormalizedRmse, double timeOfMaximum) { }
@@ -86,7 +86,7 @@ public class CompositeStaticPolynomialSmibTest {
     }
     @ParameterizedTest @MethodSource("methods")
     void completeStaticOnlySmibTrajectoriesRemainAccurateThroughBothMethods(String name, boolean shared) throws Exception {
-        var ref = REFERENCES.get(name); Path out = Files.createTempDirectory(Path.of("target"), "composite-static-coupled-");
+        var ref = REFERENCES.get(name); Path out = org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory( "composite-static-coupled-");
         Path input = out.resolve("dynamic.dyr"); Files.writeString(input, ref.dyr()); var recording = Cmldblu1SharedRecording.simulateStaticControl(input, shared, ref.h());
         var source = ref.rows().stream().filter(r -> r.get("time_s") >= 0).toList(); assertEquals(source.size(), recording.frames.size());
         double[] clock = new double[(int) Math.round(.5 / ref.h()) + 1]; float t = 0; for (int i = 1; i < clock.length; i++) { t += (float) ref.h(); clock[i] = t; }

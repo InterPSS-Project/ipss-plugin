@@ -35,7 +35,7 @@ public class CompositeCollapsedFullTripTest {
         IpssCorePlugin.init();IpssCorePlugin.configureSparseSolver("java-klu");
         double end=Math.round(reference.getLast().get("time_s")/.0005)*.0005;
         var recording=Cmldblu1SharedRecording.simulateStaticControl(dynamic,staggered,.0005,.2,0,end);
-        Path output=Files.createTempDirectory(Path.of("target"),"tiocr-composite-");
+        Path output=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("tiocr-composite-");
         recording.write(output.resolve("complete.csv.gz"));
         assertEquals(reference.size(),recording.frames.size(),"Every grid row and both event sides");
         var maxima=new TreeMap<String,Double>();var squares=new TreeMap<String,Double>();

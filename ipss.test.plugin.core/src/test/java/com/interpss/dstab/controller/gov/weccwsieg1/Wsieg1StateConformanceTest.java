@@ -159,7 +159,7 @@ public class Wsieg1StateConformanceTest {
 
     @ParameterizedTest @ValueSource(booleans={false,true})
     void bothMethodsRetainCompleteStateBoundaryAndShaftTripComparisons(boolean staggered,@TempDir Path staged)throws Exception {
-        var fixture=new Wsieg1ReferenceFixture(staged);Path output=Files.createTempDirectory(Path.of("target"),staggered?"wsieg1-state-staggered-":"wsieg1-state-euler-");
+        var fixture=new Wsieg1ReferenceFixture(staged);Path output=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory(staggered?"wsieg1-state-staggered-":"wsieg1-state-euler-");
         System.out.println("WSIEG1 state comparison "+output.getFileName());var diagnostics=new LinkedHashMap<String,Object>();
         for(var entry:fixture.matrix()) {
             if(!entry.path("repeat").asText().equals("a"))continue;

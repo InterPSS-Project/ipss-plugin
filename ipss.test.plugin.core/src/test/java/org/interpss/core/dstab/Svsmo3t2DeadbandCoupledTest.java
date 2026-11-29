@@ -27,7 +27,7 @@ public class Svsmo3t2DeadbandCoupledTest extends CorePluginTestSetup {
     @ParameterizedTest(name="{0}, staggered={1}") @MethodSource("profiles")
     void completePulseTrajectoriesUnderBothMethods(String profile,boolean staggered) throws Exception {
         Path root=Svsmo3t2DeadbandRelockTest.reference();
-        Path output=Files.createTempDirectory(Path.of("target"),"svs-deadband-coupled-");
+        Path output=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("svs-deadband-coupled-");
         var summary=new LinkedHashMap<String,Object>();
         var gates=new ArrayList<org.junit.jupiter.api.function.Executable>();
         {
