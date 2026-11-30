@@ -13,14 +13,14 @@ import java.util.Set;
 
 import org.apache.commons.math3.complex.Complex;
 
-import org.interpss.dstab.dynLoad.LD1PAC;
-import org.interpss.dstab.dynLoad.impl.LD1PACImpl;
+import com.interpss.dstab.dynLoad.LD1PAC;
+import com.interpss.dstab.dynLoad.impl.LD1PACImpl;
 import org.interpss.dstab.dynLoad.Perc1Data;
-import org.interpss.dstab.dynLoad.Cmldznu2Data;
-import org.interpss.dstab.dynLoad.IeelLoadData;
-import org.interpss.dstab.dynLoad.impl.IeelLoadModel;
+import com.interpss.dstab.dynLoad.Cmldznu2Data;
+import com.interpss.dstab.dynLoad.IeelLoadData;
+import com.interpss.dstab.dynLoad.impl.IeelLoadModel;
 import org.interpss.dstab.dynLoad.impl.Perc1Model;
-import org.interpss.dstab.dynLoad.impl.Cmldznu2Model;
+import com.interpss.dstab.dynLoad.impl.Cmldznu2Model;
 import org.interpss.fadapter.builder.DStabNetworkBuilder;
 import org.interpss.fadapter.psse.dyr.DynamicModelCatalog;
 import org.interpss.fadapter.psse.dyr.DynamicModelImportReport;
@@ -4536,7 +4536,7 @@ public class PSSEDStabDirectParser {
 
     private boolean hasSpecificLoadCharacteristic(LoadTarget target) {
         var bus=target.bus();var id=target.load().getId();
-        if(bus.getInfoOnlyDynModel() instanceof org.interpss.dstab.dynLoad.impl.Cmldznu2Model composite
+        if(bus.getInfoOnlyDynModel() instanceof com.interpss.dstab.dynLoad.impl.Cmldznu2Model composite
                 &&composite.getSourceModels().stream().anyMatch(m->m.getTargetLoadIds().contains(id)))return true;
         return bus.getDynLoadModelList().stream().anyMatch(d->d.isActive()&&d.getId().equals(id)
                 &&(!(d instanceof IeelLoadModel existing)||!existing.getSourceModelName().equals("IEELAR")));
@@ -4564,7 +4564,7 @@ public class PSSEDStabDirectParser {
         if(previous instanceof Cmldznu2Model first)
             for(var owner:first.getSourceModels())if(!java.util.Collections.disjoint(owner.getTargetLoadIds(),ids))
                 throw new IllegalArgumentException("Duplicate explicit composite source at "+bus.getId()+"/"+ids);
-        var model=new org.interpss.dstab.dynLoad.impl.Cmldblu1Model("CMLDBLU1_"+record.deviceId(),bus,ids,power,constants);
+        var model=new com.interpss.dstab.dynLoad.impl.Cmldblu1Model("CMLDBLU1_"+record.deviceId(),bus,ids,power,constants);
         if(previous instanceof Cmldznu2Model first){first.addSourceModel(model);bus.setInfoOnlyDynModel(first);}
         return true;
     }
@@ -4588,7 +4588,7 @@ public class PSSEDStabDirectParser {
             var bus=target.bus();
             if(bus.getInfoOnlyDynModel() instanceof Cmldznu2Model first)
                 for(var owner:first.getSourceModels())if(owner.getTargetLoadIds().contains(loadId)
-                        && !(owner instanceof org.interpss.dstab.dynLoad.impl.Cmldblu1Model))
+                        && !(owner instanceof com.interpss.dstab.dynLoad.impl.Cmldblu1Model))
                     throw new IllegalArgumentException("Duplicate overlapping zone composite at "+bus.getId()+"/"+loadId);
             var load=new LoadTarget(bus,bus.getContributeLoad(loadId));
             if(!hasSpecificLoadCharacteristic(load))targets.add(target);

@@ -6,19 +6,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.apache.commons.math3.complex.Complex;
-import org.interpss.numeric.datatype.Complex3x1;
-import org.interpss.numeric.datatype.Unit.UnitType;
-import org.interpss.threePhase.basic.dstab.DStab3PGen;
 
-import com.interpss.core.aclf.AclfBranch;
-import com.interpss.core.aclf.AclfGen;
-import com.interpss.core.aclf.AclfLoad;
-import com.interpss.core.aclf.BaseAclfBus;
-import com.interpss.core.aclf.BaseAclfNetwork;
-import com.interpss.core.threephase.IBus3Phase;
-import com.interpss.core.threephase.INetwork3Phase;
-import com.interpss.core.threephase.AclfGen3Phase;
 
 public class DistOpfResult {
 
@@ -330,72 +318,7 @@ public class DistOpfResult {
 		return this;
 	}
 
-	public void applySetpointsToNetwork(INetwork3Phase net) {
-		for (BaseAclfBus<? extends AclfGen, ? extends AclfLoad> bus : aclfNetwork(net).getBusList()) {
-			IBus3Phase bus3P = threePhaseBus(bus);
-			for (AclfGen3Phase gen : bus3P.getPhaseGenList()) {
-				applySetpoint(gen);
-			}
-			for (AclfGen gen : bus.getContributeGenList()) {
-				if (gen instanceof AclfGen3Phase) {
-					applySetpoint((AclfGen3Phase) gen);
-				}
-			}
-		}
-	}
-
-	@SuppressWarnings("unchecked")
-	private static BaseAclfNetwork<? extends BaseAclfBus<? extends AclfGen, ? extends AclfLoad>, ? extends AclfBranch> aclfNetwork(
-			INetwork3Phase net) {
-		if (net instanceof BaseAclfNetwork) {
-			return (BaseAclfNetwork<? extends BaseAclfBus<? extends AclfGen, ? extends AclfLoad>, ? extends AclfBranch>) net;
-		}
-		throw new IllegalArgumentException("DistOPF setpoint application requires a three-phase network that also extends BaseAclfNetwork");
-	}
-
-	private static IBus3Phase threePhaseBus(BaseAclfBus<?, ?> bus) {
-		if (bus instanceof IBus3Phase) {
-			return (IBus3Phase) bus;
-		}
-		throw new IllegalArgumentException("DistOPF bus is not a three-phase bus: " + bus.getId());
-	}
-
 	private static String key(String id, String phase) {
 		return id + "." + phase;
-	}
-
-	private void applySetpoint(AclfGen3Phase gen) {
-		if (gen == null || gen.getId() == null || !hasDerSetpoint(gen.getId())) {
-			return;
-		}
-		if (!(gen instanceof DStab3PGen)) {
-			return;
-		}
-		Complex3x1 current = gen.getPower3Phase(UnitType.PU);
-		Complex3x1 updated = current == null ? new Complex3x1() : current;
-		updated.a_0 = phaseSetpoint(gen.getId(), "A", updated.a_0);
-		updated.b_1 = phaseSetpoint(gen.getId(), "B", updated.b_1);
-		updated.c_2 = phaseSetpoint(gen.getId(), "C", updated.c_2);
-		((DStab3PGen) gen).setPower3Phase(updated, UnitType.PU);
-	}
-
-	private boolean hasDerSetpoint(String derId) {
-		return derActivePower.containsKey(key(derId, "A"))
-				|| derActivePower.containsKey(key(derId, "B"))
-				|| derActivePower.containsKey(key(derId, "C"))
-				|| derReactivePower.containsKey(key(derId, "A"))
-				|| derReactivePower.containsKey(key(derId, "B"))
-				|| derReactivePower.containsKey(key(derId, "C"));
-	}
-
-	private Complex phaseSetpoint(String derId, String phase, Complex current) {
-		Double p = derActivePower.get(key(derId, phase));
-		Double q = derReactivePower.get(key(derId, phase));
-		if (p == null && q == null) {
-			return current == null ? Complex.ZERO : current;
-		}
-		double real = p == null ? (current == null ? 0.0 : current.getReal()) : p.doubleValue();
-		double imag = q == null ? (current == null ? 0.0 : current.getImaginary()) : q.doubleValue();
-		return new Complex(real, imag);
 	}
 }

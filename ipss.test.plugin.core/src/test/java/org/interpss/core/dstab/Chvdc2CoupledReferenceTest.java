@@ -124,7 +124,7 @@ public class Chvdc2CoupledReferenceTest {
         double[][] periodSquared=new double[2][channels];int[] periodSamples=new int[2];
         boolean started=false,event=false;int duplicates=0;double localStep=h/localSteps;
         RuntimeException integrationFailure=null;double stoppedTime=Double.NaN;int completedSamples=0;
-        Path out=Files.createTempDirectory(Path.of("target"),"chvdc2-coupled-"+(staggered?"staggered-":"euler-"));
+        Path out=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("chvdc2-coupled-"+(staggered?"staggered-":"euler-"));
         try(var w=BenchmarkOutputGuard.newWriter(out.resolve("comparison.csv"),BenchmarkOutputGuard.estimateCsvBytes(rows.size(),1+3*channels))) {
             w.write("time_s");for(int k=0;k<channels;k++)w.write(",value_"+k+",reference_"+k+",error_"+k);w.write("\n");
             for(int n=0;n<rows.size();n++) {

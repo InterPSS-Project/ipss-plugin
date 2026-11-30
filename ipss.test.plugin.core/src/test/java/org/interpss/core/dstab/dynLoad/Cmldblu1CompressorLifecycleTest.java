@@ -13,7 +13,7 @@ import com.interpss.dstab.algo.DynamicSimuMethod;
 import org.apache.commons.math3.complex.Complex;
 import org.interpss.IpssCorePlugin;
 import org.interpss.core.dstab.reference.BenchmarkOutputGuard;
-import org.interpss.dstab.dynLoad.impl.LD1PACImpl;
+import com.interpss.dstab.dynLoad.impl.LD1PACImpl;
 import org.interpss.test.TestConfig;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -75,7 +75,7 @@ public class Cmldblu1CompressorLifecycleTest {
         return rows;
     }
     static Stream<Arguments> methods() { return Stream.of(.0005,.00025).flatMap(h->Stream.of(false,true).map(s->Arguments.of(h,s))); }
-    private static void input(org.interpss.dstab.dynLoad.impl.Cmldblu1Model model, Map<String,Double> row) {
+    private static void input(com.interpss.dstab.dynLoad.impl.Cmldblu1Model model, Map<String,Double> row) {
         // Published compressor boundary inputs, retained independently of its
         // distribution diagnostic and sensed-voltage differential state.
         model.getLoadBus().setVoltage(new Complex(row.get("VAR117"),0));
@@ -188,14 +188,14 @@ public class Cmldblu1CompressorLifecycleTest {
     }
     @ParameterizedTest @MethodSource("methods")
     void recordedInputsQualifyRepeatedStallAndRestartHistories(double h,boolean staggered) throws Exception {
-        replay(h,staggered,Files.createTempDirectory(Path.of("target"),"cmldblu1-compressor-replay-"),true);
+        replay(h,staggered,org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("cmldblu1-compressor-replay-"),true);
     }
     @ParameterizedTest @MethodSource("methods")
     void coupledRepeatedFaultRetainsCompleteUnqualifiedReferenceErrors(double h,boolean staggered) throws Exception {
         var recording=Cmldblu1SharedRecording.simulate("cmldblu1-restart",staggered,false,h);
         var source=REFERENCES.get(h);assertEquals(source.size(),recording.frames.size());var rows=new ArrayList<Map<String,Double>>();
         for(var frame:recording.frames){var row=new LinkedHashMap<String,Double>(frame.values());row.put("grid",Math.rint(frame.time()/h));rows.add(row);}
-        var output=Files.createTempDirectory(Path.of("target"),"cmldblu1-compressor-coupled-");recording.write(output.resolve("actual.csv.gz"));
+        var output=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("cmldblu1-compressor-coupled-");recording.write(output.resolve("actual.csv.gz"));
         var errors=new LinkedHashMap<String,Object>();
         for(String key:List.of("V1","V2","V3","P_PU","Q_PU","ANGLE_DEG","SPEED"))errors.put(key,error(source,rows,key,key,0));
         var report=new LinkedHashMap<String,Object>();report.put("status","coupled-lifecycle-diagnostic-reference-parity-incomplete");report.put("step_sec",h);report.put("method",staggered?"staggered":"modified-euler");report.put("unmasked_boundary_errors",errors);

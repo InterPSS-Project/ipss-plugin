@@ -7,7 +7,7 @@ import java.security.MessageDigest;
 import java.util.*;
 import java.util.zip.ZipFile;
 import org.interpss.IpssCorePlugin;
-import org.interpss.dstab.dynLoad.impl.Cmldblu1Model;
+import com.interpss.dstab.dynLoad.impl.Cmldblu1Model;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;

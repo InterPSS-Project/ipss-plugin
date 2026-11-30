@@ -17,7 +17,7 @@ public class CompositeMotorProtectionTimingTest {
         assertEquals("049a8562c7501471918cb23008bc1c586a42a1812478ee85936a2cc7535a9d23",HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(ARCHIVE))));
         boolean flat=scenario.equals("zero-flat");String profile=flat?"flat":"repeated-faults";
         String prefix="target/cmld-motor-uv-enabled-"+scenario+"-cleared-20261104/cmldblu1-mixed-"+profile+"-h0.0005-";
-        var temporary=Files.createTempDirectory(Path.of("target"),"motor-timing-");Path dynamic=temporary.resolve("dynamic.dyr");
+        var temporary=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("motor-timing-");Path dynamic=temporary.resolve("dynamic.dyr");
         List<Map<String,Double>> rows;
         try(var zip=new ZipFile(ARCHIVE.toFile())) {
             var raw=CompositeMotorRecloseTest.read(zip,prefix+"a-part1/native.csv");
@@ -76,14 +76,14 @@ public class CompositeMotorProtectionTimingTest {
     @org.junit.jupiter.api.Test
     void capacityActionPreservesPendingProtectionAndWarmCopy()throws Exception {
         org.junit.jupiter.api.Assumptions.assumeTrue(Files.isRegularFile(CompositeMotorRecloseTest.ARCHIVE));
-        var directory=Files.createTempDirectory(Path.of("target"),"motor-capacity-");var dynamic=directory.resolve("dynamic.dyr");
+        var directory=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("motor-capacity-");var dynamic=directory.resolve("dynamic.dyr");
         try(var zip=new ZipFile(CompositeMotorRecloseTest.ARCHIVE.toFile())) {Files.write(dynamic,CompositeMotorRecloseTest.read(zip,CompositeMotorRecloseTest.prefix("enabled","a",1)+"dynamic.dyr"));}
         IpssCorePlugin.init();IpssCorePlugin.configureSparseSolver("java-klu");
         var context=new org.interpss.fadapter.psse.PSSEMultiFileLoader().loadDStab(Cmldblu1SharedSmibTest.CASE.resolve("load-network.raw").toString(),dynamic.toString());
         var algorithm=context.getDynSimuAlgorithm();assertTrue(algorithm.getAclfAlgorithm().loadflow());
         algorithm.setSimuStepSec(.0005);algorithm.setSimuOutputHandler(new com.interpss.dstab.cache.StateMonitor());assertTrue(algorithm.initialization());
-        var owner=(org.interpss.dstab.dynLoad.impl.Cmldblu1Model)algorithm.getNetwork().getDStabBus("Bus2").getInfoOnlyDynModel();
-        var motor=(org.interpss.dstab.dynLoad.impl.InductionMotorImpl)owner.getInductionMotorA();
+        var owner=(com.interpss.dstab.dynLoad.impl.Cmldblu1Model)algorithm.getNetwork().getDStabBus("Bus2").getInfoOnlyDynModel();
+        var motor=(com.interpss.dstab.dynLoad.impl.InductionMotorImpl)owner.getInductionMotorA();
         assertThrows(IllegalStateException.class,()->motor.setLegacyCompositeProtectionScheduling(false));
         motor.getDStabBus().setVoltage(new org.apache.commons.math3.complex.Complex(.7,0));
         for(int i=0;i<10;i++)motor.afterStep(.0005);
@@ -96,7 +96,7 @@ public class CompositeMotorProtectionTimingTest {
         assertTrue(motor.changeLoad(-.2));assertEquals(.8,motor.getFonline(),1e-14,"Capacity scales applied rather than pending protection");
         var bus=(com.interpss.dstab.DStabBus)com.interpss.dstab.DStabObjectFactory.createDStabBus("copy",com.interpss.dstab.DStabObjectFactory.createDStabilityNetwork()).get();
         bus.setVoltage(motor.getDStabBus().getVoltage());
-        var copy=new org.interpss.dstab.dynLoad.impl.InductionMotorImpl.ModelState(motor).create(bus);
+        var copy=new com.interpss.dstab.dynLoad.impl.InductionMotorImpl.ModelState(motor).create(bus);
         assertEquals(motor.getIntegrationHistories(),copy.getIntegrationHistories());
         motor.afterStep(.0005);copy.afterStep(.0005);
         assertEquals(.6,motor.getFonline(),1e-14);assertEquals(motor.getIntegrationHistories(),copy.getIntegrationHistories());

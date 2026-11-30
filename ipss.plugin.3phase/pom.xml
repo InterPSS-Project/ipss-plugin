@@ -14,10 +14,6 @@
     <artifactId>ipss.plugin.3phase</artifactId>
     <packaging>jar</packaging>
 
-    <properties>
-        <ortools.version>9.12.4544</ortools.version>
-    </properties>
-
     <dependencies>
         <dependency>
             <groupId>com.interpss</groupId>
@@ -53,11 +49,6 @@
             <artifactId>junit-platform-suite</artifactId>
             <version>1.11.4</version>
             <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>com.google.ortools</groupId>
-            <artifactId>ortools-java</artifactId>
-            <version>${ortools.version}</version>
         </dependency>
     </dependencies>
 

@@ -64,7 +64,7 @@ public class Urgs3tReactivationLifecycleTest {
     }
     @ParameterizedTest @ValueSource(booleans={false,true})
     void rejectedTrialsAndRequestsPreserveTheAcceptedBoundary(boolean shared)throws Exception {
-        Path out=Files.createTempDirectory(Path.of("target"),"urgs3t-reactivation-atomic-");
+        Path out=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("urgs3t-reactivation-atomic-");
         Path archive=Path.of("testData/private/verification-artifacts/urgs3t-reactivation-contract-20261104/captures.zip");
         try(var z=new ZipFile(archive.toFile())) {
             for(String file:List.of("manifest.json","native.csv","network.raw","dynamic.dyr"))

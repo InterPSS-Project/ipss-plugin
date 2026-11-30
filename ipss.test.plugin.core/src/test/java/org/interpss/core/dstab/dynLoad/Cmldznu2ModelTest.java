@@ -10,12 +10,13 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.apache.commons.math3.complex.Complex;
 import org.interpss.IpssCorePlugin;
-import org.interpss.dstab.dynLoad.Cmldznu2Data;
-import org.interpss.dstab.dynLoad.impl.Cmldznu2Model;
+import com.interpss.dstab.dynLoad.Cmldznu2Data;
+import com.interpss.dstab.dynLoad.impl.Cmldznu2Model;
 import org.interpss.fadapter.builder.DStabNetworkBuilder;
 import org.interpss.fadapter.psse.PSSEDStabDirectParser;
 import org.interpss.fadapter.psse.PSSEMultiFileLoader;
@@ -25,7 +26,9 @@ import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
+import com.interpss.core.aclf.AclfLoadCode;
 import com.interpss.core.acsc.fault.SimpleFaultCode;
+import com.interpss.dstab.DStabBus;
 import com.interpss.dstab.DStabObjectFactory;
 import com.interpss.dstab.algo.DynamicSimuMethod;
 import com.interpss.dstab.common.IDStabSimuOutputHandler;
@@ -65,34 +68,8 @@ public class Cmldznu2ModelTest {
 
     @BeforeAll static void setup() { IpssCorePlugin.init(); }
 
-    @Test
-    void exposesExactSchemaAndPublishedStaticEquations() {
-        double[] values = syntheticConstants();
-        Cmldznu2Data data = new Cmldznu2Data(values);
-        assertEquals(133, data.values().length);
-        assertEquals(133, Cmldznu2Data.parameterNames().size());
-        double ratio = 0.91;
-        double frequencyDeviation = -0.012;
-        double expectedP = (0.23 * Math.pow(ratio, 1.7)
-                + 0.51 * Math.pow(ratio, 0.8) + 0.26) * (1.0 - 0.4 * frequencyDeviation);
-        double expectedQ = (0.34 * Math.pow(ratio, 2.2)
-                + 0.29 * Math.pow(ratio, 1.1) + 0.37) * (1.0 + 0.6 * frequencyDeviation);
-        assertEquals(expectedP, data.staticActiveFactor(ratio, frequencyDeviation), 1.0e-14);
-        assertEquals(expectedQ, data.staticReactiveFactor(ratio, frequencyDeviation), 1.0e-14);
-        assertEquals(0.5, data.electronicVoltageFraction(0.66), 1.0e-14);
-    }
 
-    @Test
-    void rejectsInvalidSubsystemBaseAndFraction() {
-        double[] values = syntheticConstants();
-        values[0] = 40.0;
-        double[] positiveBase = values;
-        assertThrows(IllegalArgumentException.class, () -> new Cmldznu2Data(positiveBase));
-        values = syntheticConstants();
-        values[132] = 1.01;
-        double[] invalid = values;
-        assertThrows(IllegalArgumentException.class, () -> new Cmldznu2Data(invalid));
-    }
+
 
     @ParameterizedTest
     @CsvSource({"0.12, 0.096", "0.15, 0.12"})

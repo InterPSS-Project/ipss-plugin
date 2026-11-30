@@ -45,7 +45,7 @@ public class Wsieg1ReactivationTest {
     static Stream<Arguments> cases(){return Stream.of(false,true).flatMap(m->Stream.of("primary-trip","secondary-trip").flatMap(e->Stream.of(.0005,1./240).map(h->Arguments.of(m,e,h))));}
     static Path stage(String event,double h)throws Exception {
         String tag="gref-status-reenable-dual-"+event+"-r0p1-h"+(h<.001?"0p0005":"0p00416666666667")+"-t0p5-a/";
-        Path out=Files.createTempDirectory(Path.of("target"),"wsieg1-reentry-");
+        Path out=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("wsieg1-reentry-");
         try(var z=new ZipFile(ARCHIVE.toFile())) {for(String file:List.of("network.raw","dynamic.dyr","manifest.json","native.csv"))
             try(var in=z.getInputStream(z.getEntry(tag+file))){Files.copy(in,out.resolve(file));}}
         return out;

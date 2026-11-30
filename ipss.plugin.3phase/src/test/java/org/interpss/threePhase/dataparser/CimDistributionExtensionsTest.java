@@ -7,7 +7,7 @@ import org.apache.commons.math3.complex.Complex;
 import org.interpss.IpssCorePlugin;
 import org.interpss.threePhase.dataParser.cim.CimDistributionDataParser;
 import org.interpss.threePhase.util.ThreePhaseObjectFactory;
-import org.interpss.threePhase.powerflow.DistributionPFMethod;
+import com.interpss.core.threephase.powerflow.DistributionPFMethod;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -143,12 +143,12 @@ class CimDistributionExtensionsTest {
     }
 
     @Test void zeroStarArmPrimitiveRemainsFiniteAndConservesCurrent() {
-        var y = org.interpss.threePhase.basic.ThreeWindingTransformerAdmittance.perUnit(
+        var y = com.interpss.core.threephase.util.ThreeWindingTransformerAdmittance.perUnit(
                 new Complex(.003,.03),new Complex(.004,.04),new Complex(.007,.07));
         for (int i=0;i<3;i++) {
             assertTrue(y[i][0].add(y[i][1]).add(y[i][2]).abs()<1e-12);
             for(int j=0;j<3;j++) { assertTrue(Double.isFinite(y[i][j].abs())); assertEquals(y[i][j],y[j][i]); }
         }
-        assertThrows(IllegalArgumentException.class,() -> org.interpss.threePhase.basic.ThreeWindingTransformerAdmittance.perUnit(Complex.ZERO,Complex.ZERO,Complex.ZERO));
+        assertThrows(IllegalArgumentException.class,() -> com.interpss.core.threephase.util.ThreeWindingTransformerAdmittance.perUnit(Complex.ZERO,Complex.ZERO,Complex.ZERO));
     }
 }

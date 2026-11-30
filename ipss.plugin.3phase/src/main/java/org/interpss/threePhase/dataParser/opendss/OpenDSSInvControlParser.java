@@ -6,14 +6,14 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-import org.interpss.threePhase.powerflow.control.InverterControlData;
-import org.interpss.threePhase.powerflow.control.InverterControlData.ControlMode;
+import com.interpss.core.threephase.powerflow.control.InverterControlData;
+import com.interpss.core.threephase.powerflow.control.InverterControlData.ControlMode;
 import org.interpss.threePhase.dataParser.opendss.timeseries.OpenDSSGeneratorModel;
 import org.interpss.threePhase.dataParser.opendss.timeseries.OpenDSSParserDiagnostic;
 import org.interpss.threePhase.dataParser.opendss.timeseries.OpenDSSParserDiagnostic.Severity;
-import org.interpss.threePhase.qsts.InverterGenAdapter;
-import org.interpss.threePhase.qsts.InverterCapabilityData;
-import org.interpss.threePhase.qsts.QstsControlCurve;
+import com.interpss.core.threephase.qsts.InverterGenAdapter;
+import com.interpss.core.threephase.qsts.InverterCapabilityData;
+import com.interpss.core.threephase.qsts.QstsControlCurve;
 
 public class OpenDSSInvControlParser {
 	private final OpenDSSDataParser dataParser;

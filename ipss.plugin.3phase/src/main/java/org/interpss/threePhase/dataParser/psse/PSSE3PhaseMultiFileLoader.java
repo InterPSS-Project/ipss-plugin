@@ -2,7 +2,7 @@ package org.interpss.threePhase.dataParser.psse;
 
 import org.interpss.fadapter.builder.AclfNetworkObjectFactory;
 import org.interpss.fadapter.psse.PSSEMultiFileLoader;
-import org.interpss.threePhase.dynamic.DStabNetwork3Phase;
+import com.interpss.dstab.threephase.DStabNetwork3Phase;
 import org.interpss.threePhase.util.ThreePhaseObjectFactory;
 
 import com.interpss.common.exp.InterpssException;

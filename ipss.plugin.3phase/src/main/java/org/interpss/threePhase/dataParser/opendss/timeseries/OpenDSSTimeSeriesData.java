@@ -8,18 +8,18 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-import org.interpss.threePhase.qsts.QstsProfileBinding;
-import org.interpss.threePhase.qsts.QstsProfile;
-import org.interpss.threePhase.qsts.QstsProfileRegistry;
-import org.interpss.threePhase.qsts.QstsScheduleData;
-import org.interpss.threePhase.qsts.QstsGeneratorStateStore;
-import org.interpss.threePhase.qsts.QstsControlCurve;
-import org.interpss.threePhase.qsts.QstsGeneratorBaseState;
-import org.interpss.threePhase.qsts.QstsInverterAdapterStore;
-import org.interpss.threePhase.qsts.QstsLoadBaseState;
-import org.interpss.threePhase.qsts.QstsLoadStateStore;
-import org.interpss.threePhase.qsts.QstsStorageStateStore;
-import org.interpss.threePhase.powerflow.control.InverterControlData;
+import com.interpss.core.threephase.qsts.QstsProfileBinding;
+import com.interpss.core.threephase.qsts.QstsProfile;
+import com.interpss.core.threephase.qsts.QstsProfileRegistry;
+import com.interpss.core.threephase.qsts.QstsScheduleData;
+import com.interpss.core.threephase.qsts.QstsGeneratorStateStore;
+import com.interpss.core.threephase.qsts.QstsControlCurve;
+import com.interpss.core.threephase.qsts.QstsGeneratorBaseState;
+import com.interpss.core.threephase.qsts.QstsInverterAdapterStore;
+import com.interpss.core.threephase.qsts.QstsLoadBaseState;
+import com.interpss.core.threephase.qsts.QstsLoadStateStore;
+import com.interpss.core.threephase.qsts.QstsStorageStateStore;
+import com.interpss.core.threephase.powerflow.control.InverterControlData;
 
 public class OpenDSSTimeSeriesData {
 	private final OpenDSSShapeRegistry shapeRegistry = new OpenDSSShapeRegistry();

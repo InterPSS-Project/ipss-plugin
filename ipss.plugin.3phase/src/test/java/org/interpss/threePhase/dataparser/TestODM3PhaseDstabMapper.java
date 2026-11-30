@@ -1,6 +1,6 @@
 package org.interpss.threePhase.dataparser;
 
-import static org.interpss.threePhase.util.ThreePhaseUtilFunction.threePhaseGenAptr;
+import static com.interpss.dstab.threephase.util.ThreePhaseUtilFunction.threePhaseGenAptr;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.logging.Level;
@@ -11,10 +11,10 @@ import org.interpss.threePhase.dataParser.psse.PSSE3PhaseMultiFileLoader;
 import org.interpss.display.AclfOutFunc;
 import org.interpss.numeric.datatype.Complex3x1;
 import org.interpss.numeric.util.PerformanceTimer;
-import org.interpss.threePhase.basic.dstab.DStab3PBus;
-import org.interpss.threePhase.dynamic.DStabNetwork3Phase;
-import org.interpss.threePhase.dynamic.algo.DynamicEventProcessor3Phase;
-import org.interpss.threePhase.dynamic.model.DStabGen3PhaseAdapter;
+import com.interpss.dstab.threephase.DStab3PBus;
+import com.interpss.dstab.threephase.DStabNetwork3Phase;
+import com.interpss.dstab.threephase.algo.DynamicEventProcessor3Phase;
+import com.interpss.dstab.threephase.model.DStabGen3PhaseAdapter;
 import org.interpss.threePhase.util.ThreePhaseAclfOutFunc;
 import org.junit.jupiter.api.Test;
 

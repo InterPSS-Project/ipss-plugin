@@ -66,7 +66,7 @@ public class Hyg3BypassConformanceTest {
     void completeBypassTrajectoriesRetainStateAndBoundaryGates(boolean staggered, @TempDir Path staged) throws Exception {
         IpssCorePlugin.init(); IpssCorePlugin.configureSparseSolver("java-klu");
         var fixture = new Hyg3ReferenceFixture(staged, CONFIG);
-        var output = Files.createTempDirectory(Path.of("target"), staggered ? "hyg3-bypass-staggered-" : "hyg3-bypass-euler-");
+        var output = org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory( staggered ? "hyg3-bypass-staggered-" : "hyg3-bypass-euler-");
         Hyg3StateConformanceTest.compare(fixture, staggered, output, manifest -> {
             boolean fine = manifest.path("settings").path("step").asDouble() < .001;
             double[] states = fine
@@ -88,7 +88,7 @@ public class Hyg3BypassConformanceTest {
     @Test void recordedSpeedAndPowerLocalizeTheRemainingBypassStateErrors(@TempDir Path staged) throws Exception {
         IpssCorePlugin.init();IpssCorePlugin.configureSparseSolver("java-klu");
         var fixture=new Hyg3ReferenceFixture(staged,CONFIG);
-        Path output=Files.createTempDirectory(Path.of("target"),"hyg3-input-replay-");
+        Path output=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("hyg3-input-replay-");
         System.out.println("HYG3 prescribed-input comparison "+output.getFileName());int profiles=0;
         var diagnostics=new java.util.LinkedHashMap<String,Object>();
         for(var entry:fixture.matrix()) {

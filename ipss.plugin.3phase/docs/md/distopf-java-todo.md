@@ -1,5 +1,8 @@
 # Java DistOPF Implementation TODO
 
+> Historical design record, superseded by the current distribution OPF migration in `ipss-optimization/docs/dist-opf-migration-plan.md` and its execution record. DistOPF formulation and execution now belong to `ipss.optimization.algo`; network integration belongs to `ipss.optimization.plugin`. The active implementation uses HiGHS exclusively, with native selection first and command fallback. Legacy solver names, defaults and Plugin factory APIs below describe the retired implementation.
+
+
 This checklist tracks implementation of Java-native DistOPF for InterPSS using the existing OPF collector/objective/solver-adapter style.
 
 ## Milestone 1: Project Structure

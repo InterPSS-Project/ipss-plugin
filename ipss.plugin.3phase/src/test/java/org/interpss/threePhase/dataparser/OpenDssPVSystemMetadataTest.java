@@ -9,12 +9,12 @@ import org.interpss.threePhase.dataParser.opendss.timeseries.OpenDSSGeneratorMod
 import org.interpss.threePhase.dataParser.opendss.timeseries.OpenDSSProfileBinding;
 import org.interpss.threePhase.dataParser.opendss.timeseries.OpenDSSProfileType;
 import org.interpss.threePhase.dataParser.opendss.timeseries.OpenDSSTemperatureShape;
-import org.interpss.threePhase.qsts.InverterCapabilityData;
-import org.interpss.threePhase.qsts.InverterGenAdapter;
-import org.interpss.threePhase.qsts.QstsControlCurve;
-import org.interpss.threePhase.qsts.QstsDeviceStatus;
-import org.interpss.threePhase.qsts.QstsProfileBinding;
-import org.interpss.threePhase.qsts.QstsScheduleData;
+import com.interpss.core.threephase.qsts.InverterCapabilityData;
+import com.interpss.core.threephase.qsts.InverterGenAdapter;
+import com.interpss.core.threephase.qsts.QstsControlCurve;
+import com.interpss.core.threephase.qsts.QstsDeviceStatus;
+import com.interpss.core.threephase.qsts.QstsProfileBinding;
+import com.interpss.core.threephase.qsts.QstsScheduleData;
 import org.junit.jupiter.api.Test;
 
 import com.interpss.core.aclf.AclfGenCode;

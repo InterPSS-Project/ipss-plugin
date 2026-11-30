@@ -94,7 +94,7 @@ public class Svsmo3t2InnerBandControlTest extends CorePluginTestSetup {
     }
 
     private static List<double[]> simulate(ZipFile zip,String profile,boolean staggered) throws Exception {
-        Path staged=Files.createTempDirectory(Path.of("target"),"svs-inner-band-");
+        Path staged=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("svs-inner-band-");
         for(String filename:List.of("smib.raw","smib.dyr")) {
             var entry=zip.getEntry(profile+"/"+filename);assertNotNull(entry);
             try(var input=zip.getInputStream(entry)){Files.copy(input,staged.resolve(filename));}

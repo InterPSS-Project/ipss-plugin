@@ -105,7 +105,7 @@ public class ElectronicFullRecoverySmibTest {
     void repeatedDropoutAndRecoveryMatchIndependentBoundaries(String impedance, boolean staggered) throws Exception {
         var ref = REFERENCES.get(impedance);
         Assumptions.assumeTrue(ref != null, "Retain independent captures for this profile");
-        var out = Files.createTempDirectory(Path.of("target"), "electronic-full-recovery-");
+        var out = org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory( "electronic-full-recovery-");
         var input = out.resolve("dynamic.dyr"); Files.writeString(input, ref.dyr());
         double x = ref.faultX();
         int steps = ref.rows().size() - 5; // Initial sample and both sides of four scheduled events.

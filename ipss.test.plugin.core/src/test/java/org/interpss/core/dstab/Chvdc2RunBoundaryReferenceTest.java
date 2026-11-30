@@ -183,7 +183,7 @@ public class Chvdc2RunBoundaryReferenceTest {
             result.put("baseline_samples", baseRows.size()); result.put("split_samples", splitRows.size());
             result.put("extra_pause_observations_retained_in_archive", 2);
             result.put("trajectory_acceptance", false);
-            Path output = Files.createTempDirectory(Path.of("target"), "chvdc2-run-boundary-")
+            Path output = org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory( "chvdc2-run-boundary-")
                     .resolve("comparison-" + step + ".json");
             try (var writer = BenchmarkOutputGuard.newWriter(output, 30000)) {
                 JSON.writerWithDefaultPrettyPrinter().writeValue(writer, result);

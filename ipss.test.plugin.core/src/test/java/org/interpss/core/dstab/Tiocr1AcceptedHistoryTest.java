@@ -176,8 +176,8 @@ public class Tiocr1AcceptedHistoryTest {
         var port=bus.getDynamicBusDeviceList().stream()
                 .filter(d->d.getId().contains(relay.getId()+"_LOAD")).findFirst().orElseThrow();
         // A fresh preparation can replace a static source with a dynamic load.
-        var load=new org.interpss.dstab.dynLoad.impl.IeelLoadModel("IEEL",bus,bus.getContributeLoad("1"),
-                new org.interpss.dstab.dynLoad.IeelLoadData(1,0,0,1,0,0,0,0,1,0,0,2,0,0));
+        var load=new com.interpss.dstab.dynLoad.impl.IeelLoadModel("IEEL",bus,bus.getContributeLoad("1"),
+                new com.interpss.dstab.dynLoad.IeelLoadData(1,0,0,1,0,0,0,0,1,0,0,2,0,0));
         assertTrue(load.initStates());assertTrue(port.initStates(bus));
         var originalPower=load.effectivePower();int row=bus.getSortNumber();
         var originalStamp=net.getYMatrix().getA(row,row);
@@ -288,12 +288,12 @@ public class Tiocr1AcceptedHistoryTest {
         var curve=new Tiocr1Data(new double[]{.01,0,1.1,.001,1.5,.001,2,.001,3,.001,5,.001,0,.25});
         var relay=new Tiocr1RelayModel(branch,true,2,true,host,"1",new com.interpss.core.aclf.AclfBranch[]{branch,null,null},curve);
         assertTrue(a.initialization());var port=host.getDynamicBusDeviceList().stream().filter(d->d.getId().contains(relay.getId()+"_LOAD")).findFirst().orElseThrow();
-        var data=new org.interpss.dstab.dynLoad.IeelLoadData(1,0,0,1,0,0,0,0,1,0,0,2,0,0);
-        var original=new org.interpss.dstab.dynLoad.impl.IeelLoadModel("IEEL",host,host.getContributeLoad("1"),data);
+        var data=new com.interpss.dstab.dynLoad.IeelLoadData(1,0,0,1,0,0,0,0,1,0,0,2,0,0);
+        var original=new com.interpss.dstab.dynLoad.impl.IeelLoadModel("IEEL",host,host.getContributeLoad("1"),data);
         assertTrue(original.initStates());assertTrue(port.initStates(host));var power=original.effectivePower();
-        org.interpss.dstab.dynLoad.impl.IeelLoadModel replacement=null;
+        com.interpss.dstab.dynLoad.impl.IeelLoadModel replacement=null;
         if(reparent)original.setDStabBus(net.getDStabBus("Bus1"));
-        else {host.getDynLoadModelList().remove(original);replacement=new org.interpss.dstab.dynLoad.impl.IeelLoadModel("IEEL",host,host.getContributeLoad("1"),data);assertTrue(replacement.initStates());}
+        else {host.getDynLoadModelList().remove(original);replacement=new com.interpss.dstab.dynLoad.impl.IeelLoadModel("IEEL",host,host.getContributeLoad("1"),data);assertTrue(replacement.initStates());}
         var history=relay.getIntegrationHistories();var matrix=net.getYMatrix().getA(0,0);
         assertFalse(relay.afterStep(.01));assertTrue(branch.isActive());assertEquals(matrix,net.getYMatrix().getA(0,0));
         assertEquals(history,relay.getIntegrationHistories());assertNull(relay.getLastActionSnapshot());assertEquals(0.,relay.getShedFraction());

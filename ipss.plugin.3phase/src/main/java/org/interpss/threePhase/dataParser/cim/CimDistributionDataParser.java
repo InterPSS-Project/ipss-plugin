@@ -11,7 +11,7 @@ import java.util.LinkedHashMap;
 
 import com.interpss.core.acsc.XFormerConnectCode;
 import org.interpss.threePhase.dataParser.opendss.OpenDSSDataParser;
-import org.interpss.threePhase.dynamic.DStabNetwork3Phase;
+import com.interpss.dstab.threephase.DStabNetwork3Phase;
 
 /**
  * Offline CIMHub CIM100 RDF/XML import for distribution power flow at 60 Hz.

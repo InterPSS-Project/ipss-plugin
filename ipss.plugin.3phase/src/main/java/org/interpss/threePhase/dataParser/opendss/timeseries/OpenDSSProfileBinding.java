@@ -6,8 +6,8 @@ import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
 
-import org.interpss.threePhase.qsts.QstsDeviceStatus;
-import org.interpss.threePhase.qsts.QstsProfileBinding;
+import com.interpss.core.threephase.qsts.QstsDeviceStatus;
+import com.interpss.core.threephase.qsts.QstsProfileBinding;
 
 public class OpenDSSProfileBinding {
 	private final String deviceClass;

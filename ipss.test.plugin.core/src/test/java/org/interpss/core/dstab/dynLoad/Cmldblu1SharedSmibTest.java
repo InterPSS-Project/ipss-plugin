@@ -7,15 +7,15 @@ import java.util.stream.Stream;
 import org.apache.commons.math3.complex.Complex;
 import org.interpss.IpssCorePlugin;
 import org.interpss.dstab.algo.StaggeredEulerSolver;
-import org.interpss.dstab.dynLoad.impl.Cmldblu1Model;
+import com.interpss.dstab.dynLoad.impl.Cmldblu1Model;
 import org.interpss.fadapter.psse.PSSEMultiFileLoader;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-import org.interpss.dstab.dynLoad.impl.InductionMotorImpl;
-import org.interpss.dstab.dynLoad.impl.LD1PACImpl;
+import com.interpss.dstab.dynLoad.impl.InductionMotorImpl;
+import com.interpss.dstab.dynLoad.impl.LD1PACImpl;
 import com.interpss.core.acsc.fault.SimpleFaultCode;
 import com.interpss.dstab.DStabObjectFactory;
 import com.interpss.dstab.algo.DynamicSimuMethod;
@@ -36,7 +36,7 @@ public class Cmldblu1SharedSmibTest {
     @ParameterizedTest @MethodSource("profiles")
     void completeFlatAndFaultRecordings(String fixture, boolean staggered, boolean flat, double h) throws Exception {
         var recording = Cmldblu1SharedRecording.simulate(fixture, staggered, flat, h);
-        Path output = Files.createTempDirectory(Path.of("target"), "cmldblu1-shared-");
+        Path output = org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory( "cmldblu1-shared-");
         String name = fixture + "-" + (staggered ? "staggered" : "euler") + "-"
                 + (flat ? "flat" : "fault") + "-h" + h + ".csv.gz";
         recording.write(output.resolve(name));
@@ -48,7 +48,7 @@ public class Cmldblu1SharedSmibTest {
         var motor = (InductionMotorImpl) recording.model.getInductionMotorA();
         var compressor = (LD1PACImpl) recording.model.get1PhaseACMotor();
         if (motor != null) assertEquals(staggered, motor.getStaggeredEvaluationCount() > 0);
-        for (var child : new org.interpss.dstab.dynLoad.InductionMotor[] {
+        for (var child : new com.interpss.dstab.dynLoad.InductionMotor[] {
                 recording.model.getInductionMotorB(), recording.model.getInductionMotorC() })
             if (child != null) assertEquals(staggered, ((InductionMotorImpl) child).getStaggeredEvaluationCount() > 0);
         if (compressor != null) {

@@ -1,6 +1,6 @@
 package org.interpss.threePhase.dataParser.opendss.timeseries;
 
-import org.interpss.threePhase.qsts.QstsGlobalOptions;
+import com.interpss.core.threephase.qsts.QstsGlobalOptions;
 
 public class OpenDSSGlobalTimeSeriesOptions {
 	private String mode;

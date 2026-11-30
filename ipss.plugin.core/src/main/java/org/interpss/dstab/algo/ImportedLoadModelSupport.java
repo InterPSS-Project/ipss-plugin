@@ -3,12 +3,12 @@ package org.interpss.dstab.algo;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.interpss.dstab.dynLoad.impl.Cmldblu1Model;
-import org.interpss.dstab.dynLoad.impl.Cmldznu2Model;
-import org.interpss.dstab.dynLoad.impl.IeelLoadModel;
-import org.interpss.dstab.dynLoad.impl.InductionMotorImpl;
+import com.interpss.dstab.dynLoad.impl.Cmldblu1Model;
+import com.interpss.dstab.dynLoad.impl.Cmldznu2Model;
+import com.interpss.dstab.dynLoad.impl.IeelLoadModel;
+import com.interpss.dstab.dynLoad.impl.InductionMotorImpl;
 import org.interpss.fadapter.psse.PsseDStabSolver.LoadModelAssignment;
-import org.interpss.plugin.dstab.config.LoadModelThresholds;
+import com.interpss.dstab.dynLoad.LoadModelThresholds;
 
 import com.interpss.dstab.BaseDStabNetwork;
 import com.interpss.dstab.algo.dynamic.DynamicSimulationSolverBase.LocalSubstepPreparation;
@@ -16,7 +16,7 @@ import com.interpss.dstab.algo.dynamic.DynamicSimulationSolverBase.SourceLoadIde
 import com.interpss.dstab.device.DynamicBusDevice;
 
 /**
- * Imported dynamic-load behavior of the PSS/E solvers: composite-load
+ * Imported dynamic-load behavior of the adapter solvers: composite-load
  * initialization thresholds, load-model ownership reports and induction-motor
  * local substeps. The Core solver runtime calls these through its hooks.
  */

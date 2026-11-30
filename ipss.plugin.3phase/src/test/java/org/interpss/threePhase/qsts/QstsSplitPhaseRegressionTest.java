@@ -1,5 +1,9 @@
 package org.interpss.threePhase.qsts;
 
+import com.interpss.core.threephase.qsts.QstsBranchPowerSample;
+import com.interpss.core.threephase.qsts.QstsBusVoltageSample;
+import com.interpss.core.threephase.qsts.QstsDevicePowerSample;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.nio.file.Files;

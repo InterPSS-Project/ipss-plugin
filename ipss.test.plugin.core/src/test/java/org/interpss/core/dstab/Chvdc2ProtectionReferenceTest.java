@@ -63,40 +63,58 @@ public class Chvdc2ProtectionReferenceTest {
     static Stream<String> ramlCaptures(){return VALID.keySet().stream();}
     @ParameterizedTest @MethodSource("profiles")
     void replayCompleteRamlStateAndMinimumAngle(String key,boolean staggered)throws Exception {
-        var manifest=VALID.get(key);double h=manifest.path("settings").path("step").asDouble();
-        var m=new Chvdc2Parameters("link",Chvdc2Parameters.Dialect.CHVDC2U1,JSON.convertValue(manifest.path("settings").path("flags"),int[].class),
-                JSON.convertValue(manifest.path("entered_constants"),double[].class)).prepareProtection();
+        var manifest=VALID.get(key);double h=manifest.path("settings").path("step").asDouble(),local=h/10;
+        var parameters=new Chvdc2Parameters("link",Chvdc2Parameters.Dialect.CHVDC2U1,
+                JSON.convertValue(manifest.path("settings").path("flags"),int[].class),JSON.convertValue(manifest.path("entered_constants"),double[].class));
+        var m=parameters.prepareProtection();var measurement=parameters.prepareOrderControls(1,1);
         List<Map<String,Double>> rows;try(var z=new ZipFile(ARCHIVE.toFile())){rows=Tiocr1ResetReferenceTest.csv(z.getInputStream(z.getEntry(key+"/native.csv")).readAllBytes());}
         assertEquals(manifest.path("samples").asInt(),rows.size());var first=rows.getFirst();
         m.initialize(first.get("V7"),first.get("V9"),first.get("VAR4"),first.get("time_s"));assertEquals(first.get("VAR23"),m.preparedRamVoltagePu(),1e-7);
-        double[] x=new double[1],f=new double[1],left=new double[1],max=new double[3],times=new double[3];double old=0,prior=Double.NaN;
-        boolean started=false;long observedRevision=0;int duplicates=0,activations=0,releases=0;
-        Path out=Files.createTempDirectory(Path.of("target"),"chvdc2-protection-"+(staggered?"staggered-":"euler-"));
+        measurement.setInput(first.get("VAR5"),first.get("VAR7"),first.get("VAR6"),first.get("VAR8"),first.get("V7"),first.get("V9"),first.get("VAR13"),0);measurement.initialize(first.get("STATE7"));
+        double[] x={0},f={0},measured=new double[10],measurementRate=new double[10],max=new double[3],times=new double[3];measurement.readStaggeredState(measured,0);
+        double v=measured[6],memoryV=v,memoryX=0,rateV=0,rateX=0,prior=Double.NaN,filterMaximum=0,eventLeft=0;long sequence=0;
+        int duplicates=0,activations=0,releases=0,rejectedTrials=0;
+        Path out=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("chvdc2-protection-native-"+(staggered?"direct-":"rollback-"));
+        // Native MODE2 owns ten local stages. STATE14 is its first published coordinate;
+        // VAR19 uses its private final evaluation, except at the original RUN returns.
+        // The boolean retains both original cases: the second path also rejects
+        // modified-Euler/protection trials to verify that they cannot consume history.
         try(var w=BenchmarkOutputGuard.newWriter(out.resolve("replay.csv"),BenchmarkOutputGuard.estimateCsvBytes(rows.size(),11))) {
             w.write("time_s,state_deg,reference_state_deg,state_error_deg,minimum_deg,reference_minimum_deg,minimum_error_deg,timer_s,reference_timer_s,timer_error_s,raml_active\n");
             for(int n=0;n<rows.size();n++) {
-                var row=rows.get(n);double time=row.get("time_s");
-                if(n>0&&time!=prior) {
-                    if(staggered) {
-                        m.readStaggeredState(x,0);m.evaluateStaggered(h,f,0);
-                        if(!started)old=f[0];
-                        long revision=m.staggeredInputDiscontinuityVersion();
-                        if(revision!=observedRevision){assertTrue(m.readStaggeredInputDiscontinuityLeftRates(left,0));f[0]=.5*(f[0]+left[0]);observedRevision=revision;}
-                        x[0]+=h*(1.5*f[0]-.5*old);old=f[0];m.applyStaggeredState(x,0,h);started=true;
-                    }else{m.step(h,0);m.step(h,1);}
-                }else if(n>0)duplicates++;
-                boolean before=m.ramlActive();m.setInput(row.get("STATE10"),row.get("V9"),row.get("VAR4"));m.acceptBoundary(time,n);
-                if(m.ramlActive()!=before){if(m.ramlActive())activations++;else releases++;}assertFalse(m.inverterShorted());
-                m.readStaggeredState(x,0);double[] value={x[0],m.rectifierMinimumDegrees(),m.ramlTimerMarker()},reference={row.get("STATE14"),row.get("VAR19"),row.get("VAR18")};
+                var row=rows.get(n);double time=row.get("time_s");boolean duplicate=n>0&&time==prior;
+                boolean runReturn=n==rows.size()-1||rows.get(n+1).get("time_s")==time;
+                if(n>0&&!duplicate){v=memoryV+1.5*local*rateV;x[0]=memoryX+1.5*local*rateX;memoryV=v-.5*local*rateV;memoryX=x[0]-.5*local*rateX;}
+                if(duplicate){duplicates++;eventLeft=rateV;}
+                measured[6]=v;measurement.applyStaggeredState(measured,0,0);m.applyStaggeredState(x,0,0);
+                double publishedV=v,publishedX=x[0];
+                if(!staggered){
+                    var savedState=m.getIntegrationStates();var savedHistory=m.getIntegrationHistories();
+                    m.beginTransaction();m.setInput(v*.99,row.get("V9"),row.get("VAR4"));m.acceptBoundary(time,sequence);
+                    m.step(local,0);m.step(local,1);m.rollbackTransaction();
+                    assertEquals(savedState,m.getIntegrationStates());assertEquals(savedHistory,m.getIntegrationHistories());rejectedTrials++;
+                }
+                measurement.setInput(row.get("VAR5"),row.get("VAR7"),row.get("VAR6"),row.get("VAR8"),row.get("V7"),row.get("V9"),row.get("VAR13"),0);
+                int advances=runReturn?0:9;
+                for(int stage=0;stage<=advances;stage++){
+                    boolean active=m.ramlActive();m.setInput(v,row.get("V9"),row.get("VAR4"));m.acceptBoundary(time,sequence++);
+                    if(m.ramlActive()!=active){if(m.ramlActive())activations++;else releases++;}assertFalse(m.inverterShorted());
+                    measurement.evaluateStaggered(local,measurementRate,0);m.evaluateStaggered(local,f,0);rateV=measurementRate[6];rateX=f[0];
+                    if(duplicate)rateV=.5*(rateV+eventLeft);
+                    if(stage<advances){v=memoryV+1.5*local*rateV;x[0]=memoryX+1.5*local*rateX;memoryV=v-.5*local*rateV;memoryX=x[0]-.5*local*rateX;measured[6]=v;measurement.applyStaggeredState(measured,0,local);m.applyStaggeredState(x,0,local);}
+                }
+                filterMaximum=Math.max(filterMaximum,Math.abs(publishedV-row.get("STATE10")));
+                double[] value={publishedX,m.rectifierMinimumDegrees(),m.ramlTimerMarker()},reference={row.get("STATE14"),row.get("VAR19"),row.get("VAR18")};
                 w.write(Double.toString(time));
                 for(int channel=0;channel<3;channel++){double error=value[channel]-reference[channel];if(Math.abs(error)>max[channel]){max[channel]=Math.abs(error);times[channel]=time;}w.write(","+value[channel]+","+reference[channel]+","+error);}
                 w.write(","+(m.ramlActive()?1:0)+"\n");prior=time;
+                if(runReturn){v=publishedV;x[0]=publishedX;measured[6]=v;measurement.applyStaggeredState(measured,0,0);m.applyStaggeredState(x,0,0);}
             }
         }
-        try(var w=BenchmarkOutputGuard.newWriter(out.resolve("comparison.json"),20000)) {
-            JSON.writerWithDefaultPrettyPrinter().writeValue(w,Map.of("profile",key,"staggered",staggered,"maximum_absolute_errors",max,"maximum_error_time_s",times,
-                    "limits",new double[]{.002,.002,h*1.01},"samples",rows.size(),"event_duplicates",duplicates,"activations",activations,"releases",releases,"full_coupled_acceptance_is_separate",true));
-        }
+        var report=new LinkedHashMap<String,Object>();report.put("profile",key);report.put("native_local_stages",10);report.put("with_rejected_modified_euler_trials",!staggered);report.put("rejected_trials",rejectedTrials);report.put("maximum_filtered_voltage_error_pu",filterMaximum);
+        report.put("maximum_absolute_errors",max);report.put("maximum_error_time_s",times);report.put("limits",new double[]{.002,.002,h*1.01});report.put("samples",rows.size());report.put("event_duplicates",duplicates);report.put("activations",activations);report.put("releases",releases);report.put("full_coupled_acceptance_is_separate",true);
+        try(var w=BenchmarkOutputGuard.newWriter(out.resolve("comparison.json"),20000)){JSON.writerWithDefaultPrettyPrinter().writeValue(w,report);}
+        assertEquals(staggered?0:rows.size(),rejectedTrials);assertTrue(filterMaximum<3e-5,"Full raw-input AC measurement replay");
         assertEquals(2,duplicates);assertEquals(1,activations);assertEquals(1,releases);
         assertAll(()->assertTrue(max[0]<.002,"RAML state discrepancy "+max[0]+" at "+times[0]),
                 ()->assertTrue(max[1]<.002,"RAML output discrepancy "+max[1]+" at "+times[1]),
@@ -150,7 +168,7 @@ public class Chvdc2ProtectionReferenceTest {
         int mismatches=0,transitions=0,sourceTransitions=0,duplicates=0;boolean sourceFailed=false;double maximumClockError=0,maximumPowerClosure=0,prior=Double.NaN;
         assertNotNull(equipment);var inverter=new LccConverterBoundary(false,2,equipment.path("EBASE").asDouble()*1000,
                 equipment.path("TR").asDouble(),equipment.path("TAP").asDouble(),equipment.path("XC").asDouble(),1e8);
-        double[] x=new double[1],f=new double[1],power=new double[3],powerErrors=new double[2];Path out=Files.createTempDirectory(Path.of("target"),"chvdc2-commutation-"+(staggered?"staggered-":"euler-"));
+        double[] x=new double[1],f=new double[1],power=new double[3],powerErrors=new double[2];Path out=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("chvdc2-commutation-"+(staggered?"staggered-":"euler-"));
         try(var w=BenchmarkOutputGuard.newWriter(out.resolve("replay.csv"),BenchmarkOutputGuard.estimateCsvBytes(rows.size(),13))) {
             w.write("time_s,shorted,reference_shorted,transition_time_s,reference_transition_time_s,source_ac_power_pu,source_dc_power_pu,history_P_pu,P_error_pu,history_Q_pu,Q_error_pu,nominal_time_s,nominal_clock_shorted\n");
             for(int n=0;n<rows.size();n++) {

@@ -13,7 +13,7 @@ import com.interpss.dstab.algo.DynamicSimuMethod;
 import org.apache.commons.math3.complex.Complex;
 import org.interpss.IpssCorePlugin;
 import org.interpss.core.dstab.reference.BenchmarkOutputGuard;
-import org.interpss.dstab.dynLoad.impl.LD1PACImpl;
+import com.interpss.dstab.dynLoad.impl.LD1PACImpl;
 import org.interpss.fadapter.psse.PSSEMultiFileLoader;
 import org.interpss.test.TestConfig;
 import org.junit.jupiter.api.*;
@@ -66,7 +66,7 @@ public class CompressorThermalBypassTest {
     void invalidThermalTimesCannotAttachAPartialNativeModel(String time) throws Exception {
         String source = REFERENCES.get("zero-h0.0005").dyr(); int model = source.indexOf("'USRLOD'"), start = source.lastIndexOf('\n', model) + 1;
         String[] fields = source.substring(start, source.lastIndexOf('/')).strip().split("\\s+"); assertEquals(46, fields.length); fields[38] = time;
-        Path dir = Files.createTempDirectory(Path.of("target"), "compressor-thermal-bypass-invalid-"); Files.writeString(dir.resolve("dynamic.dyr"), source.substring(0, start) + String.join(" ", fields) + " /\n");
+        Path dir = org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory( "compressor-thermal-bypass-invalid-"); Files.writeString(dir.resolve("dynamic.dyr"), source.substring(0, start) + String.join(" ", fields) + " /\n");
         var loader = new PSSEMultiFileLoader(); var context = loader.loadDStab("testData/adpter/psse/v33/HspModels/load-network.raw", dir.resolve("dynamic.dyr").toString());
         assertFalse(loader.getLastDynamicImportReport().isStrictlyComplete()); assertTrue(context.getDStabilityNet().getDStabBus("Bus2").getDynLoadModelList().isEmpty());
     }
@@ -112,11 +112,11 @@ public class CompressorThermalBypassTest {
         int model = source.indexOf("'USRLOD'"), start = source.lastIndexOf('\n', model) + 1;
         String[] fields = source.substring(start, source.lastIndexOf('/')).strip().split("\\s+");
         int constants = 11 + Integer.parseInt(fields[6]); assertEquals(132, Integer.parseInt(fields[7])); fields[constants + 124] = "0";
-        Path dir = Files.createTempDirectory(Path.of("target"), "composite-thermal-bypass-"); Files.writeString(dir.resolve("dynamic.dyr"), source.substring(0, start) + String.join(" ", fields) + " /\n");
+        Path dir = org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory( "composite-thermal-bypass-"); Files.writeString(dir.resolve("dynamic.dyr"), source.substring(0, start) + String.join(" ", fields) + " /\n");
         var loader = new PSSEMultiFileLoader(); var context = loader.loadDStab("testData/adpter/psse/v33/HspModels/load-network.raw", dir.resolve("dynamic.dyr").toString());
         assertTrue(loader.getLastDynamicImportReport().isStrictlyComplete()); var a = context.getDynSimuAlgorithm(); assertTrue(a.getAclfAlgorithm().loadflow()); a.setSimuStepSec(.0005);
         a.setSimuOutputHandler(new com.interpss.dstab.cache.StateMonitor()); if (shared) a.setSolver(new org.interpss.dstab.algo.StaggeredEulerSolver(a)); assertTrue(a.initialization());
-        var composite = assertInstanceOf(org.interpss.dstab.dynLoad.impl.Cmldblu1Model.class, context.getDStabilityNet().getDStabBus("Bus2").getInfoOnlyDynModel());
+        var composite = assertInstanceOf(com.interpss.dstab.dynLoad.impl.Cmldblu1Model.class, context.getDStabilityNet().getDStabBus("Bus2").getInfoOnlyDynModel());
         var m = assertInstanceOf(LD1PACImpl.class, composite.get1PhaseACMotor()); assertEquals(0, m.getTth()); assertEquals(9, m.staggeredStateCount());
         double[] rates = new double[9]; m.evaluateStaggered(.0005, rates, 0); assertEquals(0, rates[2]); assertEquals(0, rates[3]);
         for (double r : rates) assertTrue(Double.isFinite(r)); assertTrue(a.solveDEqnStep(true));
@@ -150,7 +150,7 @@ public class CompressorThermalBypassTest {
             row.put("P", power.getReal()); row.put("Q", power.getImaginary()); row.putAll(h); output.add(row);
             double[] rates = new double[9]; m.evaluateStaggered(ref.h(), rates, 0); assertEquals(0, rates[2]); assertEquals(0, rates[3]);
         }
-        Path out = Files.createTempDirectory(Path.of("target"), "compressor-thermal-bypass-replay-"); var report = new LinkedHashMap<String, Object>();
+        Path out = org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory( "compressor-thermal-bypass-replay-"); var report = new LinkedHashMap<String, Object>();
         report.put("profile", name); report.put("method", shared ? "staggered" : "modified-euler"); report.put("status", "recorded-voltage-frequency-thermal-bypass-independent-timers"); for (var e : errors.entrySet()) report.put(e.getKey(), e.getValue().report());
         try (var w = BenchmarkOutputGuard.newWriter(out.resolve("comparison.json"), 100000)) { new GsonBuilder().setPrettyPrinting().create().toJson(report, w); }
         var keys = output.getFirst().keySet(); try (var w = BenchmarkOutputGuard.newWriter(out.resolve("actual.csv"), BenchmarkOutputGuard.estimateCsvBytes(output.size(), keys.size()))) {
@@ -160,7 +160,7 @@ public class CompressorThermalBypassTest {
         for (String key : List.of("ThermalFractionA", "ThermalFractionB")) assertTrue(errors.get(key).max <= 1e-6, key + errors.get(key).report());
     }
     private static Map<String, Object> coupled(String name, boolean shared) throws Exception {
-        var ref = REFERENCES.get(name); Path out = Files.createTempDirectory(Path.of("target"), "compressor-thermal-bypass-coupled-");
+        var ref = REFERENCES.get(name); Path out = org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory( "compressor-thermal-bypass-coupled-");
         var report = Acmtblu1SharedSmibTest.runReference(name, ref, shared, out, false, new Acmtblu1SharedSmibTest.RunSettings(2, shared, 1e-4, true));
         var errors = (Map<?, ?>) report.get("boundary_errors");
         var limits = new LinkedHashMap<String, Double>(); var stateLimits = new LinkedHashMap<String, Double>();

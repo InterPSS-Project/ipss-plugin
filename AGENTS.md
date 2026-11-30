@@ -14,10 +14,7 @@ mvn clean install -DskipTests
 mvn -pl ipss.test.plugin.core test -Dtest=CorePluginTestSuite
 
 # Run a single test class
-mvn -pl ipss.plugin.3phase test -Dtest=DistOpfApiTest
-
-# Run a single test method
-mvn -pl ipss.plugin.3phase test -Dtest="DistOpfApiTest#testSolveWithCurtailmentMin"
+mvn -pl ipss.plugin.3phase test -Dtest=OpenDSSInlineMatrixRegressionTest
 
 # Build only one module
 mvn -pl ipss.plugin.3phase -am clean install -DskipTests
@@ -46,12 +43,12 @@ Surefire is configured with `failIfNoTests=false` so specifying a non-matching t
 
 ## Repository Structure
 
-Multi-module Maven project (`com.interpss:ipss.plugin`, version `${revision}` currently 1.1.0).
+Multi-module Maven project (`com.interpss:ipss.plugin`, version `${revision}` currently 1.6.0-SNAPSHOT).
 
 | Module | Purpose |
 |---|---|
 | `ipss.plugin.core` | Core algorithms: ACLF network, OPF framework, DCLF contingency, DStab stability, data exchange adapters |
-| `ipss.plugin.3phase` | Three-phase distribution: DistOPF solver, OpenDSS parser, three-phase power flow. Depends on `ipss.plugin.core` |
+| `ipss.plugin.3phase` | Three-phase parsers, adapters, public studies and transitional DistOPF DTO/API types. Depends on Core and `ipss.plugin.core` |
 | `ipss.test.plugin.core` | Integration tests for core (IEEE standard systems). Main suite: `org.interpss.CorePluginTestSuite` |
 | `ipss.sample` | Usage examples and custom solver demonstrations |
 | `ipss.plugin.py` | Py4J bridge for Python interoperability (not in active Maven modules) |
@@ -81,20 +78,20 @@ ieee-odm (external) ─────┘
 ### ipss.plugin.3phase Key Packages
 
 - `org.interpss.threePhase.dataParser.opendss` — OpenDSS file parser: `OpenDSSDataParser` as entry point, device-specific parsers (`OpenDSSLineParser`, `OpenDSSTransformerParser`, `OpenDSSLoadParser`, `OpenDSSRegulatorParser`, `OpenDSSCapacitorParser`)
-- `org.interpss.threePhase.opf.dist` — Distribution OPF: `DistOpfAlgorithm` (main API), model data extraction, constraint/objective collectors, solver adapters (ojAlgo, Apache LP, OR-Tools)
-- `org.interpss.threePhase.powerflow` — Three-phase distribution power flow (fixed-point method)
-- `org.interpss.threePhase.basic` — Three-phase network primitives (`DStab3PLoad`)
+- `org.interpss.threePhase.opf.dist` — Transitional distribution OPF options, result data and snapshot DTOs. Formulation/execution belongs to `ipss.optimization.algo`; network integration and `DistOpfObjectFactory` belong to `ipss.optimization.plugin`. Distribution OPF uses HiGHS exclusively.
+- `org.interpss.threePhase.powerflow` — Retained output integration; physical PF algorithms and controls now belong to Core `com.interpss.core.threephase.powerflow`.
+- `com.interpss.core.threephase` / `com.interpss.dstab.threephase` (Core) — Static phase contracts and dynamic phase objects/models. Shared static/dynamic multi-network operations belong to `com.interpss.core.multinet`.
 
 ## Key Design Patterns
 
-**Collector/Solver pattern** (used in both OPF and DistOPF):
+**Legacy transmission OPF collector/solver pattern**:
 1. Extract model data from network into an immutable snapshot
 2. Constraint collectors build sparse constraint rows (`OpfConstraint`)
 3. Objective collectors fill the cost vector
 4. Solver adapters (ojAlgo, OR-Tools, Apache) solve the LP/QP
 5. Results mapped back to network objects
 
-**DistOPF data flow**: `DStabNetwork3Phase` → `DistOpfModelDataExtractor` → `DistOpfModelData` → constraint/objective collectors → `DistOpfModel` → solver → `DistOpfResult` → optional `applySetpointsToNetwork()` → fixed-point power flow validation
+**DistOPF data flow** (Optimization): static network snapshot → formulation/model rows → HiGHS bridge → result data → Optimization-owned setpoint applier → Core static PF validation. Plugin has no dependency on Optimization; callers that solve DistOPF depend on the Optimization integration artifact. Native HiGHS is selected first, with command discovery as the fallback.
 
 **OpenDSS import flow**: `OpenDSSDataParser.parseFeederData(dir, masterFile)` → `getDistNetwork()` returns `DStabNetwork3Phase`
 

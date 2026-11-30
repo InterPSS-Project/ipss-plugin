@@ -48,7 +48,7 @@ public class Urgs3tValveLimitsTest {
         assertEquals(8,PROFILES.size());
     }
     private static Path stage(String tag)throws Exception {
-        Path out=Files.createTempDirectory(Path.of("target"),"urgs3t-valve-boundary-");
+        Path out=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("urgs3t-valve-boundary-");
         try(var z=new ZipFile(ARCHIVE.toFile())) {
             for(String name:List.of("manifest.json","network.raw","dynamic.dyr","native.csv")) {
                 var e=z.getEntry(tag+"/"+name);assertNotNull(e);assertTrue(e.getSize()>=0&&e.getSize()<16*1024*1024);

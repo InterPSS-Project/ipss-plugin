@@ -11,7 +11,7 @@ import com.google.gson.*;
 import com.interpss.dstab.algo.DynamicSimuMethod;
 import org.apache.commons.math3.complex.Complex;
 import org.interpss.IpssCorePlugin;
-import org.interpss.dstab.dynLoad.impl.LD1PACImpl;
+import com.interpss.dstab.dynLoad.impl.LD1PACImpl;
 import org.interpss.fadapter.psse.PSSEMultiFileLoader;
 import org.interpss.core.dstab.reference.BenchmarkOutputGuard;
 import org.interpss.test.TestConfig;
@@ -57,7 +57,7 @@ public class CompressorFrequencyInputTest {
     private static Complex boundary(Map<String,Double> r){double theta=Math.toRadians(r.get("A2"));return new Complex(r.get("V2")*Math.cos(theta),r.get("V2")*Math.sin(theta));}
     private static LD1PACImpl motor(Reference reference)throws Exception {return motor(reference,false);}
     private static LD1PACImpl motor(Reference reference,boolean electricalReplay)throws Exception {
-        Path directory=Files.createTempDirectory(Path.of("target"),"compressor-frequency-input-");Files.writeString(directory.resolve("dynamic.dyr"),reference.dyr);
+        Path directory=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("compressor-frequency-input-");Files.writeString(directory.resolve("dynamic.dyr"),reference.dyr);
         var loader=new PSSEMultiFileLoader();var c=loader.loadDStab(RAW.toString(),directory.resolve("dynamic.dyr").toString());assertTrue(loader.getLastDynamicImportReport().isStrictlyComplete());var a=c.getDynSimuAlgorithm();assertTrue(a.getAclfAlgorithm().loadflow());a.setSimuStepSec(reference.h);a.setSimuOutputHandler(new com.interpss.dstab.cache.StateMonitor());if(electricalReplay)assertInstanceOf(LD1PACImpl.class,c.getDStabilityNet().getDStabBus("Bus2").getDynLoadModelList().getFirst()).setFrequencyInputMode(LD1PACImpl.FrequencyInputMode.BUS_FREQUENCY);assertTrue(a.initialization());
         var bus=c.getDStabilityNet().getDStabBus("Bus2");var m=assertInstanceOf(LD1PACImpl.class,bus.getDynLoadModelList().getFirst());bus.setVoltage(phase(reference.rows.getFirst()));assertTrue(m.initStates());return m;
     }
@@ -106,7 +106,7 @@ public class CompressorFrequencyInputTest {
         }
     }
     @ParameterizedTest @MethodSource("methods")
-    void recordedPhaseQualifiesTheFilterAndBypassWithoutABusFrequencyFilter(String name,boolean shared)throws Exception{replay(name,shared,Files.createTempDirectory(Path.of("target"),"compressor-frequency-replay-"),true);}
+    void recordedPhaseQualifiesTheFilterAndBypassWithoutABusFrequencyFilter(String name,boolean shared)throws Exception{replay(name,shared,org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("compressor-frequency-replay-"),true);}
     @ParameterizedTest @MethodSource("currents")
     void independentRunningAndStalledCurrentsUseThePublishedFrequencyFactors(String name,boolean shared)throws Exception {
         var ref=REFERENCES.get(name);var m=motor(ref);double[] rates=new double[m.staggeredStateCount()];var errors=new Error[]{new Error(),new Error(),new Error(),new Error()};var rows=new ArrayList<Map<String,Double>>();int previous=0;var timers=new CompressorTimerReplay(m,shared);
@@ -117,7 +117,7 @@ public class CompressorFrequencyInputTest {
             double[] diff={power.getReal()-r.get("VAR2")/r.get("VAR26"),power.getImaginary()-(r.get("VAR3")/r.get("VAR26")-r.get("VAR15")*v.abs()*v.abs()),rates[2]-(m.getRstall()*Math.pow(r.get("VAR19"),2)-r.get("STATE2"))/m.getTth(),rates[3]-(m.getRstall()*Math.pow(r.get("VAR20"),2)-r.get("STATE3"))/m.getTth()};
             var row=new LinkedHashMap<String,Double>();row.put("source_time_s",time);for(int i=0;i<diff.length;i++){errors[i].add(diff[i],time);row.put("error_"+i,diff[i]);}rows.add(row);
         }
-        var report=new LinkedHashMap<String,Object>();report.put("status","recorded-voltage-and-frequency-current-heating-only");report.put("profile",name);report.put("method",shared?"staggered":"modified-euler");for(int i=0;i<errors.length;i++)report.put("error_"+i,errors[i].report());write(Files.createTempDirectory(Path.of("target"),"compressor-frequency-current-"),rows,report);
+        var report=new LinkedHashMap<String,Object>();report.put("status","recorded-voltage-and-frequency-current-heating-only");report.put("profile",name);report.put("method",shared?"staggered":"modified-euler");for(int i=0;i<errors.length;i++)report.put("error_"+i,errors[i].report());write(org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("compressor-frequency-current-"),rows,report);
         for(int i=0;i<errors.length;i++)assertTrue(errors[i].max<=(i<2?2e-6:2e-7),errors[i].report().toString());
     }
     private static Reference example(){Assumptions.assumeFalse(REFERENCES.isEmpty());return REFERENCES.values().iterator().next();}
@@ -156,7 +156,7 @@ public class CompressorFrequencyInputTest {
             for(int i=0;i<3;i++){double d=x[slot[i]]-r.get(key[i]);errors[i].add(d,time);row.put("source_"+key[i],r.get(key[i]));row.put("state_"+key[i],x[slot[i]]);row.put("error_"+key[i],d);row.put("analytic_"+key[i],exact[i]);row.put("bound_"+key[i],bound[i]);}
             rows.add(row);previous=r;
         }
-        var report=new LinkedHashMap<String,Object>();report.put("profile",name);report.put("method",shared?"staggered":"modified-euler");report.put("status","independent-voltage-and-temperature-integration-frequency-fed-not-coupled-acceptance");report.put("analytic_bound_excess",maximumExcess);for(int i=0;i<3;i++)report.put(key[i],errors[i].report());write(Files.createTempDirectory(Path.of("target"),"compressor-electrical-replay-"),rows,report);
+        var report=new LinkedHashMap<String,Object>();report.put("profile",name);report.put("method",shared?"staggered":"modified-euler");report.put("status","independent-voltage-and-temperature-integration-frequency-fed-not-coupled-acceptance");report.put("analytic_bound_excess",maximumExcess);for(int i=0;i<3;i++)report.put(key[i],errors[i].report());write(org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("compressor-electrical-replay-"),rows,report);
         if(shared)for(int i=0;i<3;i++)assertTrue(errors[i].max<=(i==0?1e-6:2.5e-6),errors[i].report().toString());
         else if(m.getTv()<=1e-12)assertTrue(errors[0].max<=2e-7,errors[0].report().toString());
     }

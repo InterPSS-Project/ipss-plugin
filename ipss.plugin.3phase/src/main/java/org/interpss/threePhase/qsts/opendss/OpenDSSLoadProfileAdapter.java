@@ -2,11 +2,11 @@ package org.interpss.threePhase.qsts.opendss;
 
 import org.interpss.threePhase.dataParser.opendss.timeseries.OpenDSSProfileBinding;
 import org.interpss.threePhase.dataParser.opendss.timeseries.OpenDSSProfileType;
-import org.interpss.threePhase.qsts.QstsLoadMultiplier;
-import org.interpss.threePhase.qsts.QstsLoadMultiplierResolver;
-import org.interpss.threePhase.qsts.QstsMode;
-import org.interpss.threePhase.qsts.QstsProfileBinding;
-import org.interpss.threePhase.qsts.QstsProfileRegistry;
+import com.interpss.core.threephase.qsts.QstsLoadMultiplier;
+import com.interpss.core.threephase.qsts.QstsLoadMultiplierResolver;
+import com.interpss.core.threephase.qsts.QstsMode;
+import com.interpss.core.threephase.qsts.QstsProfileBinding;
+import com.interpss.core.threephase.qsts.QstsProfileRegistry;
 
 public class OpenDSSLoadProfileAdapter {
 	private final QstsLoadMultiplierResolver resolver;

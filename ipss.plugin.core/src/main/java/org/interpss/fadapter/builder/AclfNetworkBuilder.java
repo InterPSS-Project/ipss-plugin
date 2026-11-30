@@ -68,6 +68,7 @@ import com.interpss.core.aclf.adj.PSXfrPControl;
 import com.interpss.core.aclf.adj.RemoteQBus;
 import com.interpss.core.aclf.netAdj.AreaInterchangeControl;
 import com.interpss.core.aclf.adj.SwitchedShunt;
+import com.interpss.core.aclf.adj.impl.func.SwitchedShuntsUtilFunc;
 import com.interpss.core.aclf.adj.TapControl;
 import com.interpss.core.aclf.adpter.Aclf3WPSXformerAdapter;
 import com.interpss.core.aclf.adpter.Aclf3WXformerAdapter;
@@ -693,6 +694,11 @@ public class AclfNetworkBuilder {
             }
         }
         swchShunt.setBLimit(new LimitType(bmax, bmin));
+        if (status && mode == AclfAdjustControlMode.DISCRETE && blocks != null && !blocks.isEmpty()
+                && !SwitchedShuntsUtilFunc.initializeSavedDiscreteBanks(swchShunt, network.getBaseMva())) {
+            log.debug("No exact active bank allocation for saved B={} at switched shunt {} on {}",
+                    savedBInitPU, swchShunt.getId(), busId);
+        }
 
         if (remoteBusId != null && !remoteBusId.isEmpty()) {
             swchShunt.setRemoteBusBranchId(remoteBusId);
@@ -1591,6 +1597,15 @@ public class AclfNetworkBuilder {
         network.initContributeGenLoad(false);
 
         if (network.getOriginalDataFormat() == OriginalDataFormat.PSSE) {
+            // Tap controls are created before generator aggregation can remove a PV code.
+            for (Object obj : network.getBranchList()) {
+                AclfBranch branch = (AclfBranch) obj;
+                if (branch.getFlowControl() instanceof TapControl tap && tap.isVcGenPVBus()
+                        && tap.getVcBus() != null && tap.getVcBus().getGenCode() == AclfGenCode.NON_GEN
+                        && !tap.getVcBus().isPVBusLimit()) {
+                    tap.setVcGenPVBus(false);
+                }
+            }
             long maxBusNum = 0;
             for (Object obj : network.getBusList()) {
                 BaseAclfBus bus = (BaseAclfBus) obj;
