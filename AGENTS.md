@@ -105,3 +105,9 @@ ieee-odm (external) ─────┘
 - Three-phase data uses per-unit on feeder base; `OpenDSSUnitConverter` handles OpenDSS → PU conversion
 - Tests in `ipss.plugin.3phase` use JUnit 5; tests in `ipss.test.plugin.core` also use JUnit 5
 - Test resources (DSS files, CSV fixtures) live under `src/test/resources/` or `testData/`
+
+## Credential diagnostics
+
+- Read `docs/codeartifact-credential-handling.md` before changing authentication or inspecting authenticated build logs. Run its workflow guard and regression tests for credential/workflow changes.
+- Capture authentication-command output and authenticated logs in memory. Redact sensitive values before displaying or saving any excerpt. Prefer exit codes, build summaries and artifact metadata. Never print raw CodeArtifact token responses, process environments, credential-bearing Maven settings or raw hosted build logs.
+- Do not enable shell tracing or AWS debug logging around credentials. Register dynamic tokens with GitHub masking before exporting them, and bind assumed-role token lifetime to the role session.
