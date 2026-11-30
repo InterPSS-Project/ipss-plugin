@@ -1,23 +1,21 @@
 name: Neutral benchmark language
-
-on:
-  pull_request:
-  push:
-
+'on':
+  pull_request: null
+  push: null
 permissions:
   contents: read
-
 jobs:
   wording:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-python@v6
-        with:
-          python-version: '3.x'
-      - name: Test wording policy
-        run: python -m unittest discover -s tools -p 'test_neutral_benchmark_language.py'
-      - name: Check documentation and new Java files
-        run: python tools/check_neutral_benchmark_language.py
+    - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      with:
+        fetch-depth: 0
+        persist-credentials: false
+    - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+      with:
+        python-version: 3.x
+    - name: Test wording policy
+      run: python -m unittest discover -s tools -p 'test_neutral_benchmark_language.py'
+    - name: Check documentation and new Java files
+      run: python tools/check_neutral_benchmark_language.py
