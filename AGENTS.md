@@ -43,7 +43,7 @@ Surefire is configured with `failIfNoTests=false` so specifying a non-matching t
 
 ## Repository Structure
 
-Multi-module Maven project (`com.interpss:ipss.plugin`, version `${revision}` currently 1.6.0-SNAPSHOT).
+Multi-module Maven project (`com.interpss:ipss.plugin`, version `${revision}` currently 1.6.0).
 
 | Module | Purpose |
 |---|---|

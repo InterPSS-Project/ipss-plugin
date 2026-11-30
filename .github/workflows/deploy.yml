@@ -60,4 +60,4 @@ jobs:
 
       - name: Deploy
         if: startsWith(github.ref, 'refs/tags/v')
-        run: mvn -B clean deploy
+        run: mvn -B -Dmaven.source.skip=true -DdeployAtEnd=true clean deploy
