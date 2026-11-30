@@ -26,12 +26,15 @@ jobs:
 
       - name: Get CodeArtifact token
         run: |
-          echo "CODEARTIFACT_AUTH_TOKEN=$(aws codeartifact get-authorization-token \
+          token="$(aws codeartifact get-authorization-token \
             --domain ipss \
             --domain-owner 078183419290 \
             --region us-east-1 \
+            --duration-seconds 0 \
             --query authorizationToken \
-            --output text)" >> "$GITHUB_ENV"
+            --output text)"
+          echo "::add-mask::$token"
+          echo "CODEARTIFACT_AUTH_TOKEN=$token" >> "$GITHUB_ENV"
 
       - name: Set up Java
         uses: actions/setup-java@v5
