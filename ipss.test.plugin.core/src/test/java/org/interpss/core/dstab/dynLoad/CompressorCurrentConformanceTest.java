@@ -13,7 +13,7 @@ import com.interpss.dstab.algo.DynamicSimuMethod;
 import org.apache.commons.math3.complex.Complex;
 import org.interpss.IpssCorePlugin;
 import org.interpss.core.dstab.reference.BenchmarkOutputGuard;
-import org.interpss.dstab.dynLoad.impl.LD1PACImpl;
+import com.interpss.dstab.dynLoad.impl.LD1PACImpl;
 import org.interpss.test.TestConfig;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -155,7 +155,7 @@ public class CompressorCurrentConformanceTest {
     }
     @ParameterizedTest @MethodSource("profiles")
     void recordedStatesQualifyCurrentAndHeatingAcrossAcceptedAndTrialVoltages(String name,boolean shared) throws Exception {
-        replay(name,shared,Files.createTempDirectory(Path.of("target"),"compressor-current-conformance-"),true);
+        replay(name,shared,org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("compressor-current-conformance-"),true);
     }
     @ParameterizedTest @ValueSource(booleans={false,true})
     void zeroVoltageHasFiniteCurrentAndThermalRates(boolean shared) throws Exception {

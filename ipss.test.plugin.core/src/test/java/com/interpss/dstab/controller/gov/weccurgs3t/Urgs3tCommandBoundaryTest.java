@@ -68,7 +68,7 @@ public class Urgs3tCommandBoundaryTest {
         Path input=Urgs3tReferenceTest.stage(profile+"-h0p0005-t0p5-command-a");
         var reference=Urgs3tReferenceTest.rows(input.resolve("native.csv"));
         var results=new ArrayList<Map<String,Object>>();
-        Path output=Files.createTempDirectory(Path.of("target"),"urgs3t-command-network-");
+        Path output=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("urgs3t-command-network-");
         Urgs3tReferenceTest.Simulation baseline=null;
         for(double tolerance:new double[]{1e-6,1e-8,1e-10}) {
             var simulation=Urgs3tReferenceTest.simulate(input,shared,tolerance);

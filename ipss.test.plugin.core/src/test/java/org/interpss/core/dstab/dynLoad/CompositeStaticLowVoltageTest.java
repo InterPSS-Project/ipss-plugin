@@ -67,7 +67,7 @@ public class CompositeStaticLowVoltageTest {
     private record Error(double maximum, double rmse, Double nrmse) { }
     @ParameterizedTest @MethodSource("methods")
     void completeStaticPortFollowsIndependentFaultAndRecovery(String name, boolean shared) throws Exception {
-        var ref = REFERENCES.get(name); Path out = Files.createTempDirectory(Path.of("target"), "composite-static-low-coupled-");
+        var ref = REFERENCES.get(name); Path out = org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory( "composite-static-low-coupled-");
         Path input = out.resolve("dynamic.dyr"); Files.writeString(input, ref.dyr());
         var actual = Cmldblu1SharedRecording.simulateStaticControl(input, shared, ref.h(), ref.faultX(), ref.secondFaultX());
         actual.write(out.resolve("actual.csv.gz"));
@@ -127,7 +127,7 @@ public class CompositeStaticLowVoltageTest {
             if (!Set.of("VAR69", "VAR70", "VAR71", "VAR72").contains(key)) assertEquals(positive.rows().get(i).get(key), negative.rows().get(i).get(key));
         Cmldblu1SharedRecording first = null;
         for (var ref : List.of(positive, negative)) {
-            Path out = Files.createTempDirectory(Path.of("target"), "composite-static-full-pf-coupled-"); Path input = out.resolve("dynamic.dyr"); Files.writeString(input, ref.dyr());
+            Path out = org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory( "composite-static-full-pf-coupled-"); Path input = out.resolve("dynamic.dyr"); Files.writeString(input, ref.dyr());
             var actual = Cmldblu1SharedRecording.simulateStaticControl(input, shared, h, ref.faultX(), 0); actual.write(out.resolve("actual.csv.gz"));
             assertEquals(5, actual.algorithm.getNetwork().getNoBus()); assertNotSame(actual.model.getDStabBus(), actual.model.getLoadBus());
             var source = ref.rows().stream().filter(row -> row.get("time_s") >= 0).toList(); assertEquals(source.size(), actual.frames.size());

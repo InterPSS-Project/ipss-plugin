@@ -14,8 +14,8 @@ import org.interpss.IpssCorePlugin;
 import org.interpss.core.dstab.reference.BenchmarkOutputGuard;
 import org.interpss.dstab.algo.DefaultDynamicSimulationSolver;
 import org.interpss.dstab.algo.StaggeredEulerSolver;
-import org.interpss.dstab.dynLoad.impl.Cmldblu1Model;
-import org.interpss.dstab.dynLoad.impl.LD1PACImpl;
+import com.interpss.dstab.dynLoad.impl.Cmldblu1Model;
+import com.interpss.dstab.dynLoad.impl.LD1PACImpl;
 import org.interpss.fadapter.psse.PSSEMultiFileLoader;
 import org.interpss.test.TestConfig;
 import org.junit.jupiter.api.*;
@@ -72,7 +72,7 @@ public class CompositeOmittedDistributionTest {
     }
     @ParameterizedTest @MethodSource("methods")
     void omittedElementsUseExactSharedNodesAndRetainIndependentTrajectories(String name, boolean shared) throws Exception {
-        var ref = REFERENCES.get(name); Path out = Files.createTempDirectory(Path.of("target"), "composite-omitted-coupled-"); Path input = out.resolve("dynamic.dyr"); Files.writeString(input, ref.dyr());
+        var ref = REFERENCES.get(name); Path out = org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory( "composite-omitted-coupled-"); Path input = out.resolve("dynamic.dyr"); Files.writeString(input, ref.dyr());
         var r = Cmldblu1SharedRecording.simulateStaticControl(input, shared, ref.h()); var model = r.model; var parent = model.getDStabBus(); var net = r.algorithm.getNetwork();
         boolean omitXf = ref.constants()[5] == 0, omitFdr = ref.constants()[3] == 0;
         assertEquals(omitXf, model.getLowVoltBus() == parent); assertEquals(omitFdr, model.getLoadBus() == model.getLowVoltBus());
@@ -96,7 +96,7 @@ public class CompositeOmittedDistributionTest {
             double peak = mapping[1].endsWith(".V") ? mixed ? .00008 * scale + 2e-6 : shared ? 1.8e-6 : .000035 * scale + 2e-6 : shared ? mapping[1].endsWith("P") ? 1e-5 : 5e-6 : mapping[1].endsWith("P") ? 3e-5 : 1.2e-5;
             assertTrue(e.maximum() <= peak, mapping[1] + ": " + e);
         }
-        int index = 0; for (var motor : new org.interpss.dstab.dynLoad.InductionMotor[]{model.getInductionMotorA(), model.getInductionMotorB(), model.getInductionMotorC()}) {
+        int index = 0; for (var motor : new com.interpss.dstab.dynLoad.InductionMotor[]{model.getInductionMotorA(), model.getInductionMotorB(), model.getInductionMotorC()}) {
             if (motor != null) { assertEquals(source.getFirst().get("VAR" + (47 + index * 2)), motor.getInitLoadPQ().getReal(), 2e-7); assertEquals(source.getFirst().get("VAR" + (48 + index * 2)), motor.getInitLoadPQ().getImaginary(), 2e-7); } index++;
         }
         if (model.get1PhaseACMotor() != null) assertEquals(source.getFirst().get("VAR53"), model.get1PhaseACMotor().getInitLoadPQ().getReal(), 2e-7);
@@ -123,7 +123,7 @@ public class CompositeOmittedDistributionTest {
     @ParameterizedTest @CsvSource({"false,false,false", "true,false,false", "false,true,false", "true,true,false",
             "false,false,true", "true,false,true", "false,true,true", "true,true,true"})
     void mergedBusPreservesUnownedLoadShuntsAndColocatedGeneration(boolean shared, boolean colocated, boolean allStatic) throws Exception {
-        var ref = REFERENCES.get((allStatic ? "both-static" : "both-compressor") + "-h0.0005"); Path dir = Files.createTempDirectory(Path.of("target"), "composite-omitted-ownership-"); Files.writeString(dir.resolve("dynamic.dyr"), ref.dyr());
+        var ref = REFERENCES.get((allStatic ? "both-static" : "both-compressor") + "-h0.0005"); Path dir = org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory( "composite-omitted-ownership-"); Files.writeString(dir.resolve("dynamic.dyr"), ref.dyr());
         var c = new PSSEMultiFileLoader().loadDStab("testData/adpter/psse/v33/HspModels/load-network.raw", dir.resolve("dynamic.dyr").toString()); var net = c.getDStabilityNet(); var parent = net.getDStabBus("Bus2");
         var outside = com.interpss.dstab.DStabObjectFactory.createDStabLoad("outside"); outside.setCode(com.interpss.core.aclf.AclfLoadCode.CONST_P); outside.setLoadCP(new Complex(.2, .04)); outside.setStatus(true); parent.getContributeLoadList().add(outside); assertTrue(parent.initContributeLoad(false)); parent.setShuntY(new Complex(.003, .02));
         if (colocated) {

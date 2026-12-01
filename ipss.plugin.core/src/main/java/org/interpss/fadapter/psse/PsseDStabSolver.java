@@ -19,7 +19,7 @@ import org.interpss.dstab.validation.ParameterValidatingSolver;
  * @deprecated Use {@link org.interpss.dstab.algo.DefaultDynamicSimulationSolver}.
  */
 @Deprecated(since="1.4.8",forRemoval=false)
-public class PsseDStabSolver extends DynamicSimulationSolverBase implements ParameterValidatingSolver {
+public class PsseDStabSolver extends DynamicSimulationSolverBase implements ParameterValidatingSolver, org.interpss.dstab.algo.ImportedModelPolicySolver {
     private DynamicParameterValidator.Report parameterValidationReport;
 
     /** Final per-source ownership, including ordinary loads with no DYR assignment. */
@@ -40,10 +40,10 @@ public class PsseDStabSolver extends DynamicSimulationSolverBase implements Para
     protected boolean applyInitialGovernorPolicy(com.interpss.dstab.BaseDStabNetwork<?,?> network) {
         return governorPolicy.apply(network,getClass());
     }
-    private org.interpss.plugin.dstab.config.LoadModelThresholds loadModelThresholds;
-    public void setLoadModelThresholds(org.interpss.plugin.dstab.config.LoadModelThresholds thresholds) {loadModelThresholds=thresholds;}
-    public org.interpss.plugin.dstab.config.LoadModelThresholds getLoadModelThresholds(){return loadModelThresholds;}
-    public java.util.List<org.interpss.dstab.dynLoad.impl.Cmldznu2Model.InitializationScreen> getLoadModelScreeningReport(){
+    private com.interpss.dstab.dynLoad.LoadModelThresholds loadModelThresholds;
+    public void setLoadModelThresholds(com.interpss.dstab.dynLoad.LoadModelThresholds thresholds) {loadModelThresholds=thresholds;}
+    public com.interpss.dstab.dynLoad.LoadModelThresholds getLoadModelThresholds(){return loadModelThresholds;}
+    public java.util.List<com.interpss.dstab.dynLoad.impl.Cmldznu2Model.InitializationScreen> getLoadModelScreeningReport(){
         return org.interpss.dstab.algo.ImportedLoadModelSupport.screeningReport(dstabAlgo.getNetwork());
     }
     public java.util.List<LoadModelAssignment> getLoadModelAssignmentReport() {

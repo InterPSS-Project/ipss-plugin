@@ -90,7 +90,7 @@ public class Wsieg1MachineEventConformanceTest {
     @ParameterizedTest @ValueSource(booleans={false,true})
     void completeStateTracesAndRefinedCoupledBoundaries(boolean staggered,@TempDir Path staged)throws Exception {
         var fixture=new Wsieg1ReferenceFixture(staged,CONFIG);var gates=new ArrayList<Executable>();int profiles=0;
-        Path output=Files.createTempDirectory(Path.of("target"),"wsieg1-machine-events-"+(staggered?"staggered-":"euler-"));
+        Path output=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("wsieg1-machine-events-"+(staggered?"staggered-":"euler-"));
         System.out.println("WSIEG1 machine-event comparison "+output.getFileName());
         for(var entry:fixture.matrix()) {
             if(!entry.path("repeat").asText().equals("a"))continue;profiles++;

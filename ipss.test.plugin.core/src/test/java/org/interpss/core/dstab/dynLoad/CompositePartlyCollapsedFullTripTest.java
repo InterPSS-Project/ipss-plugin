@@ -41,7 +41,7 @@ public class CompositePartlyCollapsedFullTripTest {
         IpssCorePlugin.init();IpssCorePlugin.configureSparseSolver("java-klu");
         double end=Math.round(reference.getLast().get("time_s")/.0005)*.0005;
         var recording=Cmldblu1SharedRecording.simulateStaticControl(dynamic,staggered,.0005,.2,0,end);
-        Path output=Files.createTempDirectory(Path.of("target"),"tiocr-composite-");
+        Path output=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("tiocr-composite-");
         recording.write(output.resolve("complete.csv.gz"));
         assertEquals(reference.size(),recording.frames.size(),"Every grid row and both event sides");
         var maxima=new TreeMap<String,Double>();var squares=new TreeMap<String,Double>();
@@ -102,7 +102,7 @@ public class CompositePartlyCollapsedFullTripTest {
         a.setSimuOutputHandler(new com.interpss.dstab.cache.StateMonitor());
         if(staggered)a.setSolver(new org.interpss.dstab.algo.StaggeredEulerSolver(a));
         assertTrue(a.initialization());
-        var model=(org.interpss.dstab.dynLoad.impl.Cmldblu1Model)parent.getInfoOnlyDynModel();
+        var model=(com.interpss.dstab.dynLoad.impl.Cmldblu1Model)parent.getInfoOnlyDynModel();
         assertNotSame(parent,model.getLoadBus());
         if(topology.equals("transformer"))assertSame(parent,model.getLowVoltBus());
         else assertSame(model.getLowVoltBus(),model.getLoadBus());

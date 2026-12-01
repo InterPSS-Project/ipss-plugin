@@ -3,8 +3,8 @@ package org.interpss.threePhase.qsts.opendss;
 import org.interpss.threePhase.dataParser.opendss.OpenDSSDataParser;
 import org.interpss.threePhase.dataParser.opendss.OpenDSSStaticDataParser;
 import org.interpss.threePhase.dataParser.opendss.timeseries.OpenDSSTimeSeriesData;
-import org.interpss.threePhase.qsts.QstsStateApplier;
-import org.interpss.threePhase.qsts.QstsStudy;
+import com.interpss.core.threephase.qsts.QstsStateApplier;
+import com.interpss.core.threephase.qsts.QstsStudy;
 
 import com.interpss.core.threephase.INetwork3Phase;
 

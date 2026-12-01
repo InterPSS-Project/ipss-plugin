@@ -16,7 +16,7 @@ public class Urgs3tTripPublicationOrderTest {
     private record Observation(double beforePower,double publishedPower,double speed,double inertia,
             double heldRate,double disconnectedSpeed) { }
     private static Observation run(boolean shared,boolean premature)throws Exception {
-        Path out=Files.createTempDirectory(Path.of("target"),"urgs3t-trip-publication-");
+        Path out=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("urgs3t-trip-publication-");
         try(var z=new ZipFile(Path.of("testData/private/verification-artifacts/urgs3t-reactivation-contract-20261104/captures.zip").toFile())) {
             for(String file:List.of("manifest.json","native.csv","network.raw","dynamic.dyr"))
                 try(var in=z.getInputStream(z.getEntry("offline-control-standard-h0p0005-t0p5-trip1-machines-a/"+file))){Files.copy(in,out.resolve(file));}

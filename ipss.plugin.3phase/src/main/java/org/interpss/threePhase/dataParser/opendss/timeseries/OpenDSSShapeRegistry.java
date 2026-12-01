@@ -6,7 +6,7 @@ import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
 
-import org.interpss.threePhase.qsts.QstsProfileRegistry;
+import com.interpss.core.threephase.qsts.QstsProfileRegistry;
 
 public class OpenDSSShapeRegistry {
 	private final Map<String, OpenDSSLoadShape> shapesById = new LinkedHashMap<>();

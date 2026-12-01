@@ -1,6 +1,6 @@
 package org.interpss.threePhase.dataParser.opendss;
 
-import org.interpss.threePhase.dynamic.DStabNetwork3Phase;
+import com.interpss.dstab.threephase.DStabNetwork3Phase;
 import org.interpss.threePhase.util.ThreePhaseObjectFactory;
 
 import com.interpss.core.net.NetworkType;

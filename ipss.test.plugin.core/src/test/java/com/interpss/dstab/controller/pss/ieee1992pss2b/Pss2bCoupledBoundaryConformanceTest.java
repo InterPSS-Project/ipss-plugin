@@ -43,7 +43,7 @@ public class Pss2bCoupledBoundaryConformanceTest {
         IpssCorePlugin.init(); IpssCorePlugin.configureSparseSolver("java-klu");
         var references = new Pss2bReferenceFixture(staged);
         var results = new LinkedHashMap<String, Object>();
-        Path output = Files.createTempDirectory(Path.of("target"), staggered ? "pss2b-staggered-coupled-" : "pss2b-coupled-");
+        Path output = org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory( staggered ? "pss2b-staggered-coupled-" : "pss2b-coupled-");
         System.out.println("PSS2B coupled boundary output " + output.getFileName());
         for (var entry : references.matrix()) {
             if (!entry.get("repeat").asText().equals("a")) continue;

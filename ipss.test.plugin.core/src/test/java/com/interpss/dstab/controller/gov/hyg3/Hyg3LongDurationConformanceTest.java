@@ -36,7 +36,7 @@ public class Hyg3LongDurationConformanceTest {
     @ParameterizedTest @MethodSource("profiles")
     void completeFaultsRetainExistingFiveSecondStateAndBoundaryEnvelopes(boolean staggered,int mode,@TempDir Path staged)throws Exception {
         IpssCorePlugin.init();IpssCorePlugin.configureSparseSolver("java-klu");
-        var output=Files.createTempDirectory(Path.of("target"),"hyg3-long-fault-"+(staggered?"staggered-":"euler-"));
+        var output=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("hyg3-long-fault-"+(staggered?"staggered-":"euler-"));
         Hyg3StateConformanceTest.compare(fixture(staged),staggered,output,manifest->new Hyg3StateConformanceTest.ComparisonLimits(
                 Hyg3StateConformanceTest.stateTolerances(staggered,5.),Hyg3StateConformanceTest.boundaryTolerances(staggered,5.),true),
                 entry->entry.path("profile").asText().equals("standard")&&entry.path("mode").asInt()==mode);
@@ -44,13 +44,13 @@ public class Hyg3LongDurationConformanceTest {
     @ParameterizedTest @MethodSource("profiles")
     void completeBacklashReversalsRetainExistingStateAndHistoryEnvelopes(boolean staggered,int mode,@TempDir Path staged)throws Exception {
         IpssCorePlugin.init();IpssCorePlugin.configureSparseSolver("java-klu");
-        var output=Files.createTempDirectory(Path.of("target"),"hyg3-long-backlash-"+(staggered?"staggered-":"euler-"));
+        var output=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("hyg3-long-backlash-"+(staggered?"staggered-":"euler-"));
         Hyg3LimitConformanceTest.compare(fixture(staged),staggered,output,
                 entry->entry.path("profile").asText().equals("backlash-large")&&entry.path("mode").asInt()==mode,true);
     }
     @Test void prescribedInputsLocalizeLateControllerStateDrift(@TempDir Path staged)throws Exception {
         IpssCorePlugin.init();IpssCorePlugin.configureSparseSolver("java-klu");
-        var fixture=fixture(staged);var output=Files.createTempDirectory(Path.of("target"),"hyg3-long-input-replay-");
+        var fixture=fixture(staged);var output=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("hyg3-long-input-replay-");
         var diagnostics=new java.util.LinkedHashMap<String,Object>();var failures=new java.util.ArrayList<String>();int compared=0;
         for(var entry:fixture.matrix()) {
             if(!entry.path("repeat").asText().equals("a")||!entry.path("profile").asText().equals("standard"))continue;

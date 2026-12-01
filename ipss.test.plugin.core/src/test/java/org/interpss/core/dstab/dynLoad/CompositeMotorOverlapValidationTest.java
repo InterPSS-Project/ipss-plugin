@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.interpss.dstab.validation.DynamicParameterValidator;
-import org.interpss.dstab.dynLoad.impl.Cmldblu1Model;
+import com.interpss.dstab.dynLoad.impl.Cmldblu1Model;
 import org.interpss.fadapter.psse.PSSEMultiFileLoader;
 import org.interpss.IpssCorePlugin;
 import org.apache.commons.math3.complex.Complex;

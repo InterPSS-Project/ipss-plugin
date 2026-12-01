@@ -16,7 +16,7 @@ public class CompositeMotorRecloseTest {
     void repeatedProtection(boolean staggered,String protection)throws Exception {
         org.junit.jupiter.api.Assumptions.assumeTrue(Files.isRegularFile(ARCHIVE));
         String profile=protection.equals("disabled")?"disabled-cleared":protection;
-        var temporary=Files.createTempDirectory(Path.of("target"),"motor-protection-input-");
+        var temporary=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("motor-protection-input-");
         Path dynamic=temporary.resolve("dynamic.dyr");List<Map<String,Double>> rows;
         try(var zip=new java.util.zip.ZipFile(ARCHIVE.toFile())) {
             rows=csv(new String(read(zip,prefix(profile,"a",1)+"native.csv"),java.nio.charset.StandardCharsets.UTF_8)).stream().filter(r->r.get("time_s")>=0).toList();
@@ -24,7 +24,7 @@ public class CompositeMotorRecloseTest {
         }
         IpssCorePlugin.init();IpssCorePlugin.configureSparseSolver("java-klu");
         var recording=Cmldblu1SharedRecording.simulateStaticControl(dynamic,staggered,.0005,.2,.2);
-        var out=Files.createTempDirectory(Path.of("target"),"motor-reclose-");recording.write(out.resolve("complete.csv.gz"));
+        var out=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("motor-reclose-");recording.write(out.resolve("complete.csv.gz"));
         assertEquals(rows.size(),recording.frames.size());
         var nativeActions=new ArrayList<Double>();var actualActions=new ArrayList<Double>();
         var nativeFractions=new ArrayList<Double>();var actualFractions=new ArrayList<Double>();
@@ -76,7 +76,7 @@ public class CompositeMotorRecloseTest {
 
     @ParameterizedTest @org.junit.jupiter.params.provider.ValueSource(ints={1,2})
     void repeatedHistorySurvivesWarmCopyAndReadOnlyObservation(int stage)throws Exception {
-        var bus=bus("source");var motor=new org.interpss.dstab.dynLoad.impl.InductionMotorImpl(bus,"M");
+        var bus=bus("source");var motor=new com.interpss.dstab.dynLoad.impl.InductionMotorImpl(bus,"M");
         motor.setXm(3);motor.setXl(.07);motor.setRa(.032);motor.setXr1(.2);motor.setRr1(.01);
         motor.setMvaBase(50);motor.setH(1);motor.setLoadPercent(50);motor.setRatedVoltage(1000);
         motor.setInitLoadPQ(new org.apache.commons.math3.complex.Complex(.3,.12));
@@ -84,7 +84,7 @@ public class CompositeMotorRecloseTest {
         motor.setVtr2(stage==2?.8:0);motor.setTtr2(.005);motor.setFtr2(stage==2?.25:0);motor.setVrc2(.9);motor.setTrc2(.01);
         motor.setLegacyCompositeProtectionScheduling(true);
         assertTrue(motor.initStates());
-        org.interpss.dstab.dynLoad.impl.InductionMotorImpl copy=null;
+        com.interpss.dstab.dynLoad.impl.InductionMotorImpl copy=null;
         int changes=0;double prior=1;
         for(int i=0;i<500;i++) {
             double v=i>=50&&i<100||i>=200&&i<250?.7:1;
@@ -94,7 +94,7 @@ public class CompositeMotorRecloseTest {
             for(int read=0;read<3;read++){motor.getNamedStates();motor.getStates(null);motor.getIntegrationStates();}
             assertEquals(histories,motor.getIntegrationHistories(),"Observation is read-only");
             if(copy!=null){copy.getDStabBus().setVoltage(bus.getVoltage());copy.afterStep(.001);assertEquals(histories,copy.getIntegrationHistories());}
-            if(i==75||i==150)copy=new org.interpss.dstab.dynLoad.impl.InductionMotorImpl.ModelState(motor).create(bus("copy"+i));
+            if(i==75||i==150)copy=new com.interpss.dstab.dynLoad.impl.InductionMotorImpl.ModelState(motor).create(bus("copy"+i));
             if(prior!=motor.getFuv()){changes++;prior=motor.getFuv();}
         }
         assertEquals(4,changes);assertEquals(1,motor.getFuv(),0);

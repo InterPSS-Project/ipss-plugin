@@ -17,7 +17,7 @@ public class Hyg3InitialCoordinateReplayTest {
     @Test void reportedInitialCoordinatesDoNotExplainLateStateDrift(@TempDir Path staged)throws Exception {
         IpssCorePlugin.init();IpssCorePlugin.configureSparseSolver("java-klu");
         var fixture=new Hyg3ReferenceFixture(staged,ARCHIVE,SHA);
-        var output=Files.createTempDirectory(Path.of("target"),"hyg3-initial-coordinate-replay-");
+        var output=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("hyg3-initial-coordinate-replay-");
         var diagnostics=new LinkedHashMap<String,Object>();int profiles=0;
         for(var entry:fixture.matrix()) {
             if(!entry.path("repeat").asText().equals("a")||!entry.path("profile").asText().equals("standard"))continue;

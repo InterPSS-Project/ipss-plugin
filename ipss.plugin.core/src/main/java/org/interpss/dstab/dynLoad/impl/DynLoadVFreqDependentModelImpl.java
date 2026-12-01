@@ -3,7 +3,7 @@
  */
 package org.interpss.dstab.dynLoad.impl;
 
-import org.interpss.dstab.dynLoad.DynLoadVFreqDependentModel;
+import com.interpss.dstab.dynLoad.DynLoadVFreqDependentModel;
 
 import com.interpss.dstab.dynLoad.impl.DynLoadModelImpl;
 

@@ -1,0 +1,38 @@
+{
+  "repository": "plugin",
+  "artifacts": [
+    {
+      "groupId": "com.interpss",
+      "artifactId": "ipss.plugin",
+      "packaging": "pom"
+    },
+    {
+      "groupId": "com.interpss",
+      "artifactId": "ipss.plugin.core",
+      "packaging": "jar",
+      "classifiers": [
+        "tests"
+      ]
+    },
+    {
+      "groupId": "com.interpss",
+      "artifactId": "ipss.plugin.ecf",
+      "packaging": "jar"
+    },
+    {
+      "groupId": "com.interpss",
+      "artifactId": "ipss.plugin.3phase",
+      "packaging": "jar"
+    },
+    {
+      "groupId": "com.interpss",
+      "artifactId": "ipss.test.plugin.core",
+      "packaging": "jar"
+    },
+    {
+      "groupId": "com.interpss",
+      "artifactId": "ipss.sample",
+      "packaging": "jar"
+    }
+  ]
+}
