@@ -458,7 +458,8 @@ public class PSSEJsonExporter {
 				JsonArray data = row(busNumber(bus), shunt.getId(), modsw(shunt), 0,
 						shunt.isActive() ? 1 : 0, limitMax(shunt.getDesiredControlRange(), 1.0),
 						limitMin(shunt.getDesiredControlRange(), 1.0), busNumber(shunt.getRemoteBusBranchId(), busNumber(bus)),
-						0, shunt.getRemoteControlPercentage(), "", exportedB * baseMva);
+						0, shunt.getRemoteControlPercentage(), nullToEmpty(shunt.getRemoteControlGroupId()),
+						exportedB * baseMva);
 				int count = 0;
 				for (Object compObj : shunt.getShuntCompensatorList()) {
 					if (count++ >= 8) break;
@@ -1376,8 +1377,12 @@ public class PSSEJsonExporter {
 	}
 
 	private int modsw(SwitchedShunt shunt) {
+		String groupId = shunt.getRemoteControlGroupId();
+		boolean supervisory = groupId != null && !groupId.isBlank();
+		// Supervisory ranges describe reactive output, not a bus-voltage band.
 		if (exportSolvedState && (!shunt.isAdjustStatus()
-				|| isUnsettledSolvedShunt(shunt))) return 0;
+				|| !supervisory && isUnsettledSolvedShunt(shunt))) return 0;
+		if (supervisory) return 6;
 		if (shunt.getControlMode() == AclfAdjustControlMode.CONTINUOUS) return 2;
 		if (shunt.getControlMode() == AclfAdjustControlMode.DISCRETE) return 1;
 		return 0;

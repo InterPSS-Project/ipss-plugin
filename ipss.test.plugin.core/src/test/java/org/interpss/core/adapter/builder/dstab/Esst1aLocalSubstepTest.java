@@ -65,7 +65,7 @@ public class Esst1aLocalSubstepTest extends CorePluginTestSetup {
 
     @Test void inactiveUninitializedMotorMetadataDoesNotRequireElectricalSubsteps() throws Exception {
         var f=fixture();var net=(com.interpss.dstab.DStabilityNetwork)f.machine().getDStabBus().getNetwork();
-        var unused=new org.interpss.dstab.dynLoad.impl.InductionMotorImpl();
+        var unused=new com.interpss.dstab.dynLoad.impl.InductionMotorImpl();
         unused.setId("inactive");unused.setDStabBus(f.machine().getDStabBus());
         f.machine().getDStabBus().getDynamicBusDeviceList().add(unused);
         unused.setTwoAxisModel(true);unused.setStatus(false);assertEquals(0.,unused.getTp0(),0.);

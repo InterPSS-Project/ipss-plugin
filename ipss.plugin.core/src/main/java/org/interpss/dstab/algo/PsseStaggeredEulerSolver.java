@@ -1,8 +1,8 @@
 package org.interpss.dstab.algo;
 
-import org.interpss.dstab.dynLoad.impl.Cmldznu2Model;
-import org.interpss.dstab.dynLoad.impl.InductionMotorImpl;
-import org.interpss.dstab.dynLoad.impl.LD1PACImpl;
+import com.interpss.dstab.dynLoad.impl.Cmldznu2Model;
+import com.interpss.dstab.dynLoad.impl.InductionMotorImpl;
+import com.interpss.dstab.dynLoad.impl.LD1PACImpl;
 import org.interpss.dstab.validation.DynamicParameterValidator;
 import org.interpss.dstab.validation.ParameterValidatingSolver;
 
@@ -37,10 +37,10 @@ public class PsseStaggeredEulerSolver extends StaggeredEulerSolverBase implement
     protected boolean applyInitialGovernorPolicy(com.interpss.dstab.BaseDStabNetwork<?,?> network) {
         return governorPolicy.apply(network,getClass());
     }
-    private org.interpss.plugin.dstab.config.LoadModelThresholds loadModelThresholds;
-    public void setLoadModelThresholds(org.interpss.plugin.dstab.config.LoadModelThresholds thresholds) {loadModelThresholds=thresholds;}
-    public org.interpss.plugin.dstab.config.LoadModelThresholds getLoadModelThresholds(){return loadModelThresholds;}
-    public java.util.List<org.interpss.dstab.dynLoad.impl.Cmldznu2Model.InitializationScreen> getLoadModelScreeningReport(){
+    private com.interpss.dstab.dynLoad.LoadModelThresholds loadModelThresholds;
+    public void setLoadModelThresholds(com.interpss.dstab.dynLoad.LoadModelThresholds thresholds) {loadModelThresholds=thresholds;}
+    public com.interpss.dstab.dynLoad.LoadModelThresholds getLoadModelThresholds(){return loadModelThresholds;}
+    public java.util.List<com.interpss.dstab.dynLoad.impl.Cmldznu2Model.InitializationScreen> getLoadModelScreeningReport(){
         return org.interpss.dstab.algo.ImportedLoadModelSupport.screeningReport(dstabAlgo.getNetwork());
     }
     public java.util.List<org.interpss.fadapter.psse.PsseDStabSolver.LoadModelAssignment> getLoadModelAssignmentReport() {
@@ -64,7 +64,7 @@ public class PsseStaggeredEulerSolver extends StaggeredEulerSolverBase implement
 
     @Override
     protected boolean supportedLoad(Object model) {
-        return model != null && (model.getClass() == org.interpss.dstab.dynLoad.impl.IeelLoadModel.class
+        return model != null && (model.getClass() == com.interpss.dstab.dynLoad.impl.IeelLoadModel.class
                 || model.getClass() == InductionMotorImpl.class
                 || model.getClass() == LD1PACImpl.class || Cmldznu2Model.isAlgebraicComponent(model)
                 || Cmldznu2Model.isTapControl(model));

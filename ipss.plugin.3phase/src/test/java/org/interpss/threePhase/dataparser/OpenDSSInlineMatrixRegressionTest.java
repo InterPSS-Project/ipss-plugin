@@ -9,7 +9,7 @@ import org.apache.commons.math3.complex.Complex;
 import org.interpss.IpssCorePlugin;
 import org.interpss.threePhase.dataParser.opendss.OpenDSSDataParser;
 import org.interpss.threePhase.dataParser.opendss.OpenDSSStaticDataParser;
-import org.interpss.threePhase.qsts.QstsResult;
+import com.interpss.core.threephase.qsts.QstsResult;
 import org.interpss.threePhase.qsts.opendss.OpenDSSQstsStudyFactory;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;

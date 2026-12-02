@@ -3,12 +3,12 @@ package org.interpss.dstab.algo;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.interpss.dstab.dynLoad.impl.Cmldblu1Model;
-import org.interpss.dstab.dynLoad.impl.Cmldznu2Model;
-import org.interpss.dstab.dynLoad.impl.IeelLoadModel;
-import org.interpss.dstab.dynLoad.impl.InductionMotorImpl;
+import com.interpss.dstab.dynLoad.impl.Cmldblu1Model;
+import com.interpss.dstab.dynLoad.impl.Cmldznu2Model;
+import com.interpss.dstab.dynLoad.impl.IeelLoadModel;
+import com.interpss.dstab.dynLoad.impl.InductionMotorImpl;
 import org.interpss.fadapter.psse.PsseDStabSolver.LoadModelAssignment;
-import org.interpss.plugin.dstab.config.LoadModelThresholds;
+import com.interpss.dstab.dynLoad.LoadModelThresholds;
 
 import com.interpss.dstab.BaseDStabNetwork;
 import com.interpss.dstab.algo.dynamic.DynamicSimulationSolverBase.LocalSubstepPreparation;

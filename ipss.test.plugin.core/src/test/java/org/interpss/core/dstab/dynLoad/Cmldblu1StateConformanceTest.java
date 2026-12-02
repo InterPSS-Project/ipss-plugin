@@ -139,7 +139,7 @@ public class Cmldblu1StateConformanceTest {
         result.put("boundary_errors", boundaries); result.put("mapped_state_errors_without_acceptance", stateErrors);
         result.put("unimplemented_allocated_coordinates", List.of("STATE5", "STATE11", "STATE17"));
         result.put("internal_load_voltage_error", error(reference, recording.frames, "VAR29", "Load.V", 0));
-        Path directory = Files.createTempDirectory(Path.of("target"), "cmldblu1-independent-");
+        Path directory = org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory( "cmldblu1-independent-");
         try (var writer = BenchmarkOutputGuard.newWriter(directory.resolve("comparison.json"), 100000)) {
             new GsonBuilder().setPrettyPrinting().create().toJson(result, writer);
         }

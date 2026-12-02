@@ -113,7 +113,7 @@ public class Chvdc2OrderControlsReferenceTest {
                 if(error>maximum){maximum=error;at=r.get("time_s");terminal=side;}
             }
         }
-        Path out=Files.createTempDirectory(Path.of("target"),"chvdc2-orders-observation-");
+        Path out=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("chvdc2-orders-observation-");
         try(var w=BenchmarkOutputGuard.newWriter(out.resolve("observation.json"),20000)){
             JSON.writerWithDefaultPrettyPrinter().writeValue(w,Map.of("profile",tag,"maximum_same_row_current_order_discrepancy_A",maximum,
                     "time_s",at,"terminal_index",terminal,"samples",rows.size(),"production_time_shift_applied",false,"coupled_acceptance_is_separate",true));
@@ -131,7 +131,7 @@ public class Chvdc2OrderControlsReferenceTest {
         double[] x=new double[10],f=new double[10],old=new double[10],left=new double[10],trial=new double[10],values=new double[13],maximum=new double[13],times=new double[13];
         RelativeRmse[] relative=new RelativeRmse[13];for(int i=0;i<relative.length;i++)relative[i]=new RelativeRmse();
         boolean started=false,event=false;int duplicates=0;double excitation=0;
-        Path out=Files.createTempDirectory(Path.of("target"),"chvdc2-orders-"+(shared?"staggered-":"euler-"));
+        Path out=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("chvdc2-orders-"+(shared?"staggered-":"euler-"));
         try(var w=BenchmarkOutputGuard.newWriter(out.resolve("replay.csv"),BenchmarkOutputGuard.estimateCsvBytes(rows.size(),40))) {
             w.write("source_time_s");for(int i=0;i<13;i++)w.write(",value_"+i+",reference_"+i+",error_"+i);w.write("\n");
             for(int index=0;index<rows.size();index++) {

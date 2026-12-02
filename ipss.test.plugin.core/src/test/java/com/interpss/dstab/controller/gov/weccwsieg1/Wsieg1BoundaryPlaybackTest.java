@@ -31,7 +31,7 @@ public class Wsieg1BoundaryPlaybackTest {
     void prescribedInputsReachTheirDeclaredStagesWithoutDroppingSamples(boolean prescribeRotor,@TempDir Path staged)throws Exception {
         var config=TestConfig.load("/test-config/ipss.test.plugin.core.json","Wsieg1BaseConformanceTest");
         var fixture=new Wsieg1ReferenceFixture(staged,config);
-        Path output=Files.createTempDirectory(Path.of("target"),prescribeRotor?"wsieg1-boundary-power-rotor-":"wsieg1-boundary-power-");
+        Path output=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory(prescribeRotor?"wsieg1-boundary-power-rotor-":"wsieg1-boundary-power-");
         System.out.println("WSIEG1 boundary diagnostic "+output.getFileName());int profiles=0;
         for(var entry:fixture.matrix()) {
             String tag=entry.path("tag").asText();

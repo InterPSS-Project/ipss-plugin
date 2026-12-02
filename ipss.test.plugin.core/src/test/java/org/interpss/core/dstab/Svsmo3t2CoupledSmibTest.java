@@ -82,7 +82,7 @@ public class Svsmo3t2CoupledSmibTest extends CorePluginTestSetup {
         var squares = new double[names.length];
         double prefaultAngleMaximum = 0;
         int sample = 0;
-        Path output = Files.createTempDirectory(Path.of("target"), staggered ? "svsmo3t2-staggered-fault-" : "svsmo3t2-coupled-").resolve("actual.csv");
+        Path output = org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory( staggered ? "svsmo3t2-staggered-fault-" : "svsmo3t2-coupled-").resolve("actual.csv");
         try (var writer = org.interpss.core.dstab.reference.BenchmarkOutputGuard.newWriter(output,
                 org.interpss.core.dstab.reference.BenchmarkOutputGuard.estimateCsvBytes(rows.size(), names.length + 1))) {
             writer.write("time_s,actual_time_s," + String.join(",", names) + "\n");

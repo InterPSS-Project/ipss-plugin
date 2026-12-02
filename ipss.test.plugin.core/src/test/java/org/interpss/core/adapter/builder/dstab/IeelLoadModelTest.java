@@ -14,7 +14,7 @@ import java.util.Map;
 import org.apache.commons.math3.complex.Complex;
 import org.interpss.CorePluginTestSetup;
 import org.interpss.core.dstab.reference.EmbeddedNativeTrajectoryValues;
-import org.interpss.dstab.dynLoad.impl.IeelLoadModel;
+import com.interpss.dstab.dynLoad.impl.IeelLoadModel;
 import org.interpss.fadapter.builder.AclfNetworkBuilder;
 import org.interpss.fadapter.builder.DStabNetworkBuilder;
 import org.interpss.fadapter.psse.PSSEDStabDirectParser;
@@ -36,7 +36,7 @@ public class IeelLoadModelTest extends CorePluginTestSetup {
         for(var b:net.getBusList())for(var d:b.getDynamicBusDeviceList())d.setStatus(false);
         var bus=net.getDStabBus("Bus2");
         var model=new IeelLoadModel("IEELBL",bus,bus.getContributeLoad("1"),
-                new org.interpss.dstab.dynLoad.IeelLoadData(.23,.31,.46,.37,.22,.41,1.37,-.63,.8,1.7,2.4,.6,1.4,2.2));
+                new com.interpss.dstab.dynLoad.IeelLoadData(.23,.31,.46,.37,.22,.41,1.37,-.63,.8,1.7,2.4,.6,1.4,2.2));
         assertTrue(a.getAclfAlgorithm().loadflow());
         a.setSolver(new org.interpss.dstab.algo.StaggeredEulerSolver(a));
         a.setSimuStepSec(.001);a.setTotalSimuTimeSec(.01);a.setSimuOutputHandler(new StateMonitor());
@@ -115,7 +115,7 @@ public class IeelLoadModelTest extends CorePluginTestSetup {
             bus.getDynLoadModelList().clear();
             bus.setVoltage(new Complex(initialVoltage));
             bus.setFreq(1.0);
-            var data = new org.interpss.dstab.dynLoad.IeelLoadData(
+            var data = new com.interpss.dstab.dynLoad.IeelLoadData(
                     1, 0, 0, 1, 0, 0, 1, -1, row[0], 1, 0, 2, 1, 0);
             var first = new IeelLoadModel("IEELAR", bus, bus.getContributeLoad("A"), data);
             var second = new IeelLoadModel("IEELAR", bus, bus.getContributeLoad("B"), data);
@@ -205,7 +205,7 @@ public class IeelLoadModelTest extends CorePluginTestSetup {
         IeelLoadModel model = new IeelLoadModel("IEELBL",
                 builder.getDStabNetwork().getDStabBus("Bus1"),
                 builder.getDStabNetwork().getDStabBus("Bus1").getContributeLoad("L"),
-                new org.interpss.dstab.dynLoad.IeelLoadData(
+                new com.interpss.dstab.dynLoad.IeelLoadData(
                         0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0));
         assertFalse(model.initStates());
     }

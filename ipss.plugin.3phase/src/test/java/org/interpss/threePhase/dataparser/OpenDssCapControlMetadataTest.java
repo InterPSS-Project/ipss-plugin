@@ -5,8 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import java.util.List;
 
 import org.interpss.threePhase.dataParser.opendss.OpenDSSDataParser;
-import org.interpss.threePhase.powerflow.control.CapacitorControlData;
-import org.interpss.threePhase.powerflow.control.CapacitorControlData.ControlType;
+import com.interpss.core.threephase.powerflow.control.CapacitorControlData;
+import com.interpss.core.threephase.powerflow.control.CapacitorControlData.ControlType;
 import org.junit.jupiter.api.Test;
 
 public class OpenDssCapControlMetadataTest {

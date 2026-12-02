@@ -17,7 +17,7 @@ import org.apache.commons.math3.complex.Complex;
 import org.interpss.IpssCorePlugin;
 import org.interpss.dstab.algo.DefaultDynamicSimulationSolver;
 import org.interpss.dstab.algo.StaggeredEulerSolver;
-import org.interpss.dstab.dynLoad.impl.LD1PACImpl;
+import com.interpss.dstab.dynLoad.impl.LD1PACImpl;
 import org.interpss.fadapter.psse.PSSEMultiFileLoader;
 import org.interpss.fadapter.psse.dyr.DynamicModelCatalog;
 import org.interpss.core.dstab.reference.BenchmarkOutputGuard;
@@ -83,7 +83,7 @@ public class Acmtblu1SharedSmibTest {
         }
     }
     private static Loaded load(String dyr,String raw) throws Exception {
-        Path out=Files.createTempDirectory(Path.of("target"),"acmtblu1-import-");Files.writeString(out.resolve("network.raw"),raw);Files.writeString(out.resolve("dynamic.dyr"),dyr);
+        Path out=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("acmtblu1-import-");Files.writeString(out.resolve("network.raw"),raw);Files.writeString(out.resolve("dynamic.dyr"),dyr);
         var loader=new PSSEMultiFileLoader().setIgnoreMissingHosts(false);var context=loader.loadDStab(out.resolve("network.raw").toString(),out.resolve("dynamic.dyr").toString());return new Loaded(loader,context);
     }
     private static LD1PACImpl motor(Loaded loaded) { return assertInstanceOf(LD1PACImpl.class,loaded.context.getDStabilityNet().getDStabBus("Bus2").getDynLoadModelList().getFirst()); }
@@ -219,6 +219,6 @@ public class Acmtblu1SharedSmibTest {
     }
     private static void writeCsv(Path file,List<Map<String,Double>> rows)throws Exception{var keys=rows.getFirst().keySet();try(var w=BenchmarkOutputGuard.newWriter(file,BenchmarkOutputGuard.estimateCsvBytes(rows.size(),keys.size()))){w.write(String.join(",",keys)+"\n");for(var row:rows){boolean first=true;for(String key:keys){if(!first)w.write(",");first=false;w.write(row.get(key).toString());}w.write("\n");}}}
     @ParameterizedTest @MethodSource("profiles")
-    void fullImportedCompressorFollowsTheIndependentCoupledControl(String name,boolean shared)throws Exception{run(name,shared,Files.createTempDirectory(Path.of("target"),"acmtblu1-coupled-"),true);}
+    void fullImportedCompressorFollowsTheIndependentCoupledControl(String name,boolean shared)throws Exception{run(name,shared,org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("acmtblu1-coupled-"),true);}
     public static void main(String[] args)throws Exception{setup();Path out=Path.of(args[0]);for(String name:REFERENCES.keySet())for(boolean shared:new boolean[]{false,true})run(name,shared,out.resolve(name+(shared?"-staggered":"-modified-euler")),false);}
 }

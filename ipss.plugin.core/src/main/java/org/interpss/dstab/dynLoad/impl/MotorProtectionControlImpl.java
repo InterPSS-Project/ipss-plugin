@@ -11,8 +11,8 @@ import org.eclipse.emf.ecore.impl.EObjectImpl;
 
 import com.interpss.core.common.curve.PieceWiseCurve;
 import com.interpss.dstab.dynLoad.DStabDynamicLoadPackage;
-import org.interpss.dstab.dynLoad.InductionMotor;
-import org.interpss.dstab.dynLoad.MotorProtectionControl;
+import com.interpss.dstab.dynLoad.InductionMotor;
+import com.interpss.dstab.dynLoad.MotorProtectionControl;
 
 /**
  * An implementation of the model object '<em><b>Motor Protection Control</b></em>'.

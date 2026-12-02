@@ -4,8 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.interpss.IpssCorePlugin;
 import org.interpss.core.dstab.mach.TestSetupBase;
-import org.interpss.dstab.dynLoad.DynLoadCMPLDW;
-import org.interpss.dstab.dynLoad.impl.DynLoadCMPLDWImpl;
+import com.interpss.dstab.dynLoad.DynLoadCMPLDW;
+import com.interpss.dstab.dynLoad.impl.DynLoadCMPLDWImpl;
 import org.interpss.fadapter.psse.PSSEMultiFileLoader;
 
 import com.interpss.common.exp.InterpssException;

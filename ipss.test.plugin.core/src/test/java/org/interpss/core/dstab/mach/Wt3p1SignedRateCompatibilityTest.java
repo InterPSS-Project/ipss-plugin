@@ -62,7 +62,7 @@ public class Wt3p1SignedRateCompatibilityTest {
     void convertedSmibExportsCompleteBoundary(boolean staggered) throws Exception {
         String folder=CONFIG.string("legacy.ge.reference");
         Assumptions.assumeTrue(folder!=null,"Private converted-interface diagnostic must be explicitly selected");
-        Path input=Path.of(folder), output=Files.createTempDirectory(Path.of("target"),"converted-wt3-"+(staggered?"staggered-":"euler-"));
+        Path input=Path.of(folder), output=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("converted-wt3-"+(staggered?"staggered-":"euler-"));
         String dyr=Files.readString(input.resolve("dyr_loaded-converted.dyr"));
         String pitch=dyr.lines().filter(s->s.contains("'WT3P1'")).findFirst().orElseThrow();
         List<String> tokens=PsseDyrRecordReader.tokenize(pitch.replace("/",""));

@@ -24,7 +24,7 @@ class CimDistributionDataParserTest {
         assertEquals(4, net.getNoBranch());
         assertEquals(4, parser.getBusIds().size());
         var pf = ThreePhaseObjectFactory.createDistPowerFlowAlgorithm(net);
-        pf.setPFMethod(org.interpss.threePhase.powerflow.DistributionPFMethod.Fixed_Point);
+        pf.setPFMethod(com.interpss.core.threephase.powerflow.DistributionPFMethod.Fixed_Point);
         pf.setTolerance(1e-8);
         pf.setMaxIteration(200);
         assertTrue(pf.powerflow(), name + " convergence");

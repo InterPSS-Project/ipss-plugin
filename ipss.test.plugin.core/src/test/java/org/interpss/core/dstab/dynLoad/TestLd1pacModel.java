@@ -4,8 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.apache.commons.math3.complex.Complex;
 import org.interpss.core.dstab.mach.TestSetupBase;
-import org.interpss.dstab.dynLoad.LD1PAC;
-import org.interpss.dstab.dynLoad.impl.LD1PACImpl;
+import com.interpss.dstab.dynLoad.LD1PAC;
+import com.interpss.dstab.dynLoad.impl.LD1PACImpl;
 import org.interpss.numeric.util.NumericUtil;
 import org.junit.jupiter.api.Test;
 

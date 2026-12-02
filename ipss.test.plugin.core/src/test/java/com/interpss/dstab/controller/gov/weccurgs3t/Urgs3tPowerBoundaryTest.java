@@ -27,7 +27,7 @@ public class Urgs3tPowerBoundaryTest {
         assertFalse(simulation.governor().isActive());
         int frame=0;
         for(var row:reference)if(row.get("time_s")>=0)assertEquals(row.get("PMECH"),simulation.frames().get(frame++).get("PMECH"),0.);
-        Path output=Files.createTempDirectory(Path.of("target"),"urgs3t-command-power-");
+        Path output=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("urgs3t-command-power-");
         var result=new LinkedHashMap<String,Object>();result.put("profile",profile);result.put("method",shared?"staggered":"modified-euler");
         result.put("diagnostic_only",true);result.put("governor_states_held",true);result.put("machine_states_prescribed",machineStates);result.put("exact_power_stage_checks",tape.predictors+tape.correctors);result.put("prescribed_network_checks",tape.networkChecks);
         result.putAll(Urgs3tCommandBoundaryTest.compare(output,"prescribed-power",simulation,reference));

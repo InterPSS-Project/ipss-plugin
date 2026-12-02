@@ -27,7 +27,7 @@ public class Tiocr1TerminalReferenceTest {
                 Files.write(staged.resolve(name),zip.getInputStream(zip.getEntry(terminal+"/a/"+name)).readAllBytes());
         }
         HspUsageRankedModelTest.setup();
-        Path output=Files.createTempDirectory(Path.of("target"),"tiocr-terminal-"+terminal+"-");
+        Path output=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("tiocr-terminal-"+terminal+"-");
         HspUsageRankedModelTest.run("tiocr1-terminal",false,staggered,false,
                 staged.resolve("network.raw"),staged.resolve("dynamic.dyr"),output);
         var actual=Tiocr1ResetReferenceTest.csv(Files.readAllBytes(output.resolve("tiocr1-terminal"+(staggered?"-staggered":"")+"-fault.csv")));

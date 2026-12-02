@@ -14,10 +14,10 @@ import org.interpss.threePhase.dataParser.opendss.OpenDSSStaticDataParser;
 import org.interpss.threePhase.dataParser.opendss.timeseries.OpenDSSLoadShape;
 import org.interpss.threePhase.dataParser.opendss.timeseries.OpenDSSProfileBinding;
 import org.interpss.threePhase.dataParser.opendss.timeseries.OpenDSSProfileType;
-import org.interpss.threePhase.qsts.QstsDeviceStatus;
-import org.interpss.threePhase.qsts.QstsProfile;
-import org.interpss.threePhase.qsts.QstsProfileBinding;
-import org.interpss.threePhase.qsts.QstsScheduleData;
+import com.interpss.core.threephase.qsts.QstsDeviceStatus;
+import com.interpss.core.threephase.qsts.QstsProfile;
+import com.interpss.core.threephase.qsts.QstsProfileBinding;
+import com.interpss.core.threephase.qsts.QstsScheduleData;
 import org.junit.jupiter.api.Test;
 
 import com.interpss.common.exp.InterpssException;

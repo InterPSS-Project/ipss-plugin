@@ -521,4 +521,96 @@ public class Chvdc2TerminalPortsTest extends CorePluginTestSetup {
         assertEquals(Chvdc2TerminalPorts.ProtectionClock.CALLER_TIME,
                 new Chvdc2TerminalPorts(b,Chvdc2TerminalPorts.ProtectionClock.CALLER_TIME).protectionClock());
     }
+
+    private Fixture nativeFixture(int partitions)throws Exception {
+        var f=fixture(true,Chvdc2TerminalPorts.ProtectionClock.CALLER_TIME,0,partitions);
+        f.ports().rectifierPort().setDStabBus(null);f.ports().inverterPort().setDStabBus(null);
+        var ports=new Chvdc2TerminalPorts(f.binding(),Chvdc2TerminalPorts.ProtectionClock.CALLER_TIME,partitions,Chvdc2TerminalPorts.IntegrationOwnership.NATIVE_MODEL);ports.attach();
+        return new Fixture(f.network(),f.binding(),ports);
+    }
+    private static void nativeNetwork(Fixture f,String stage,double time,boolean success){
+        var p=f.ports().rectifierPort();p.beginNetworkSolution(context(stage,time));p.beforeNetworkIteration(0);
+        p.applyConvergedNetworkAction();if(success)p.afterNetworkConvergence();p.endNetworkSolution(success);
+    }
+    private static void nativeProposal(Fixture f,boolean shared){nativeProposal(f,shared,.0005);}
+    private static void nativeProposal(Fixture f,boolean shared,double endpoint){
+        var p=f.ports().rectifierPort();double h=.0005;
+        if(shared){
+            int partitions=p.staggeredLocalStepCount();if(partitions>1)p.beginStaggeredLocalInterval(h);
+            for(int i=0;i<partitions;i++){p.applyStaggeredState(new double[0],0,h/partitions);if(partitions>1)p.completeStaggeredLocalStep(h/partitions);}
+            p.completeStaggeredStep(h,endpoint);
+        }else{p.nextStep(h,DynamicSimuMethod.MODIFIED_EULER,0);nativeNetwork(f,"PREDICTOR",h,true);p.nextStep(h,DynamicSimuMethod.MODIFIED_EULER,1);}
+    }
+    private static void nativeInputBoundary(Fixture f){
+        var p=f.ports().rectifierPort();p.getDStabBus().setVoltage(new Complex(1.02,0));
+        p.beginNetworkSolution(new Context("INITIAL",0,0,50,1e-10,true));p.beforeNetworkIteration(0);p.applyConvergedNetworkAction();p.afterNetworkConvergence();p.endNetworkSolution(true);
+    }
+    @ParameterizedTest @ValueSource(ints={1,4,10})
+    void nativeOwnerRollbackRestoresPrivateBuffersAndRetryMatchesFreshRun(int partitions)throws Exception {
+        for(boolean shared:new boolean[]{false,true}){
+            var f=nativeFixture(partitions);initializePorts(f);nativeInputBoundary(f);var p=f.ports().rectifierPort();var m=f.binding().runtime();
+            var state=m.getIntegrationStates();var history=m.getIntegrationHistories();var observation=m.getStateDerivativeSnapshot();Object output=p.getOutputObject();
+            assertEquals(0,p.staggeredStateCount());assertEquals(partitions,p.staggeredLocalStepCount());assertEquals(10,f.ports().nativeInternalStageCount());
+            nativeProposal(f,shared);nativeNetwork(f,shared?"DIRECT":"CORRECTOR",.0005,false);
+            assertEquals(state,m.getIntegrationStates());assertEquals(history,m.getIntegrationHistories());assertSame(output,p.getOutputObject());assertEquals(observation,m.getStateDerivativeSnapshot());
+            nativeProposal(f,shared);nativeNetwork(f,shared?"DIRECT":"CORRECTOR",.0005,true);
+            var control=nativeFixture(partitions);initializePorts(control);nativeInputBoundary(control);nativeProposal(control,shared);nativeNetwork(control,shared?"DIRECT":"CORRECTOR",.0005,true);
+            assertEquals(control.binding().runtime().getIntegrationStates(),m.getIntegrationStates());
+            assertEquals(control.binding().runtime().getIntegrationHistories(),m.getIntegrationHistories());
+            assertEquals(.0005,m.getIntegrationHistories().get("Accepted time (s)"),0);
+        }
+    }
+    @ParameterizedTest @ValueSource(ints={1,4,10})
+    void nativeOwnerProbesAndRepeatedUnchangedEndpointsCannotAdvancePrivateHistory(int partitions)throws Exception {
+        var f=nativeFixture(partitions);initializePorts(f);nativeInputBoundary(f);var p=f.ports().rectifierPort();var m=f.binding().runtime();
+        var state=m.getIntegrationStates();var history=m.getIntegrationHistories();var derivative=m.getStateDerivativeSnapshot();
+        assertFalse(derivative.rates().isEmpty());
+        for(int i=0;i<8;i++){p.evaluateStaggered(.0005,new double[0],0);p.readStaggeredState(new double[0],0);assertEquals(state,p.getIntegrationStates());assertEquals(history,p.getIntegrationHistories());assertEquals(derivative,p.getStateDerivativeSnapshot());}
+        nativeNetwork(f,"INITIAL",0,true);nativeNetwork(f,"INITIAL",0,true);
+        assertEquals(state,m.getIntegrationStates());assertEquals(history,m.getIntegrationHistories());
+    }
+    @ParameterizedTest @ValueSource(ints={1,4,10})
+    void nativeOwnerAuxiliaryRetryRetainsAcceptedNumericalHistory(int partitions)throws Exception {
+        var f=nativeFixture(partitions);initializePorts(f);var p=f.ports().rectifierPort();var m=f.binding().runtime();
+        var before=m.getIntegrationHistories();f.ports().queueAuxiliaryCurrent(0,50);
+        nativeNetwork(f,"INITIAL",0,false);assertTrue(f.ports().hasQueuedAuxiliaryCurrent());assertEquals(0,f.ports().acceptedAuxiliaryCurrent(),0);assertEquals(before,m.getIntegrationHistories());
+        nativeNetwork(f,"INITIAL",0,true);assertFalse(f.ports().hasQueuedAuxiliaryCurrent());assertEquals(50,f.ports().acceptedAuxiliaryCurrent(),0);
+        nativeProposal(f,true);nativeNetwork(f,"DIRECT",.0005,true);assertTrue(m.getIntegrationStates().values().stream().allMatch(Double::isFinite));
+    }
+
+    @ParameterizedTest @ValueSource(ints={1,4,10})
+    void nativeNumericalPreparationFailureCannotConsumeTheClockOrBuffers(int partitions)throws Exception {
+        for(boolean shared:new boolean[]{false,true}){
+            var f=nativeFixture(partitions);initializePorts(f);var p=f.ports().rectifierPort();var m=f.binding().runtime();
+            var history=m.getIntegrationHistories();var states=m.getIntegrationStates();var observation=m.getStateDerivativeSnapshot();var voltage=p.getDStabBus().getVoltage();
+            p.getDStabBus().setVoltage(Complex.ZERO);assertThrows(IllegalArgumentException.class,()->nativeProposal(f,shared));
+            assertEquals(history,m.getIntegrationHistories());assertEquals(states,m.getIntegrationStates());assertEquals(observation,m.getStateDerivativeSnapshot());
+            p.getDStabBus().setVoltage(voltage);nativeProposal(f,shared);nativeNetwork(f,shared?"DIRECT":"CORRECTOR",.0005,true);
+            assertEquals(.0005,m.getIntegrationHistories().get("Accepted time (s)"),0);
+        }
+    }
+    @Test void warmedNativeAcceptedHistoryAndRollbackCallbacksAllocateNoObjects()throws Exception {
+        var bean=ManagementFactory.getThreadMXBean();Assumptions.assumeTrue(bean instanceof com.sun.management.ThreadMXBean);
+        var memory=(com.sun.management.ThreadMXBean)bean;Assumptions.assumeTrue(memory.isThreadAllocatedMemorySupported());memory.setThreadAllocatedMemoryEnabled(true);
+        var f=nativeFixture(4);initializePorts(f);var p=f.ports().rectifierPort();var fixed=new Context("INITIAL",0,0,50,1e-10);
+        for(int i=0;i<6;i++)nativeAcceptedCommandBatch(f,fixed,5000);
+        long thread=Thread.currentThread().threadId(),before=memory.getThreadAllocatedBytes(thread);nativeAcceptedCommandBatch(f,fixed,10000);
+        long bytes=memory.getThreadAllocatedBytes(thread)-before;assertEquals(0,bytes,"Native accepted-mode history must reuse buffers");
+    }
+    private static void nativeAcceptedCommandBatch(Fixture f,Context context,int count){
+        var p=f.ports().rectifierPort();
+        for(int i=0;i<count;i++){
+            f.ports().queueAuxiliaryCurrent(0,(i&1)==0?50:0);p.beginNetworkSolution(context);p.applyConvergedNetworkAction();p.endNetworkSolution(true);
+        }
+    }
+
+    @Test void nativeScheduledPauseCanResumeWithoutAnAppliedNetworkEvent()throws Exception {
+        var f=nativeFixture(4);var network=f.network().context().getDStabilityNet();
+        network.addDynamicEvent(com.interpss.dstab.DStabObjectFactory.createBusFaultEvent("Bus7",network,com.interpss.core.acsc.fault.SimpleFaultCode.GROUND_3P,new Complex(0,.2),null,.0005,.0005),"unapplied-native-event");
+        initializePorts(f);nativeProposal(f,true);nativeNetwork(f,"DIRECT",.0005,true);
+        assertEquals(1.,f.binding().runtime().getIntegrationHistories().get("Native history suspended"),0);
+        nativeProposal(f,true,.001);nativeNetwork(f,"DIRECT",.001,true);
+        assertEquals(.001,f.binding().runtime().getIntegrationHistories().get("Accepted time (s)"),0);
+        assertTrue(f.binding().runtime().getIntegrationStates().values().stream().allMatch(Double::isFinite));
+    }
 }

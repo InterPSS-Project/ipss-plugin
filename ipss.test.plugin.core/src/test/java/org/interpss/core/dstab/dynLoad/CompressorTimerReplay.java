@@ -1,6 +1,6 @@
 package org.interpss.core.dstab.dynLoad;
 
-import org.interpss.dstab.dynLoad.impl.LD1PACImpl;
+import com.interpss.dstab.dynLoad.impl.LD1PACImpl;
 
 /** Timer integration for recorded-input kernel experiments; no model equations or trip decisions live here. */
 final class CompressorTimerReplay {

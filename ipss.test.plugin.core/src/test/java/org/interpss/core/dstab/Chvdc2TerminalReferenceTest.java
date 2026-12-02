@@ -240,7 +240,7 @@ public class Chvdc2TerminalReferenceTest extends CorePluginTestSetup {
         double h=manifest.path("settings").path("step").asDouble();
         var p=new Chvdc2Parameters("1",Chvdc2Parameters.Dialect.CHVDC2U1,
                 JSON.convertValue(manifest.path("settings").path("flags"),int[].class),JSON.convertValue(manifest.path("entered_constants"),double[].class));
-        var binding=Chvdc2NetworkPreparation.prepare(n,p,h,-2*h);var ports=new Chvdc2TerminalPorts(binding,clock,localSteps);ports.attach();
+        var binding=Chvdc2NetworkPreparation.prepare(n,p,h,-2*h);var ports=new Chvdc2TerminalPorts(binding,clock,localSteps,Chvdc2TerminalPorts.IntegrationOwnership.NATIVE_MODEL);ports.attach();
         for(var entry:Map.of("7",binding.owner().getRectifier(),"9",binding.owner().getInverter()).entrySet()) {
             var expected=equipment.path(entry.getKey());var converter=entry.getValue();
             assertEquals(expected.path("TAP").asDouble(),converter.getXformerTapSetting(),1e-7,"Solved converter tap");
@@ -317,6 +317,7 @@ public class Chvdc2TerminalReferenceTest extends CorePluginTestSetup {
         }
         var report=new LinkedHashMap<String,Object>();report.put("profile",tag);report.put("staggered",staggered);report.put("completed_samples",recorder.rows.size());
         report.put("local_steps",localSteps);report.put("network_interval_s",h);report.put("local_interval_s",h/localSteps);
+        report.put("integration_ownership",ports.integrationOwnership().name());report.put("native_internal_stages",ports.nativeInternalStageCount());report.put("outer_callback_partitions",localSteps);
         report.put("network_solution_calls",recorder.networkSolves);
         report.put("reference_samples",reference.size());report.put("event_duplicates",duplicates);report.put("trajectory_complete",stopped==null);
         report.put("maximum_absolute_errors",maximum);report.put("maximum_error_times",times);

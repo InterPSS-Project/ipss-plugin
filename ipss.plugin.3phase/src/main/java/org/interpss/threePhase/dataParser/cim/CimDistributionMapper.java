@@ -5,7 +5,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 import org.apache.jena.rdf.model.Resource;
-import org.interpss.threePhase.basic.CableLineConstants;
+import com.interpss.core.threephase.line.CableLineConstants;
 
 /** Maps the CIMHub CIM100 distribution profile to the existing equipment builders. */
 final class CimDistributionMapper {

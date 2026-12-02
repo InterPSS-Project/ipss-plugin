@@ -9,12 +9,12 @@ import java.util.Map;
 
 import org.apache.commons.math3.complex.Complex;
 import org.interpss.numeric.datatype.Complex3x1;
-import org.interpss.threePhase.basic.dstab.DStab3PBus;
-import org.interpss.threePhase.basic.dstab.DStab3PLoad;
-import org.interpss.threePhase.basic.dstab.impl.DStab3PLoadImpl;
-import org.interpss.threePhase.powerflow.control.CapacitorControlData;
-import org.interpss.threePhase.powerflow.control.CapacitorControlData.ControlType;
-import org.interpss.threePhase.powerflow.control.CapacitorControlData.PhaseSelection;
+import com.interpss.dstab.threephase.DStab3PBus;
+import com.interpss.dstab.threephase.DStab3PLoad;
+import com.interpss.dstab.threephase.impl.DStab3PLoadImpl;
+import com.interpss.core.threephase.powerflow.control.CapacitorControlData;
+import com.interpss.core.threephase.powerflow.control.CapacitorControlData.ControlType;
+import com.interpss.core.threephase.powerflow.control.CapacitorControlData.PhaseSelection;
 import org.interpss.threePhase.util.ThreePhaseObjectFactory;
 
 import com.interpss.core.threephase.LoadConnectionType;

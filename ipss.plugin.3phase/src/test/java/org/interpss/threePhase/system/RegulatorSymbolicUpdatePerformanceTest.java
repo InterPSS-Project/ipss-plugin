@@ -9,12 +9,12 @@ import java.util.Map;
 
 import org.interpss.threePhase.dataParser.opendss.OpenDSSDataParser;
 import org.interpss.threePhase.dataParser.opendss.OpenDSSStaticDataParser;
-import org.interpss.threePhase.powerflow.DistributionPowerFlowAlgorithm;
-import org.interpss.threePhase.powerflow.DistributionPowerFlowOptions;
-import org.interpss.threePhase.qsts.QstsBusVoltageSample;
-import org.interpss.threePhase.qsts.QstsControlMode;
-import org.interpss.threePhase.qsts.QstsMode;
-import org.interpss.threePhase.qsts.QstsResult;
+import com.interpss.core.threephase.powerflow.DistributionPowerFlowAlgorithm;
+import com.interpss.core.threephase.powerflow.DistributionPowerFlowOptions;
+import com.interpss.core.threephase.qsts.QstsBusVoltageSample;
+import com.interpss.core.threephase.qsts.QstsControlMode;
+import com.interpss.core.threephase.qsts.QstsMode;
+import com.interpss.core.threephase.qsts.QstsResult;
 import org.interpss.threePhase.qsts.opendss.OpenDSSQstsStudyFactory;
 import org.interpss.threePhase.util.ThreePhaseObjectFactory;
 import org.junit.jupiter.api.Test;
