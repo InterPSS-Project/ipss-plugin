@@ -30,7 +30,6 @@ import java.util.function.Function;
 import org.apache.commons.math3.complex.Complex;
 import org.interpss.numeric.exp.IpssNumericException;
 import org.interpss.numeric.matrix.ComplexFullMatrixEqn;
-import org.interpss.numeric.matrix.FullMatrixUtil;
 import org.interpss.numeric.sparse.ISparseEqnComplex;
 
 import com.interpss.algo.subAreaNet.base.BaseCuttingBranch;
@@ -195,7 +194,8 @@ public class PiecewiseAlgoPosImpl<TSub extends BaseSubArea<ISparseEqnComplex, Co
   			TSub fromSubArea = this.getSubArea(branch.getFromBus().getSubAreaFlag());
   			TSub toSubArea = this.getSubArea(branch.getToBus().getSubAreaFlag());
   			eCutBranch[i] = fromSubArea.getBusVoltage().get(branch.getFromBus().getId())
-  					        	.subtract(toSubArea.getBusVoltage().get(branch.getToBus().getId()));
+                        .add(toSubArea.getBusVoltage().get(branch.getToBus().getId())
+                                .multiply(toPortWeight(branch, true)));
   			//System.out.println("E open: " + cnt + ", " + ComplexFunc.toStr(eCutBranch[cnt]));
   		}
   		return eCutBranch;
@@ -217,7 +217,7 @@ public class PiecewiseAlgoPosImpl<TSub extends BaseSubArea<ISparseEqnComplex, Co
 		for ( int i = 0; i < nCutBranches; i++) {
   			AclfBranch branch = parentNet.getBranch(cuttingBranches[i].getBranchId());
   			for (int j = 0; j < nCutBranches; j++) {
-  				matrix[i][j] = i == j? branch.getAdjustedZ() : new Complex(0.0,0.0);
+                matrix[i][j] = i == j? cutImpedance(branch) : new Complex(0.0,0.0);
   			}
 		}
 		
@@ -229,27 +229,50 @@ public class PiecewiseAlgoPosImpl<TSub extends BaseSubArea<ISparseEqnComplex, Co
 			 * form Mi matrix. Mi is the connection relationship matrix for
 			 * the subarea interface bus and the cutting branch for SubArea i 
 			 */
-			int[][] M = new int[subarea.getInterfaceBusIdList().size()][nCutBranches];
-			for ( int i = 0; i < nCutBranches; i++) {
-	  			AclfBranch branch = parentNet.getBranch(cuttingBranches[i].getBranchId());
-	  			for (int j = 0; j < subarea.getInterfaceBusIdList().size(); j++)
-	  				/*
-	  				 * branch current positive direction fromBus -> toBus
-	  				 * network injection current positive direction : into the network
-	  				 */
-	  				M[j][i] = branch.getFromBus().getId().equals(subarea.getInterfaceBusIdList().get(j))? -1 : 
-	  							(branch.getToBus().getId().equals(subarea.getInterfaceBusIdList().get(j))? 1: 0);
-			}
-			
-			/*
-			 * add the transpose[Mi]x[Zi]x[M] part. 
-			 */
-			matrix = FullMatrixUtil.add(matrix, FullMatrixUtil.prePostMultiply(subarea.getZMatrix(), M));
+            // A tap changes both the voltage drop and the terminal current ratio.
+            // Use the two port weights separately; phase shifting taps need not
+            // give a symmetric Y matrix. The stored current is the from current.
+            for (int i = 0; i < nCutBranches; i++) {
+                AclfBranch rowBranch = parentNet.getBranch(cuttingBranches[i].getBranchId());
+                for (int j = 0; j < nCutBranches; j++) {
+                    AclfBranch colBranch = parentNet.getBranch(cuttingBranches[j].getBranchId());
+                    for (int r = 0; r < subarea.getInterfaceBusIdList().size(); r++) {
+                        Complex left = portWeight(rowBranch, subarea.getInterfaceBusIdList().get(r), true);
+                        for (int c = 0; c < subarea.getInterfaceBusIdList().size(); c++) {
+                            Complex right = portWeight(colBranch, subarea.getInterfaceBusIdList().get(c), false);
+                            matrix[i][j] = matrix[i][j].add(left.multiply(subarea.getZMatrix()[r][c]).multiply(right));
+                        }
+                    }
+                }
+            }
 		}	
 		
 		return matrix;
 	}
 	
+    private static Complex cutImpedance(AclfBranch branch) {
+        double fromTap = branch.isXfr() || branch.isPSXfr() ? branch.getFromTurnRatio() : 1.0;
+        return branch.getAdjustedZ().multiply(fromTap * fromTap);
+    }
+
+    private static Complex toPortWeight(AclfBranch branch, boolean voltage) {
+        if (!branch.isXfr() && !branch.isPSXfr()) return Complex.ONE.negate();
+        Complex from = branch.isPSXfr() ? branch.toPSXfr().getComplexFromTurnRatio()
+                : branch.toXfr().getComplexFromTurnRatio();
+        Complex to = branch.isPSXfr() ? branch.toPSXfr().getComplexToTurnRatio()
+                : branch.toXfr().getComplexToTurnRatio();
+        Complex denominator = voltage ? from.conjugate().multiply(to)
+                : from.multiply(branch.isPSXfr() ? to.conjugate() : to);
+        return new Complex(-branch.getFromTurnRatio() * branch.getFromTurnRatio()).divide(denominator);
+    }
+
+    private static Complex portWeight(AclfBranch branch, String busId, boolean voltage) {
+        if (branch.getFromBus().getId().equals(busId)) return Complex.ONE;
+        if (branch.getToBus().getId().equals(busId))
+            return toPortWeight(branch, voltage);
+        return Complex.ZERO;
+    }
+
 	@Override
 	public void calcuateSubAreaNetVoltage(BaseCuttingBranch<Complex>[] cuttingBranches)  throws IpssNumericException {
 		for(TSub subarea : this.subAreaNetList)
@@ -275,7 +298,7 @@ public class PiecewiseAlgoPosImpl<TSub extends BaseSubArea<ISparseEqnComplex, Co
   				yMatrix.addToB(cuttingBranches[cnt].getCurrent().multiply(-1.0), branch.getFromBus().getSortNumber());
   			}
   			else if (branch.getToBus().getSubAreaFlag() == subArea.getFlag()) {
-  				yMatrix.addToB(cuttingBranches[cnt].getCurrent(), branch.getToBus().getSortNumber());
+                yMatrix.addToB(cuttingBranches[cnt].getCurrent().multiply(toPortWeight(branch, false)).negate(), branch.getToBus().getSortNumber());
   			}
   		}
   		//System.out.println(yMatrix);

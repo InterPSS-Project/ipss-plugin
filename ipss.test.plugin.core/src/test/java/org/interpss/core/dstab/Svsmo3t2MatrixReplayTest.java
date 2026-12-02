@@ -94,6 +94,7 @@ public class Svsmo3t2MatrixReplayTest extends CorePluginTestSetup {
         algorithm.setSimuStepSec(step);
         algorithm.setSimuMethod(DynamicSimuMethod.MODIFIED_EULER);
         algorithm.setSimuOutputHandler(new StateMonitor());
+        Svsmo3t2TestResolution.retainSourceResolution(algorithm);
         assertTrue(algorithm.initialization());
         var bus = net.getDStabBus("Bus3");
         var model = bus.getDynamicBusDeviceList().stream().filter(Svsmo3t2Model.class::isInstance)
