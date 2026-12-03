@@ -2,56 +2,23 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
-
     <modelVersion>4.0.0</modelVersion>
-
     <parent>
         <groupId>com.interpss</groupId>
         <artifactId>ipss.plugin</artifactId>
         <version>${revision}</version>
     </parent>
-
     <artifactId>ipss.plugin.3phase</artifactId>
     <packaging>jar</packaging>
-
+    <name>Three-phase compatibility artifact</name>
+    <description>Compatibility dependency for three-phase APIs now provided by ipss.plugin.core.</description>
     <dependencies>
         <dependency>
             <groupId>com.interpss</groupId>
             <artifactId>ipss.plugin.core</artifactId>
             <version>${revision}</version>
-            <type>test-jar</type>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>com.interpss</groupId>
-            <artifactId>ipss.plugin.core</artifactId>
-            <version>${revision}</version>
-        </dependency>
-        <!-- Direct dependency: CimDistributionModel/Mapper import Jena APIs (transitive via core can be missing in IDE classpaths). -->
-        <dependency>
-            <groupId>org.apache.jena</groupId>
-            <artifactId>jena-core</artifactId>
-            <version>4.10.0</version>
-        </dependency>
-        <dependency>
-            <groupId>org.apache.jena</groupId>
-            <artifactId>jena-arq</artifactId>
-            <version>4.10.0</version>
-        </dependency>
-        <dependency>
-            <groupId>org.junit.jupiter</groupId>
-            <artifactId>junit-jupiter</artifactId>
-            <version>5.11.4</version>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.junit.platform</groupId>
-            <artifactId>junit-platform-suite</artifactId>
-            <version>1.11.4</version>
-            <scope>test</scope>
         </dependency>
     </dependencies>
-
     <build>
         <plugins>
             <plugin>
@@ -65,5 +32,4 @@
             </plugin>
         </plugins>
     </build>
-
 </project>

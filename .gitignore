@@ -14,7 +14,7 @@
 **/testData/**/IEEE8500*_EXP_*.csv
 **/testData/**/Normalized-*.CSV
 **/testData/**/AC-Loadflow-*.csv
-!ipss.plugin.3phase/testData/feeder/IEEE8500/Normalized-1s-2900-pts.CSV
+!ipss.test.plugin.core/testData/feeder/IEEE8500/Normalized-1s-2900-pts.CSV
 *.prefs
 /.classpath
 .project
@@ -28,10 +28,12 @@
 .vscode/settings.json
 codex-plugin-install.log
 codex-plugin-test.log
+hs_err_pid*.log
+replay_pid*.log
 
 ipss.plugin.py/sample/results/*.*
 .venv/
-ipss.plugin.3phase/src/test/python/__pycache__/
+ipss.test.plugin.core/src/test/python/__pycache__/
 
 .factorypath
 ipss.plugin.core/testData/private/*.*
@@ -49,5 +51,3 @@ ipss.test.plugin.core/src/test/resources/reference/**
 **/target/classes/**/*.*
 ipss.plugin.3phase/.settings/org.eclipse.jdt.core.prefs
 ipss.plugin.ecf/.classpath
-hs_err_pid*.log
-replay_pid*.log

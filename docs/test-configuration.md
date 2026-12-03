@@ -10,7 +10,7 @@ this rule.
 
 Edit the section for the test class in its module's configuration file:
 
-- `ipss.plugin.3phase/src/test/resources/test-config/ipss.plugin.3phase.json`
+- `ipss.test.plugin.core/src/test/resources/test-config/ipss.plugin.3phase.json`
 - `ipss.test.plugin.core/src/test/resources/test-config/ipss.test.plugin.core.json`
 
 Setting names retain their previous names to make migration easy. They are JSON
@@ -19,12 +19,14 @@ keys now. For example, replace `-Dqsts.compare.steps=48` with
 Then select the test normally:
 
 ```bash
-mvn -pl ipss.plugin.3phase test -Dtest=QstsLargeFeederComparisonExport
+mvn -pl ipss.test.plugin.core -am test -Dtest=QstsLargeFeederComparisonExport -Dsurefire.failIfNoSpecifiedTests=false
 ```
 
 Maven options such as `-Dtest` and `-DskipTests` still select or control the build.
 They do not configure test cases. Previous test-setting command lines in
 historical reports must be translated to the matching JSON section before use.
+The three-phase resource keeps its original filename after moving to
+`ipss.test.plugin.core`. Relative fixture paths now resolve from that module.
 
 `null` or an omitted key retains the test's fixture-specific fallback. This is
 useful for optional export directories, external case paths, and CGMES floors
@@ -126,6 +128,6 @@ Test sources use explicit configuration entry points.
 
 ```bash
 mvn -pl ipss.plugin.core test -Dtest=RepositoryTestConfigurationTest,TestConfigTest,CoreProfilingFixtureTest
-mvn -pl ipss.plugin.3phase test -Dtest=OpenDssIeee13DailyQstsProfileTest,RegulatorSymbolicUpdatePerformanceTest,OpenDSSQstsFeederSmokeTest
+mvn -pl ipss.test.plugin.core -am test -Dtest=OpenDssIeee13DailyQstsProfileTest,RegulatorSymbolicUpdatePerformanceTest,OpenDSSQstsFeederSmokeTest -Dsurefire.failIfNoSpecifiedTests=false
 mvn -pl ipss.test.plugin.core test -Dtest=DclfTransferPanelCacheTest,CgmesComparisonFixtureTest
 ```

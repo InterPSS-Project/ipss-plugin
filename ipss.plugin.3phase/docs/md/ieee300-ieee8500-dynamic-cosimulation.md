@@ -124,16 +124,18 @@ The benchmark is explicitly selected and is excluded from the default Surefire
 scan. Java 21 and the matching installed Core dependency are required.
 The recovery verification used the unchanged matching Core checkout installed
 under the isolated local version `1.5.3-bus526-recovery-SNAPSHOT`, avoiding a
-concurrently replaced shared snapshot. The commands below pin that artifact;
-install the matching Core build under that version before reproducing them.
+concurrently replaced shared snapshot. Current commands use the Core version
+selected in the root POM. Install that matching Core build first. Tests and
+fixtures now live in `ipss.test.plugin.core`; the retained results describe
+the original recovery verification.
 
 ```powershell
 $env:MAVEN_OPTS = "-Xms64m -Xmx384m -XX:ActiveProcessorCount=4 -Djava.io.tmpdir=E:/InterPSS-results/td-ieee300-ieee8500/tmp"
-python tools/run_bounded.py --log E:/InterPSS-results/td-ieee300-ieee8500/100-feeder-example-01.log -- mvn.cmd -B -Pisolated-verification "-Dipss.core.version=1.5.3-bus526-recovery-SNAPSHOT" "-Dmaven.multiModuleProjectDirectory=E:/InterPSS-results/td-ieee300-ieee8500" "-Dverification.run.id=100-feeder-example-01" -pl ipss.plugin.3phase -am "-Dtest=Ieee300Ieee8500CoSimulationBenchmark" "-Dsurefire.failIfNoSpecifiedTests=false" "-DargLine=-Xms256m -Xmx6g -XX:ActiveProcessorCount=8 -Djava.io.tmpdir=E:/InterPSS-results/td-ieee300-ieee8500/tmp" test
+python tools/run_bounded.py --log E:/InterPSS-results/td-ieee300-ieee8500/100-feeder-example-01.log -- mvn.cmd -B -Pisolated-verification "-Dmaven.multiModuleProjectDirectory=E:/InterPSS-results/td-ieee300-ieee8500" "-Dverification.run.id=100-feeder-example-01" -pl ipss.test.plugin.core -am "-Dtest=Ieee300Ieee8500CoSimulationBenchmark" "-Dsurefire.failIfNoSpecifiedTests=false" "-DargLine=-Xms256m -Xmx6g -XX:ActiveProcessorCount=8 -Djava.io.tmpdir=E:/InterPSS-results/td-ieee300-ieee8500/tmp" test
 ```
 
 Run settings are in the `Ieee300Ieee8500CoSimulationBenchmark` section of
-`src/test/resources/test-config/ipss.plugin.3phase.json`. The checked-in case
+`ipss.test.plugin.core/src/test/resources/test-config/ipss.plugin.3phase.json`. The checked-in case
 currently uses 100 feeders, eight feeder workers, automatic interface taps,
 the dynamic ABC solver, a 5 ms step, and a 0.5 s transient. A finite-impedance balanced
 fault at Bus1 starts at 0.1 s and clears after 0.02 s. `feederCount` can be
@@ -193,7 +195,7 @@ the initialized feeder target, preserved P/Q, and fixed-ratio phasor response
 during a boundary perturbation.
 
 ```powershell
-python tools/run_bounded.py --log E:/InterPSS-results/td-ieee300-ieee8500/check.log -- mvn.cmd -B -Pisolated-verification "-Dipss.core.version=1.5.3-bus526-recovery-SNAPSHOT" "-Dmaven.multiModuleProjectDirectory=E:/InterPSS-results/td-ieee300-ieee8500" "-Dverification.run.id=smoke" -pl ipss.plugin.3phase -am "-Dtest=Ieee300Ieee8500CoSimulationTest,DistributionSourceVoltageCacheTest" "-Dsurefire.failIfNoSpecifiedTests=false" "-DargLine=-Xmx2g -Djava.io.tmpdir=E:/InterPSS-results/td-ieee300-ieee8500/tmp" test
+python tools/run_bounded.py --log E:/InterPSS-results/td-ieee300-ieee8500/check.log -- mvn.cmd -B -Pisolated-verification "-Dmaven.multiModuleProjectDirectory=E:/InterPSS-results/td-ieee300-ieee8500" "-Dverification.run.id=smoke" -pl ipss.test.plugin.core -am "-Dtest=Ieee300Ieee8500CoSimulationTest,DistributionSourceVoltageCacheTest" "-Dsurefire.failIfNoSpecifiedTests=false" "-DargLine=-Xmx2g -Djava.io.tmpdir=E:/InterPSS-results/td-ieee300-ieee8500/tmp" test
 ```
 
 Convergence assertions fail the run on an unsuccessful feeder solve, network
