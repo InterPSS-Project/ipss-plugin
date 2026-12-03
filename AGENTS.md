@@ -23,7 +23,7 @@
 | --- | --- |
 | `ipss.plugin.core/` | File adapters, three-phase import and study integration, load-flow and contingency workflows, dynamic model integration, optimization interfaces, and results. |
 | `ipss.plugin.ecf/` | Experimental equivalent-circuit power flow. |
-| `ipss.plugin.3phase/` | Compatibility artifact depending on `ipss.plugin.core`; no production classes or tests. Historical documentation remains here. |
+| `ipss.plugin.3phase/` | Compatibility artifact depending on `ipss.plugin.core`; no production classes or tests. Documentation lives under `docs/three-phase/`. |
 | `ipss.test.plugin.core/` | Integration tests and reference fixtures, including three-phase and multi-network tests. The main suite is `org.interpss.CorePluginTestSuite`. |
 | `ipss.sample/` | Runnable examples and custom solver demonstrations. |
 | `ipss.plugin.py/` and `ipss.plugin.opt/` | Sibling modules outside the active root Maven reactor. |

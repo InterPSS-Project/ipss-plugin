@@ -344,8 +344,8 @@ Plot artifacts generated from the InterPSS voltage-depth export:
 
 Durable report images:
 
-- `ipss.plugin.3phase/docs/md/images/ieee8500-dv-vs-depth-by-phase.png`
-- `ipss.plugin.3phase/docs/md/images/ieee8500-signed-dv-vs-depth-by-phase.png`
+- `docs/three-phase/md/images/ieee8500-dv-vs-depth-by-phase.png`
+- `docs/three-phase/md/images/ieee8500-signed-dv-vs-depth-by-phase.png`
 
 Phase-colored absolute voltage-difference versus source depth:
 
@@ -368,8 +368,8 @@ The voltage-depth export was rerun with fixed-point convergence tolerances
 
 Durable tolerance-comparison images:
 
-- `ipss.plugin.3phase/docs/md/images/ieee8500-signed-dv-vs-depth-by-phase-tolerance-comparison.png`
-- `ipss.plugin.3phase/docs/md/images/ieee8500-dv-depth-envelope-tolerance-comparison.png`
+- `docs/three-phase/md/images/ieee8500-signed-dv-vs-depth-by-phase-tolerance-comparison.png`
+- `docs/three-phase/md/images/ieee8500-dv-depth-envelope-tolerance-comparison.png`
 
 Phase-colored signed voltage-difference versus source depth by tolerance:
 

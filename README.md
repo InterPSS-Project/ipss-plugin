@@ -33,6 +33,8 @@ Three-phase adapters and study integration are in `ipss.plugin.core`; their test
 and fixtures are in `ipss.test.plugin.core`. Existing Java packages and the
 `ipss.plugin.3phase` Maven coordinate remain available. See
 [three-phase module consolidation](docs/three-phase-module-consolidation.md).
+Study guides, historical plans and figures are indexed in
+[three-phase documentation](docs/three-phase/README.md).
 
 For dynamic simulation, see [solver selection](docs/dynamic-solver-selection.md)
 for the core-factory default, the solver supplied by the import loader, and
