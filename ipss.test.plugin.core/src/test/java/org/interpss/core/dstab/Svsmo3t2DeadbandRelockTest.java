@@ -109,6 +109,8 @@ public class Svsmo3t2DeadbandRelockTest extends CorePluginTestSetup {
         Path root=reference().resolve("enabled-a");
         for(boolean shared:List.of(false,true)) {
             var model=model(root);
+            // Exercise the explicit unsampled Heun contract independently.
+            model.configureFiringIntegration(H, false, false);
             model.setScheduledVoltage(1.02);model.completeStaggeredStep(H);
             model.setScheduledVoltage(1.0);
             double[] x={1,.3,.48,0,0,.008};model.applyStaggeredState(x,0,H);

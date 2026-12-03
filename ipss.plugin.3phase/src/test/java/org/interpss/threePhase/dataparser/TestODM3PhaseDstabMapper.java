@@ -182,12 +182,13 @@ public class TestODM3PhaseDstabMapper {
 		PerformanceTimer timer = new PerformanceTimer();
 
 
-		if (dstabAlgo.initialization()) {
+		assertTrue(dstabAlgo.initialization(), "Three-phase import must initialize its ABC network");
+        {
 			System.out.println(dsNet.getMachineInitCondition());
 
 			System.out.println("Running DStab simulation ...");
 			timer.start();
-			dstabAlgo.performSimulation();
+			assertTrue(dstabAlgo.performSimulation(), "Three-phase dynamic simulation must complete");
 
 			timer.logStd("total simu time: ");
 		}
@@ -195,7 +196,9 @@ public class TestODM3PhaseDstabMapper {
 
 		//System.out.println(sm.toCSVString(sm.getMachAngleTable()));
 
-	     System.out.println(sm.toCSVString(sm.getBusVoltTable()));
+	     assertTrue(dstabAlgo.getSimuTime() >= 10.0 - 1e-9);
+         assertTrue(sm.getBusVoltTable().get("Bus5").size() > 1000);
+         System.out.println(sm.toCSVString(sm.getBusVoltTable()));
 
 //			FileUtil.writeText2File("E://Dropbox//PhD project//test data and results//comprehensive_ch7//ieee9_pos_SLG@bus5_machAngle.csv",sm.toCSVString(sm.getMachAngleTable()));
 //			FileUtil.writeText2File("E://Dropbox//PhD project//test data and results//comprehensive_ch7//ieee9_pos_SLG@bus5_machSpd.csv",sm.toCSVString(sm.getMachSpeedTable()));

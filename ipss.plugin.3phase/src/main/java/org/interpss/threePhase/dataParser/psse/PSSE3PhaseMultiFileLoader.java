@@ -3,6 +3,8 @@ package org.interpss.threePhase.dataParser.psse;
 import org.interpss.fadapter.builder.AclfNetworkObjectFactory;
 import org.interpss.fadapter.psse.PSSEMultiFileLoader;
 import com.interpss.dstab.threephase.DStabNetwork3Phase;
+import com.interpss.dstab.threephase.algo.DynamicEventProcessor3Phase;
+import com.interpss.dstab.algo.defaultImpl.DStabSolverImpl;
 import org.interpss.threePhase.util.ThreePhaseObjectFactory;
 
 import com.interpss.common.exp.InterpssException;
@@ -56,6 +58,12 @@ public class PSSE3PhaseMultiFileLoader extends PSSEMultiFileLoader {
     @Override
     public SimuContext loadDStab(String... files) throws InterpssException {
         DStabNetwork3Phase network = ThreePhaseObjectFactory.create3PhaseDStabNetwork();
-        return super.loadDStab(network, OBJECT_FACTORY, files);
+        SimuContext context = super.loadDStab(network, OBJECT_FACTORY, files);
+        // The imported positive-sequence policy solver requires a scalar Y
+        // matrix. Dynamic phase networks own an ABC operator and event stamps.
+        var algorithm = context.getDynSimuAlgorithm();
+        algorithm.setSolver(new DStabSolverImpl(algorithm));
+        algorithm.setDynamicEventHandler(new DynamicEventProcessor3Phase());
+        return context;
     }
 }
