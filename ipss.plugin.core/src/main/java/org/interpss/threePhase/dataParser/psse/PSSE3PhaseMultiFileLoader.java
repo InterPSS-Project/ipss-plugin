@@ -17,7 +17,7 @@ import com.interpss.core.aclf.BaseAclfNetwork;
 import com.interpss.simu.SimuContext;
 
 /**
- * PSS/E multi-file loader that preserves three-phase network object types.
+ * Multi-file dynamic loader that preserves three-phase network object types.
  */
 public class PSSE3PhaseMultiFileLoader extends PSSEMultiFileLoader {
 

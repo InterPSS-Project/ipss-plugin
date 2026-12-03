@@ -40,7 +40,7 @@ public class ContinuationPowerFlowPsseTest extends CorePluginTestSetup {
 	private static final String IEEE39_RAW =
 			"testData/adpter/psse/v30/IEEE39Bus/IEEE39bus_v30.raw";
 	private static final String IEEE300_RAW =
-			"../ipss.plugin.3phase/testData/IEEE300/IEEE300Bus_noHVDC_addXfr_v30.raw";
+			"testData/IEEE300/IEEE300Bus_noHVDC_addXfr_v30.raw";
 	private static final String WECC179_RAW =
 			"testData/adpter/psse/v32/wecc179/wecc_179_v32.raw";
 	private static final String WECC179_ANDES_REFERENCE =

@@ -168,7 +168,7 @@ tests use complex voltage comparisons, including phase angle.
 Run the focused tests (including dependency modules):
 
 ```text
-mvn -o -pl ipss.plugin.3phase -am test -Dtest=CimRdf*Test,CimDistribution*Test,CimPublicFeederTest -Dsurefire.failIfNoSpecifiedTests=false
+mvn -o -pl ipss.test.plugin.core -am test -Dtest=CimRdf*Test,CimDistribution*Test,CimPublicFeederTest -Dsurefire.failIfNoSpecifiedTests=false
 ```
 
 Run the complete plugin suite, including extended tests:
