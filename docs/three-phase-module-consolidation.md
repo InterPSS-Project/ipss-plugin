@@ -60,8 +60,11 @@ The source-reactor identity audit accepts an empty compatibility module and
 matches old three-phase test identities to their integration-module owner. It
 continues to reject missing tests, new skips, new failures and identity collisions.
 
-Historical reports under `ipss.plugin.3phase/docs` remain at their original
-locations. For old commands, select `ipss.test.plugin.core` instead of
+Study documentation, figures and historical reports now live under
+[`docs/three-phase`](three-phase/README.md). The original design note is archived
+under `docs/three-phase/legacy`. Historical matrix snapshots are preserved under
+`ipss.test.plugin.core/src/test/resources/threephase-reference/matrices`.
+For old commands, select `ipss.test.plugin.core` instead of
 `ipss.plugin.3phase`, resolve fixture paths from the integration module, and use
 the current matching Core version. Retained benchmark results are not rerun or
 reinterpreted by this source relocation.
