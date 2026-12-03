@@ -116,7 +116,7 @@ public class DclfViolationCheckLargeCasePerformanceTest extends CorePluginTestSe
         Path rawPath = Path.of(setting("interpss.activs70kRaw",
                 "/Users/ipssdev/Downloads/ACTIVSg70k/ACTIVSg70k.RAW"));
         Path multiJsonPath = Path.of(setting("interpss.activs70kMultiJson",
-                "testData/psse/v33/ACTIVSg70k_random_multiline_outages_10000_n3_n4.json"));
+                "testData/psse/v33/ACTIVSg70k_random_multiline_outages_10000_n3_n4.contingency.json"));
         assumeTrue(Files.isRegularFile(rawPath), "ACTIVSg70k RAW not found: " + rawPath);
         assumeTrue(Files.isRegularFile(multiJsonPath), "ACTIVSg70k multi-outage JSON not found: " + multiJsonPath);
 
@@ -183,7 +183,7 @@ public class DclfViolationCheckLargeCasePerformanceTest extends CorePluginTestSe
         Path rawPath = Path.of(setting("interpss.activs70kRaw",
                 "/Users/ipssdev/Downloads/ACTIVSg70k/ACTIVSg70k.RAW"));
         Path multiJsonPath = Path.of(setting("interpss.activs70kMultiJson",
-                "testData/psse/v33/ACTIVSg70k_random_multiline_outages_10000_n3_n4.json"));
+                "testData/psse/v33/ACTIVSg70k_random_multiline_outages_10000_n3_n4.contingency.json"));
         assumeTrue(Files.isRegularFile(rawPath), "ACTIVSg70k RAW not found: " + rawPath);
         assumeTrue(Files.isRegularFile(multiJsonPath), "ACTIVSg70k multi-outage JSON not found: " + multiJsonPath);
 
@@ -247,7 +247,7 @@ public class DclfViolationCheckLargeCasePerformanceTest extends CorePluginTestSe
         Path rawPath = Path.of(setting("interpss.activs70kRaw",
                 "/Users/ipssdev/Downloads/ACTIVSg70k/ACTIVSg70k.RAW"));
         Path multiJsonPath = Path.of(setting("interpss.activs70kMultiJson",
-                "testData/psse/v33/ACTIVSg70k_random_multiline_outages_10000_n3_n4.json"));
+                "testData/psse/v33/ACTIVSg70k_random_multiline_outages_10000_n3_n4.contingency.json"));
         assumeTrue(Files.isRegularFile(rawPath), "ACTIVSg70k RAW not found: " + rawPath);
         assumeTrue(Files.isRegularFile(multiJsonPath), "ACTIVSg70k multi-outage JSON not found: " + multiJsonPath);
 
@@ -303,7 +303,7 @@ public class DclfViolationCheckLargeCasePerformanceTest extends CorePluginTestSe
         Path rawPath = Path.of(setting("interpss.activs70kRaw",
                 "testData/external/ACTIVSg70k.RAW"));
         Path jsonPath = Path.of(setting("interpss.activs70kMultiJson",
-                "testData/psse/v33/ACTIVSg70k_random_multiline_outages_10000_n3_n4.json"));
+                "testData/psse/v33/ACTIVSg70k_random_multiline_outages_10000_n3_n4.contingency.json"));
         assumeTrue(Files.isRegularFile(rawPath), "RAW not found: " + rawPath);
         assumeTrue(Files.isRegularFile(jsonPath), "Contingencies not found: " + jsonPath);
         int count = intSetting("interpss.activs70kHighZContingencies", 1000);

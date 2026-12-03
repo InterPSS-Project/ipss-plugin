@@ -46,7 +46,7 @@ public class OpenEI100k_CASample {
 		algo.calculateDclf(DclfMethod.INC_LOSS);
 
 		//import contingency definitions from CA file
-		File contFile = new File("ipss-plugin/ipss.sample/testData/psse/openEI/OpenEI_filtered_contingencies.json");
+		File contFile = new File("ipss-plugin/ipss.sample/testData/psse/openEI/OpenEI_filtered.contingency.json");
 		List<BranchContingencyRecord> contingencies = ContingencyFileUtil.importContingenciesFromJson(contFile);
 		List<DclfBranchOutage> contList = new java.util.ArrayList<>();
 
@@ -80,7 +80,7 @@ public class OpenEI100k_CASample {
 		}
 
 		//import monitored branches from JSON file
-		File monFile = new File("ipss-plugin/ipss.sample/testData/psse/openEI/OpenEI_monitored_branches.json");
+		File monFile = new File("ipss-plugin/ipss.sample/testData/psse/openEI/OpenEI.monitor.json");
 		List<MonitoredBranchRecord> monitoredBranches = ContingencyFileUtil.importMonitoredBranchRecordsFromJson(monFile);
 
 		Set<String> monitoredBranchIds = monitoredBranches.stream()

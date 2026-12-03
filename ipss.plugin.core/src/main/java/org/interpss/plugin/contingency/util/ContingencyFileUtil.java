@@ -39,6 +39,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import org.interpss.plugin.json.StudyJsonFileType;
 import com.interpss.core.aclf.AclfNetwork;
 import com.interpss.core.algo.dclf.BranchRatingProvider;
 import com.interpss.monitor.check.MonitoringExceptionRecord;
@@ -93,6 +94,7 @@ public class ContingencyFileUtil {
 	 */
 	public static List<BranchContingencyRecord> importContingenciesFromJson(File file) throws IOException {
         JsonObject root = readJsonObject(file);
+        StudyJsonFileType.CONTINGENCY.validateMetadata(root);
         if (root.has("contingency_definitions")) {
             return ContingencyDefinitionAdapter.toBranchRecords(importContingencyDefinitionsFromJson(file));
         }
@@ -101,6 +103,7 @@ public class ContingencyFileUtil {
 
     public static List<ContingencyDefinition> importContingencyDefinitionsFromJson(File file) throws IOException {
         JsonObject root = readJsonObject(file);
+        StudyJsonFileType.CONTINGENCY.validateMetadata(root);
         if (root.has("contingency_definitions")) {
             Gson gson = new Gson();
             ContingencyDefinitionListJson jsonData =
@@ -154,7 +157,8 @@ public class ContingencyFileUtil {
 	    // Write to file with pretty printing
 	    Gson gson = new GsonBuilder().setPrettyPrinting().create();
 	    try (FileWriter writer = new FileWriter(file)) {
-	        gson.toJson(jsonData, writer);
+	        gson.toJson(StudyJsonFileType.CONTINGENCY.withMetadata(
+                    gson.toJsonTree(jsonData).getAsJsonObject()), writer);
 	    }
 	}
 
@@ -173,7 +177,8 @@ public class ContingencyFileUtil {
 
         Gson gson = new GsonBuilder().setPrettyPrinting().create();
         try (FileWriter writer = new FileWriter(file)) {
-            gson.toJson(jsonData, writer);
+            gson.toJson(StudyJsonFileType.CONTINGENCY.withMetadata(
+                    gson.toJsonTree(jsonData).getAsJsonObject()), writer);
         }
     }
 
@@ -275,9 +280,9 @@ public class ContingencyFileUtil {
         Gson gson = new Gson();
         MonitoredBranchListJson jsonData;
         
-        try (java.io.FileReader reader = new java.io.FileReader(file)) {
-            jsonData = gson.fromJson(reader, MonitoredBranchListJson.class);
-        }
+        JsonObject root = readJsonObject(file);
+        StudyJsonFileType.MONITOR.validateMetadata(root);
+        jsonData = gson.fromJson(root, MonitoredBranchListJson.class);
         
         if (jsonData == null || jsonData.monitored_branches == null) {
             throw new IOException("Invalid monitored branches file format");
@@ -311,9 +316,9 @@ public class ContingencyFileUtil {
         Gson gson = new Gson();
         MonitoredInterfaceListJson jsonData;
 
-        try (java.io.FileReader reader = new java.io.FileReader(file)) {
-            jsonData = gson.fromJson(reader, MonitoredInterfaceListJson.class);
-        }
+        JsonObject root = readJsonObject(file);
+        StudyJsonFileType.MONITOR.validateMetadata(root);
+        jsonData = gson.fromJson(root, MonitoredInterfaceListJson.class);
 
         if (jsonData == null || jsonData.monitored_interfaces == null) {
             throw new IOException("Invalid monitored interface file format");
@@ -346,9 +351,9 @@ public class ContingencyFileUtil {
         Gson gson = new Gson();
         DclfMonitoringConfigJson jsonData;
 
-        try (java.io.FileReader reader = new java.io.FileReader(file)) {
-            jsonData = gson.fromJson(reader, DclfMonitoringConfigJson.class);
-        }
+        JsonObject root = readJsonObject(file);
+        StudyJsonFileType.MONITOR.validateMetadata(root);
+        jsonData = gson.fromJson(root, DclfMonitoringConfigJson.class);
 
         if (jsonData == null) {
             throw new IOException("Invalid DCLF monitoring config file format");
@@ -710,7 +715,8 @@ public class ContingencyFileUtil {
 	        // Write to file with pretty printing
 	        Gson gson = new GsonBuilder().setPrettyPrinting().create();
 	        try (FileWriter writer = new FileWriter(file)) {
-	            gson.toJson(jsonData, writer);
+	            gson.toJson(StudyJsonFileType.MONITOR.withMetadata(
+                    gson.toJsonTree(jsonData).getAsJsonObject()), writer);
 	        }
 	        
 	        log.info("Exported {} monitored branches to file: {}", branches.size(), file.getName());
@@ -748,7 +754,8 @@ public class ContingencyFileUtil {
 
         Gson gson = new GsonBuilder().setPrettyPrinting().create();
         try (FileWriter writer = new FileWriter(file)) {
-            gson.toJson(jsonData, writer);
+            gson.toJson(StudyJsonFileType.MONITOR.withMetadata(
+                    gson.toJsonTree(jsonData).getAsJsonObject()), writer);
         }
 
         log.info("Exported {} monitored interfaces to file: {}",

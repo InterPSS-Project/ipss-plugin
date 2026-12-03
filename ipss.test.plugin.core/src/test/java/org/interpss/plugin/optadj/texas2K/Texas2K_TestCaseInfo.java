@@ -26,9 +26,9 @@ public class Texas2K_TestCaseInfo extends CorePluginTestSetup {
 	private static final String TEXAS2K_RAW = TEST_ROOT
 			+ "testData/psse/v36/Texas2k/Texas2k_series24_case1_2016summerPeak_v36.RAW";
 	private static final String CONTINGENCY_JSON = TEST_ROOT
-			+ "testData/psse/v36/Texas2k/2k_contingencies_115kVAbove.json";
+			+ "testData/psse/v36/Texas2k/2k_115kVAbove.contingency.json";
 	private static final String MONITORED_JSON = TEST_ROOT
-			+ "testData/psse/v36/Texas2k/2k_monitored_branches.json";
+			+ "testData/psse/v36/Texas2k/2k.monitor.json";
 
 	public static AclfNetwork createTestCaseNetwork() throws Exception {
 		AclfNetwork net = new PSSEDirectParser().parse(TEXAS2K_RAW);

@@ -1,4 +1,6 @@
 {
+  "format": "ipss.rating",
+  "schemaVersion": 1,
   "branch_ratings": [
     { "extUID": "line_1001_1064_1_115kv", "rating_mva": 279.565000 },
     { "extUID": "line_1001_1064_2_115kv", "rating_mva": 279.565000 },

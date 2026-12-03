@@ -17,6 +17,7 @@ import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import org.interpss.numeric.datatype.Unit.UnitType;
 import org.interpss.util.FileUtil;
+import org.interpss.plugin.json.StudyJsonFileType;
 
 import com.interpss.core.aclf.AclfNetModelType;
 import com.interpss.core.algo.AclfMethodType;
@@ -324,11 +325,17 @@ public class AclfRunConfigRec extends BaseJSONBean {
 			String json,
 			boolean trackExplicitFields) {
 		JsonObject root = JsonParser.parseString(json).getAsJsonObject();
+		try {
+			StudyJsonFileType.ACLF.validateMetadata(root);
+		} catch (IOException ex) {
+			throw new IllegalArgumentException(ex.getMessage(), ex);
+		}
 		validateAclfJsonRoot(root);
 		AclfRunConfigRec config = gson().fromJson(json, AclfRunConfigRec.class);
 		config.validateSchemaVersion();
 		if (trackExplicitFields) {
 			config.explicitJsonFields = new LinkedHashSet<>(root.keySet());
+			config.explicitJsonFields.remove("format");
 			config.explicitJsonFields.removeIf(name -> root.get(name).isJsonNull());
 		}
 		return config;
@@ -405,6 +412,7 @@ public class AclfRunConfigRec extends BaseJSONBean {
 			root.keySet().removeIf(name -> !name.equals("schemaVersion")
 					&& !this.explicitJsonFields.contains(name));
 		}
+		root = StudyJsonFileType.ACLF.withMetadata(root);
 		String json = new GsonBuilder().setPrettyPrinting().create().toJson(root);
 		FileUtil.writeText2File(configFilename, json);
 	}

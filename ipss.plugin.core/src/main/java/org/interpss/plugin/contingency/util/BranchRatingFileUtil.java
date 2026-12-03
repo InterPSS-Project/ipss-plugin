@@ -15,6 +15,7 @@ import java.util.Map;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import org.interpss.plugin.json.StudyJsonFileType;
 import com.interpss.core.aclf.AclfBranch;
 import com.interpss.core.aclf.AclfNetwork;
 import com.interpss.core.algo.dclf.BranchRatingProvider;
@@ -172,6 +173,7 @@ public final class BranchRatingFileUtil {
                 readJsonRecords(root, ratings);
             } else if (root.isJsonObject()) {
                 JsonObject object = root.getAsJsonObject();
+                StudyJsonFileType.RATING.validateMetadata(object);
                 JsonElement records = firstPresent(object,
                         "branch_ratings", "branchRatings", "ratings", "custom_branch_ratings");
                 if (records != null) {
@@ -206,6 +208,7 @@ public final class BranchRatingFileUtil {
 
     private static void readJsonMap(JsonObject object, List<BranchRatingInput> ratings) throws IOException {
         for (Map.Entry<String, JsonElement> entry : object.entrySet()) {
+            if (object.has("format") && (entry.getKey().equals("format") || entry.getKey().equals("schemaVersion"))) continue;
             JsonElement value = entry.getValue();
             if (value.isJsonPrimitive() && value.getAsJsonPrimitive().isNumber()) {
                 ratings.add(validatedInput(entry.getKey(), null, value.getAsDouble()));

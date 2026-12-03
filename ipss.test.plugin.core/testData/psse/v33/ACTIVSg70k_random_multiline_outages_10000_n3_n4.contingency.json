@@ -1,4 +1,6 @@
 {
+  "format": "ipss.contingency",
+  "schemaVersion": 1,
   "contingency_definitions": [
     {
       "name": "ACTIVSg70k_SINGULAR_N3_00001",

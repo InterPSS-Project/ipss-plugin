@@ -36,14 +36,14 @@ public class Texas2k_CASample {
 		algo.calculateDclf(DclfMethod.INC_LOSS);
 
 		//import contingency definitions from CA file
-		File contFile = new File("ipss.test.plugin.core/testData/psse/v36/texas2k/2k_contingencies_115kVAbove.json");
+		File contFile = new File("ipss.test.plugin.core/testData/psse/v36/texas2k/2k_115kVAbove.contingency.json");
 		List<BranchContingencyRecord> contingencies = ContingencyFileUtil.importContingenciesFromJson(contFile);
 		
 		List<DclfBranchOutage> dclfContList = new DclfContingencyHelper(algo)
 						.createDclfContList(contingencies);
 
 		//import monitored branches from JSON file
-		File monFile = new File("ipss.test.plugin.core/testData/psse/v36/texas2k/2k_monitored_branches.json");
+		File monFile = new File("ipss.test.plugin.core/testData/psse/v36/texas2k/2k.monitor.json");
 		List<MonitoredBranchRecord> monitoredBranches = ContingencyFileUtil.importMonitoredBranchRecordsFromJson(monFile);
 
 		Set<String> monitoredBranchIds = monitoredBranches.stream()

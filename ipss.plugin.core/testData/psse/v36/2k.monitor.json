@@ -1,4 +1,6 @@
 {
+  "format": "ipss.monitor",
+  "schemaVersion": 1,
   "monitored_branches": [
     {
       "from_bus": "Bus1001",

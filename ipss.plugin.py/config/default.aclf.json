@@ -1,4 +1,5 @@
 {
+  "format": "ipss.aclf",
   "schemaVersion": 1,
   "lfMethod": "NR",
   "polarCoordinate": true,

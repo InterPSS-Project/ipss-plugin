@@ -63,12 +63,12 @@ public class FastN2CandidateSelectorTexas7kTest extends CorePluginTestSetup {
 
 	private static final Path TEXAS7K_DIR = resolveTexas7kDir();
 	private static final Path TEXAS7K_RAW = TEXAS7K_DIR.resolve("Texas7k_20210804.RAW");
-	private static final Path TEXAS7K_CONTINGENCIES = TEXAS7K_DIR.resolve("Texas7k_20210804_filtered_contingencies.json");
-	private static final Path TEXAS7K_MONITORS = TEXAS7K_DIR.resolve("Texas7k_20210804_monitored_branches.json");
+	private static final Path TEXAS7K_CONTINGENCIES = TEXAS7K_DIR.resolve("Texas7k_20210804_filtered.contingency.json");
+	private static final Path TEXAS7K_MONITORS = TEXAS7K_DIR.resolve("Texas7k_20210804.monitor.json");
 	private static final Path ACTIVS25K_DIR = resolveActivs25kDir();
 	private static final Path ACTIVS25K_RAW = ACTIVS25K_DIR.resolve("ACTIVSg25k.RAW");
-	private static final Path ACTIVS25K_CONTINGENCIES = ACTIVS25K_DIR.resolve("25k_above100kV_filtered_contingencies.json");
-	private static final Path ACTIVS25K_MONITORS = ACTIVS25K_DIR.resolve("25k_above138kV_monitored_branches.json");
+	private static final Path ACTIVS25K_CONTINGENCIES = ACTIVS25K_DIR.resolve("25k_above100kV_filtered.contingency.json");
+	private static final Path ACTIVS25K_MONITORS = ACTIVS25K_DIR.resolve("25k_above138kV.monitor.json");
 	private static final int OUTAGE_CANDIDATE_LIMIT =
 			CONFIG.integer("interpss.fastN2Texas7kOutageLimit", 300);
 	private static final int MONITORED_BRANCH_LIMIT =

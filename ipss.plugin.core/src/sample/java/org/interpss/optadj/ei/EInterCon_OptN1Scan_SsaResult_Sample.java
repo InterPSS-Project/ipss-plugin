@@ -38,14 +38,14 @@ public class EInterCon_OptN1Scan_SsaResult_Sample {
 		//System.out.println(DclfOutFunc.dclfResults(dclfAlgo, false));
 		
 		//import contingency definitions from CA file
-		File contFile = new File("ipss.plugin.core/testData/psse/v33/OpenEI_filtered_contingencies.json");
+		File contFile = new File("ipss.plugin.core/testData/psse/v33/OpenEI_filtered.contingency.json");
 		List<BranchContingencyRecord> contingencies = ContingencyFileUtil.importContingenciesFromJson(contFile);
 				
 		List<DclfBranchOutage> dclfContList = new DclfContingencyHelper(dclfAlgo)
 								.createDclfContList(contingencies);
 		
 		//import monitored branches from JSON file
-		File monFile = new File("ipss.plugin.core/testData/psse/v33/OpenEI_monitored_branches.json");
+		File monFile = new File("ipss.plugin.core/testData/psse/v33/OpenEI.monitor.json");
 		List<MonitoredBranchRecord> monitoredBranches = ContingencyFileUtil.importMonitoredBranchRecordsFromJson(monFile);
 		
 		Set<String> monitoredBranchIds = monitoredBranches.stream()

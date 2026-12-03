@@ -41,14 +41,14 @@ public class DclfContDFAdapter_EICon_Sample {
 		algo.calculateDclf(DclfMethod.INC_LOSS);
 
 		//import contingency definitions from CA file
-		File contFile = new File("testData/psse/v33/OpenEI_filtered_contingencies.json");
+		File contFile = new File("testData/psse/v33/OpenEI_filtered.contingency.json");
 		List<BranchContingencyRecord> contingencRecs = ContingencyFileUtil.importContingenciesFromJson(contFile);
 		
 		List<DclfBranchOutage> dclfContList = new DclfContingencyHelper(algo)
 					.createDclfContList(contingencRecs);
 		
 		//import monitored branches from JSON file
-		File monFile = new File("testData/psse/v33/OpenEI_monitored_branches.json");
+		File monFile = new File("testData/psse/v33/OpenEI.monitor.json");
 		List<MonitoredBranchRecord> monitoredBranches = ContingencyFileUtil.importMonitoredBranchRecordsFromJson(monFile);
 
 		Set<String> monitoredBranchIds = monitoredBranches.stream()

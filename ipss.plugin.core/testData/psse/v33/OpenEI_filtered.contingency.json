@@ -1,4 +1,6 @@
 {
+  "format": "ipss.contingency",
+  "schemaVersion": 1,
   "contingencies": [
     {
       "name": "Bus1-\u003eBus750(1)",

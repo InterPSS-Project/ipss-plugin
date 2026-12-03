@@ -42,15 +42,15 @@ public class AuxContingencyConverterTest {
     private static final Path TEXAS7K_DIR = resolveTexas7kDir();
     private static final Path TEXAS7K_RAW = TEXAS7K_DIR.resolve("Texas7k_20210804.RAW");
     private static final Path TEXAS7K_LABELED_RAW = TEXAS7K_DIR.resolve("Texas7k_20210804_labeled.RAW");
-    private static final Path TEXAS7K_MONITORS = TEXAS7K_DIR.resolve("Texas7k_20210804_monitored_branches.json");
+    private static final Path TEXAS7K_MONITORS = TEXAS7K_DIR.resolve("Texas7k_20210804.monitor.json");
     private static final Path TEXAS7K_AUX_SAMPLE =
             Path.of("testData/powerworld/texas7k/Texas7k_20210804_aux_contingencies_100.aux");
     private static final Path TEXAS7K_CONVERTED_JSON =
-            Path.of("testData/powerworld/texas7k/Texas7k_20210804_aux_contingencies_100_converted.json");
+            Path.of("testData/powerworld/texas7k/Texas7k_20210804_aux_100_converted.contingency.json");
     private static final Path TEXAS7K_LABELED_AUX_SAMPLE =
             Path.of("testData/powerworld/texas7k/Texas7k_20210804_labeled_aux_contingencies_100.aux");
     private static final Path TEXAS7K_LABELED_CONVERTED_JSON =
-            Path.of("testData/powerworld/texas7k/Texas7k_20210804_labeled_aux_contingencies_100_converted.json");
+            Path.of("testData/powerworld/texas7k/Texas7k_20210804_labeled_aux_100_converted.contingency.json");
 
     @TempDir
     Path tempDir;

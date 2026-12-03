@@ -1,4 +1,6 @@
 {
+  "format": "ipss.contingency",
+  "schemaVersion": 1,
   "contingency_definitions": [
     {
       "name": "TX2K_ISLAND_Bus1001",

@@ -266,9 +266,9 @@ public class DclfSolverComparisonLargeCaseTest extends CorePluginTestSetup {
                 intSetting("interpss.performanceOpenEiContingencies", Integer.MAX_VALUE),
                 intSetting("interpss.performanceOpenEiMonitors", 60),
                 CONFIG.string("interpss.performanceOpenEiContingencyJson",
-                        "testData/psse/v33/OpenEI_filtered_contingencies.json"),
+                        "testData/psse/v33/OpenEI_filtered.contingency.json"),
                 CONFIG.string("interpss.performanceOpenEiMonitorJson",
-                        "testData/psse/v33/OpenEI_monitored_branches.json"));
+                        "testData/psse/v33/OpenEI.monitor.json"));
     }
 
     private static boolean shouldRunCase(String name) {

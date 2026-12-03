@@ -1,5 +1,7 @@
 package org.interpss.plugin.sensitivity;
 
+import com.interpss.core.license.EngineStudyAccess;
+
 import static com.interpss.core.DclfAlgoObjectFactory.createCaOutageBranch;
 import static org.interpss.plugin.sensitivity.DcSensitivityStudyDefinition.EndpointType.SYSTEM_SLACK;
 
@@ -68,6 +70,7 @@ public final class DefaultDcSensitivityRunner implements DcSensitivityRunner {
 	@Override
 	public Manifest run(BaseAclfNetwork<?, ?> network, DcSensitivityStudyDefinition study,
 			SensitivityResultSink sink) {
+		EngineStudyAccess.require(EngineStudyAccess.DC_SENSITIVITY);
 		Objects.requireNonNull(network, "Network is required");
 		Objects.requireNonNull(study, "Study is required");
 		Objects.requireNonNull(sink, "Result sink is required");

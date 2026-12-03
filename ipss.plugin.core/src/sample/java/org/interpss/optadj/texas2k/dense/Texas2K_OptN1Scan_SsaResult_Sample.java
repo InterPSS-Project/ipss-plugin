@@ -33,14 +33,14 @@ public class Texas2K_OptN1Scan_SsaResult_Sample {
 		//System.out.println(DclfOutFunc.dclfResults(dclfAlgo, false));
 
 		//import contingency definitions from CA file
-		File contFile = new File("ipss.plugin.core/testData/psse/v36/2k_contingencies_115kVAbove.json");
+		File contFile = new File("ipss.plugin.core/testData/psse/v36/2k_115kVAbove.contingency.json");
 		List<BranchContingencyRecord> contingencies = ContingencyFileUtil.importContingenciesFromJson(contFile);
 				
 		List<DclfBranchOutage> dclfContList = new DclfContingencyHelper(dclfAlgo)
 								.createDclfContList(contingencies);
 		
 		//import monitored branches from JSON file
-		File monFile = new File("ipss.plugin.core/testData/psse/v36/2k_monitored_branches.json");
+		File monFile = new File("ipss.plugin.core/testData/psse/v36/2k.monitor.json");
 		List<MonitoredBranchRecord> monitoredBranches = ContingencyFileUtil.importMonitoredBranchRecordsFromJson(monFile);
 		
 		Set<String> monitoredBranchIds = monitoredBranches.stream()

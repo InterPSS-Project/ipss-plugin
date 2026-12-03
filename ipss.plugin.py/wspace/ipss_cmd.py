@@ -77,7 +77,7 @@ if args.simutype == "aclf":
     # create Loadflow algorithm and run loadflow calculation
     algo = ipss.LoadflowAlgoObjectFactory.createLoadflowAlgorithm(net)
 
-    configFilename = str(project_root / "config" / "aclf_run.json")
+    configFilename = str(project_root / "config" / "default.aclf.json")
     aclfRunConfig = ipss.AclfRunConfigRec.loadAclfRunConfig(configFilename)
 
     #aclfRunConfig.configAclfRun(algo, aclfRunConfig.polarCoordinate, aclfRunConfig.includeAdjustments, False)

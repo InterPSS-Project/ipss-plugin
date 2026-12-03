@@ -100,7 +100,7 @@ public class DclfContingencyPreScreenUtilTest extends CorePluginTestSetup {
     public void scanTexas2kLargeContingencyJson()
             throws Exception {
         AclfNetwork net = loadTexas2k();
-        File contingencies = new File("testData/psse/v36/Texas2k/2k_contingencies_115kVAbove.json");
+        File contingencies = new File("testData/psse/v36/Texas2k/2k_115kVAbove.contingency.json");
 
         long startNs = System.nanoTime();
         ContingencyPreScreenReport report =
@@ -129,7 +129,7 @@ public class DclfContingencyPreScreenUtilTest extends CorePluginTestSetup {
         List<ContingencyDefinition> definitions = createTexas2kMixedPreScreenDefinitions(net);
         assertEquals(100, definitions.size());
 
-        File file = tempDir.resolve("2k_mixed_prescreen_contingencies_100.json")
+        File file = tempDir.resolve("2k_mixed_prescreen_100.contingency.json")
                 .toFile();
         ContingencyFileUtil.exportContingencyDefinitionsToJson(file, definitions);
 
@@ -157,7 +157,7 @@ public class DclfContingencyPreScreenUtilTest extends CorePluginTestSetup {
     public void runTexas2kMixedContingencyAnalysisWithIslandingAndSingularCases()
             throws Exception {
         AclfNetwork net = loadTexas2k();
-        File file = new File("testData/psse/v36/Texas2k/2k_mixed_prescreen_contingencies_100.json");
+        File file = new File("testData/psse/v36/Texas2k/2k_mixed_prescreen_100.contingency.json");
         if (!file.isFile()) {
             ContingencyFileUtil.exportContingencyDefinitionsToJson(
                     file,

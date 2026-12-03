@@ -1,4 +1,6 @@
 {
+  "format": "ipss.contingency",
+  "schemaVersion": 1,
   "contingencies": [
     {
       "name": "TX7KLBL001",

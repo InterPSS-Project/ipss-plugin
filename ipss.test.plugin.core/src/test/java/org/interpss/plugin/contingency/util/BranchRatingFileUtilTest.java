@@ -149,7 +149,7 @@ public class BranchRatingFileUtilTest extends CorePluginTestSetup {
         assertTrue(ratingsByExtUid.size() > 1000, "Expected broad custom ratings for labelled Texas2k lines");
 
         Path csv = labelledTexas2kRatingFixturePath("texas2k-line-ratings.csv");
-        Path json = labelledTexas2kRatingFixturePath("texas2k-line-ratings.json");
+        Path json = labelledTexas2kRatingFixturePath("texas2k.rating.json");
         writeExtUidCsv(csv, ratingsByExtUid);
         writeExtUidJson(json, ratingsByExtUid);
 

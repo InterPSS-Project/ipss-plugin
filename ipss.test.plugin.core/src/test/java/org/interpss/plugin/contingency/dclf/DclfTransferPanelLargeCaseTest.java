@@ -85,10 +85,10 @@ public class DclfTransferPanelLargeCaseTest extends CorePluginTestSetup {
 
         List<BranchContingencyRecord> contingencyRecords =
                 ContingencyFileUtil.importContingenciesFromJson(
-                        new File("testData/psse/v36/Texas2k/2k_contingencies_115kVAbove.json"));
+                        new File("testData/psse/v36/Texas2k/2k_115kVAbove.contingency.json"));
         List<MonitoredBranchRecord> monitorRecords =
                 ContingencyFileUtil.importMonitoredBranchRecordsFromJson(
-                        new File("testData/psse/v36/Texas2k/2k_monitored_branches.json"));
+                        new File("testData/psse/v36/Texas2k/2k.monitor.json"));
         List<DclfBranchOutage> singleOutages =
                 dclfContingenciesFromJsonRecords(net, sourceAlgo, contingencyRecords);
         Set<String> monitors = monitoredBranchIds(net, monitorRecords, 120);
@@ -218,10 +218,10 @@ public class DclfTransferPanelLargeCaseTest extends CorePluginTestSetup {
 
         List<BranchContingencyRecord> contingencyRecords =
                 ContingencyFileUtil.importContingenciesFromJson(
-                        new File("testData/psse/v33/OpenEI_filtered_contingencies.json"));
+                        new File("testData/psse/v33/OpenEI_filtered.contingency.json"));
         List<MonitoredBranchRecord> monitorRecords =
                 ContingencyFileUtil.importMonitoredBranchRecordsFromJson(
-                        new File("testData/psse/v33/OpenEI_monitored_branches.json"));
+                        new File("testData/psse/v33/OpenEI.monitor.json"));
         List<DclfBranchOutage> contingencies =
                 dclfContingenciesFromJsonRecords(net, sourceAlgo, contingencyRecords)
                         .stream()
@@ -255,10 +255,10 @@ public class DclfTransferPanelLargeCaseTest extends CorePluginTestSetup {
 
         List<BranchContingencyRecord> contingencyRecords =
                 ContingencyFileUtil.importContingenciesFromJson(
-                        new File("testData/psse/v33/OpenEI_filtered_contingencies.json"));
+                        new File("testData/psse/v33/OpenEI_filtered.contingency.json"));
         List<MonitoredBranchRecord> monitorRecords =
                 ContingencyFileUtil.importMonitoredBranchRecordsFromJson(
-                        new File("testData/psse/v33/OpenEI_monitored_branches.json"));
+                        new File("testData/psse/v33/OpenEI.monitor.json"));
         List<DclfBranchOutage> contingencies =
                 dclfContingenciesFromJsonRecords(net, sourceAlgo, contingencyRecords)
                         .stream()
@@ -306,10 +306,10 @@ public class DclfTransferPanelLargeCaseTest extends CorePluginTestSetup {
 
         List<BranchContingencyRecord> contingencyRecords =
                 ContingencyFileUtil.importContingenciesFromJson(
-                        new File("testData/psse/v33/OpenEI_filtered_contingencies.json"));
+                        new File("testData/psse/v33/OpenEI_filtered.contingency.json"));
         List<MonitoredBranchRecord> monitorRecords =
                 ContingencyFileUtil.importMonitoredBranchRecordsFromJson(
-                        new File("testData/psse/v33/OpenEI_monitored_branches.json"));
+                        new File("testData/psse/v33/OpenEI.monitor.json"));
         List<DclfBranchOutage> contingencies = dclfContingenciesFromJsonRecords(net, sourceAlgo, contingencyRecords);
         Set<String> monitors = monitoredBranchIds(net, monitorRecords);
 
@@ -370,10 +370,10 @@ public class DclfTransferPanelLargeCaseTest extends CorePluginTestSetup {
 
         List<BranchContingencyRecord> contingencyRecords =
                 ContingencyFileUtil.importContingenciesFromJson(
-                        new File("testData/psse/v33/OpenEI_filtered_contingencies.json"));
+                        new File("testData/psse/v33/OpenEI_filtered.contingency.json"));
         List<MonitoredBranchRecord> monitorRecords =
                 ContingencyFileUtil.importMonitoredBranchRecordsFromJson(
-                        new File("testData/psse/v33/OpenEI_monitored_branches.json"));
+                        new File("testData/psse/v33/OpenEI.monitor.json"));
         List<DclfBranchOutage> contingencies = dclfContingenciesFromJsonRecords(net, sourceAlgo, contingencyRecords);
         Set<String> monitors = monitoredBranchIds(net, monitorRecords);
         List<LoadSnapshot> baseLoads = captureLoads(net);
