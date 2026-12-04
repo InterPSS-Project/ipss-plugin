@@ -1,0 +1,66 @@
+package org.interpss.core.dstab;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import org.apache.commons.math3.complex.Complex;
+import org.interpss.IpssCorePlugin;
+import org.interpss.fadapter.psse.PSSEMultiFileLoader;
+import org.junit.jupiter.api.Test;
+
+import com.interpss.dstab.algo.defaultImpl.DStabSolverImpl;
+import com.interpss.dstab.cache.StateMonitor;
+import com.interpss.dstab.engine.FamilyDStab;
+
+/** Import-to-engine integration against the matching Core 1.6.2 artifact. */
+class JavaFirstEngineIntegrationTest {
+    private static final double STEP = 0.005;
+
+    private static com.interpss.simu.SimuContext load() throws Exception {
+        IpssCorePlugin.init();
+        var context = new PSSEMultiFileLoader().setDynamicRunConfigJson(
+                "{\"activeStaticLoadModel\":\"CONST_Z\",\"reactiveStaticLoadModel\":\"CONST_Z\"}")
+                .loadDStab("testData/adpter/psse/v33/SMIB/SMIB_v33.raw", "testData/java-first/genrou-sexs.dyr");
+        assertTrue(context.getDynSimuAlgorithm().getAclfAlgorithm().loadflow());
+        return context;
+    }
+
+    @Test void importedModelsInitializeOnTheNewEngine() throws Exception {
+        var net = load().getDStabilityNet();
+        var engine = new FamilyDStab(net, STEP);
+        assertEquals(1, engine.family("GENROU").size());
+        assertEquals(1, engine.family("GENCLS").size());
+        assertEquals(1, engine.family("SEXS").size());
+        var initial = engine.sample();
+        engine.run(STEP, 0.2, sample -> {
+            assertEquals(1.0, sample.get("Bus1-mach1.speed"), 1e-8);
+            assertEquals(initial.get("Bus1-mach1.efd"), sample.get("Bus1-mach1.efd"), 1e-7);
+        });
+    }
+
+    @Test void importedFaultCaseMatchesTheReferenceEnvelope() throws Exception {
+        var context = load();
+        var net = context.getDStabilityNet();
+        var engine = new FamilyDStab(net, STEP).busFault("Bus1", new Complex(0.0, 0.2), 0.05, 0.05);
+        var algo = context.getDynSimuAlgorithm();
+        algo.setSimuStepSec(STEP);
+        algo.setTotalSimuTimeSec(1.0);
+        algo.setSimuOutputHandler(new StateMonitor());
+        algo.setSolver(new DStabSolverImpl(algo));
+        net.addDynamicEvent(com.interpss.dstab.DStabObjectFactory.createBusFaultEvent("Bus1", net,
+                com.interpss.core.acsc.fault.SimpleFaultCode.GROUND_3P, new Complex(0.0, 0.2), null, 0.05, 0.05), "Fault");
+        assertTrue(algo.initialization());
+        double initialEfd = engine.sample().get("Bus1-mach1.efd");
+        double maximumEfdChange = 0;
+        for (int step = 0; step < 200; step++) {
+            engine.step(STEP);
+            assertTrue(algo.solveDEqnStep(true));
+            var sample = engine.sample();
+            var machine = net.getMachine("Bus1-mach1");
+            assertEquals(machine.getAngle(), sample.get("Bus1-mach1.angle"), 0.01, "angle step " + step);
+            assertEquals(machine.getSpeed(), sample.get("Bus1-mach1.speed"), 1e-4, "speed step " + step);
+            assertEquals(machine.getEfd(), sample.get("Bus1-mach1.efd"), 0.03, "Efd step " + step);
+            maximumEfdChange = Math.max(maximumEfdChange, Math.abs(sample.get("Bus1-mach1.efd") - initialEfd));
+        }
+        assertTrue(maximumEfdChange > 0.01, "the imported exciter responds to the fault");
+    }
+}
