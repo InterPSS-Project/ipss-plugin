@@ -632,7 +632,13 @@ public class IEEE9_3Phase_1PAC_mnet_3ph3seq_test {
 		
 		StringBuffer sb = new StringBuffer();
 		
-		if (dstabAlgo.initialization()) {
+		Complex solvedGen = dsNet.getBus("Bus2").getContributeGenList().get(0).getGen();
+        assertTrue(dstabAlgo.initialization(), "Multi-network initialization must succeed");
+        assertTrue(solvedGen.subtract(dsNet.getBus("Bus2").getContributeGenList().get(0).getGen()).abs() < 1e-12,
+                "ABC initialization must preserve the solved generator dispatch");
+        assertTrue(proc.getSubNetworkByBusId("Bus2").getBranch("Bus2->Bus7(2)").getToGrounding().getXfrConnectCode() == XFormerConnectCode.WYE,
+                "Step-up transformer initialization must preserve the wye winding");
+        {
 
 			
 			while(dstabAlgo.getSimuTime()<=dstabAlgo.getTotalSimuTimeSec()){
@@ -644,7 +650,7 @@ public class IEEE9_3Phase_1PAC_mnet_3ph3seq_test {
 //				+ac1.getLoadPQ().getReal()+","+ac1.getLoadPQ().getImaginary()+","
 //				+ac2.getLoadPQ().getReal()+","+ac2.getLoadPQ().getImaginary()+","
 //				+ac3.getLoadPQ().getReal()+","+ac3.getLoadPQ().getImaginary()+"\n");
-				dstabAlgo.solveDEqnStep(true);
+				assertTrue(dstabAlgo.solveDEqnStep(true), "Dynamic step must converge");
 			}
 		}
 		
