@@ -149,6 +149,8 @@ public final class PsseGovernorBsgProcessor {
                     var g=(PsseGgov1Governor)owner;position=g.getValveStroke();old=g.getEffectiveVmax();setter=g::applyInitialUpperTravelLimit;
                 } else if(owner.getClass()==PsseHygovGovernor.class&&"HYGOV".equals(model)) {
                     var g=(PsseHygovGovernor)owner;position=g.getGatePosition();old=g.getEffectiveGmax();setter=g::applyInitialUpperTravelLimit;
+                } else if(owner instanceof com.interpss.dstab.controller.gov.hygov.HygovModels.Controller g&&"HYGOV".equals(model)) {
+                    position=g.getGatePosition();old=g.getEffectiveGmax();setter=g::applyInitialUpperTravelLimit;
                 } else if(owner.getClass()==Ieee1981Type3HydroGovernor.class&&"IEEEG3".equals(model)) {
                     var g=(Ieee1981Type3HydroGovernor)owner;position=g.getGatePosition();old=g.pmax;setter=g::applyInitialUpperTravelLimit;
                 } else if(owner.getClass()==WshygpGovernor.class) {

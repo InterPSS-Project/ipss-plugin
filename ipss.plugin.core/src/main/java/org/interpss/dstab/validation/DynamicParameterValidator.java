@@ -120,7 +120,7 @@ public final class DynamicParameterValidator {
                     boolean st1=isSt1(controller);
                     int count=st1 ? st1Substeps.applyAsInt(m) : 1;
                     if(count<1||count>128)throw new IllegalArgumentException("Local validation substeps must be between 1 and 128");
-                    var model=controller instanceof Ieee1981St1Models.Controller?IEEE1981ST1Exciter.class.getSimpleName():controller instanceof TcdrModels.Controller?IeeeSteamTCDRGovernor.class.getSimpleName():controller instanceof IeesgoModels.Controller?PsseIEESGOSteamTurGovernor.class.getSimpleName():controller instanceof Tgov1Models.Controller?PsseTGov1SteamTurGovernor.class.getSimpleName():controller instanceof WesgovdModels.Controller?PsseWesgovdGovernor.class.getSimpleName():controller instanceof Hygov2dModels.Controller?PsseHygov2dGovernor.class.getSimpleName():controller instanceof com.interpss.dstab.controller.gov.gast.GastModels.Controller?com.interpss.dstab.controller.gov.gast.PsseGASTGasTurGovernor.class.getSimpleName():controller.getClass().getSimpleName();
+                    var model=controller instanceof Ieee1981St1Models.Controller?IEEE1981ST1Exciter.class.getSimpleName():controller instanceof TcdrModels.Controller?IeeeSteamTCDRGovernor.class.getSimpleName():controller instanceof IeesgoModels.Controller?PsseIEESGOSteamTurGovernor.class.getSimpleName():controller instanceof Tgov1Models.Controller?PsseTGov1SteamTurGovernor.class.getSimpleName():controller instanceof WesgovdModels.Controller?PsseWesgovdGovernor.class.getSimpleName():controller instanceof Hygov2dModels.Controller?PsseHygov2dGovernor.class.getSimpleName():controller instanceof com.interpss.dstab.controller.gov.gast.GastModels.Controller?com.interpss.dstab.controller.gov.gast.PsseGASTGasTurGovernor.class.getSimpleName():controller instanceof com.interpss.dstab.controller.gov.hygov.HygovModels.Controller?PsseHygovGovernor.class.getSimpleName():controller.getClass().getSimpleName();
                     var c=new Check(issues,m.getId(),model,networkStep/count,minimumTimeStepMultiple,active&&controller.isActive());
                     boolean supported=c.controller(controller);
                     (supported?checked:uncovered).merge(c.model,1,Integer::sum);
@@ -359,11 +359,11 @@ public final class DynamicParameterValidator {
                 var d=controller instanceof PsseTGov1SteamTurGovernor c?c.getData():((Tgov1Models.Controller)controller).getData();finiteData(d);positive("R",d.getR(),false);
                 time("T1",d.getT1(),true);leadLag("T2",d.getT2(),"T3",d.getT3());limits("V",d.getvMin(),d.getvMax());return true;
             }
-            if(controller instanceof PsseHygovGovernor c) {
-                var d=c.getData();finiteData(d);
+            if(controller instanceof PsseHygovGovernor || controller instanceof com.interpss.dstab.controller.gov.hygov.HygovModels.Controller) {
+                var d=controller instanceof PsseHygovGovernor c?c.getData():((com.interpss.dstab.controller.gov.hygov.HygovModels.Controller)controller).getData();finiteData(d);
                 time("Tr",d.getTr(),false);time("Tf",d.getTf(),true);time("Tg",d.getTg(),false);time("Tw",d.getTw(),false);
                 limits("G",d.getGmin(),d.getGmax());
-                if(!c.validateParameters())add(Severity.ERROR,"model constraints",0,"Existing HYGOV parameter validation rejects this data");
+                if(!(controller instanceof PsseHygovGovernor c?c.validateParameters():((com.interpss.dstab.controller.gov.hygov.HygovModels.Controller)controller).validateParameters()))add(Severity.ERROR,"model constraints",0,"Existing HYGOV parameter validation rejects this data");
                 add(Severity.INFO,"initialization policy",h,"Existing governor may increase small time constants and expand initial limits; imported values are unchanged by this report.");return true;
             }
             if(controller instanceof com.interpss.dstab.controller.gov.hyg3.PsseHyg3Governor c) {
