@@ -12,6 +12,8 @@ import com.interpss.dstab.mach.EConstMachine;
 import com.interpss.dstab.mach.SalientPoleMachine;
 import com.interpss.dstab.mach.RoundRotorMachine;
 import com.interpss.dstab.controller.exc.ieee1981st1.IEEE1981ST1Exciter;
+import com.interpss.dstab.controller.exc.ieee1981st1.IEEE1981ST1ExciterData;
+import com.interpss.dstab.controller.exc.ieee1981st1.Ieee1981St1Models;
 import com.interpss.dstab.controller.pss.ieee1992pss2a.Ieee1992PSS2AStabilizer;
 import com.interpss.dstab.controller.gov.tgov1.PsseTGov1SteamTurGovernor;
 import com.interpss.dstab.controller.gov.hygov.PsseHygovGovernor;
@@ -107,9 +109,11 @@ public final class DynamicParameterValidator {
                     machineCheck.machine(m);
                 } else uncovered.merge(machineCheck.model,1,Integer::sum);
                 for(var controller:m.getControllerList()) {
-                    int count=controller instanceof IEEE1981ST1Exciter ? st1Substeps.applyAsInt(m) : 1;
+                    boolean st1=isSt1(controller);
+                    int count=st1 ? st1Substeps.applyAsInt(m) : 1;
                     if(count<1||count>128)throw new IllegalArgumentException("Local validation substeps must be between 1 and 128");
-                    var c=new Check(issues,m.getId(),controller.getClass().getSimpleName(),networkStep/count,minimumTimeStepMultiple,active&&controller.isActive());
+                    var model=controller instanceof Ieee1981St1Models.Controller?IEEE1981ST1Exciter.class.getSimpleName():controller.getClass().getSimpleName();
+                    var c=new Check(issues,m.getId(),model,networkStep/count,minimumTimeStepMultiple,active&&controller.isActive());
                     boolean supported=c.controller(controller);
                     (supported?checked:uncovered).merge(c.model,1,Integer::sum);
                 }
@@ -127,6 +131,17 @@ public final class DynamicParameterValidator {
             for(var device:branch.getDynamicBranchDeviceList())
                 if(seen.add(device))uncovered.merge(device.getClass().getSimpleName(),1,Integer::sum);
         return new Report(issues,checked,uncovered);
+    }
+
+    private static boolean isSt1(Object controller) {
+        return controller instanceof IEEE1981ST1Exciter || controller instanceof Ieee1981St1Models.Controller;
+    }
+
+    /** Same entered ST1 data/policy for the retained implementation and explicit Core facade. */
+    private static IEEE1981ST1ExciterData st1Data(Object controller) {
+        if(controller instanceof IEEE1981ST1Exciter c)return c.getData();
+        if(controller instanceof Ieee1981St1Models.Controller c)return c.getData();
+        return null;
     }
 
     private static void checkConverter(Regca1Model converter, boolean active, double step,
@@ -306,8 +321,8 @@ public final class DynamicParameterValidator {
                 add(Severity.INFO,"initialization policy",h,"Existing model may adjust time constants, fractions, rate limits and initial valve limits; this report does not change imported data");
                 return true;
             }
-            if(controller instanceof IEEE1981ST1Exciter c) {
-                var d=c.getData();finiteData(d);
+            if(isSt1(controller)) {
+                var d=st1Data(controller);finiteData(d);
                 time("Tr",d.getTr(),true);time("Ta",d.getTa(),true);
                 // These CML filters implement a zero denominator time as an
                 // algebraic gain bypass, including a retained nonzero lead.
