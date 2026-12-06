@@ -22,6 +22,8 @@ import com.interpss.dstab.controller.exc.ieee2005st4b.IEEE2005ST4BExciter;
 import com.interpss.dstab.controller.exc.ieee1968type1.Ieee1968Type1Exciter;
 import com.interpss.dstab.controller.gov.ieeesteamtcdr.IeeeSteamTCDRGovernor;
 import com.interpss.dstab.controller.gov.ieeesteamtcdr.TcdrModels;
+import com.interpss.dstab.controller.gov.ieesgo.IeesgoModels;
+import com.interpss.dstab.controller.gov.ieesgo.PsseIEESGOSteamTurGovernor;
 import com.interpss.dstab.renewable.Regca1Model;
 
 /**
@@ -113,7 +115,7 @@ public final class DynamicParameterValidator {
                     boolean st1=isSt1(controller);
                     int count=st1 ? st1Substeps.applyAsInt(m) : 1;
                     if(count<1||count>128)throw new IllegalArgumentException("Local validation substeps must be between 1 and 128");
-                    var model=controller instanceof Ieee1981St1Models.Controller?IEEE1981ST1Exciter.class.getSimpleName():controller instanceof TcdrModels.Controller?IeeeSteamTCDRGovernor.class.getSimpleName():controller.getClass().getSimpleName();
+                    var model=controller instanceof Ieee1981St1Models.Controller?IEEE1981ST1Exciter.class.getSimpleName():controller instanceof TcdrModels.Controller?IeeeSteamTCDRGovernor.class.getSimpleName():controller instanceof IeesgoModels.Controller?PsseIEESGOSteamTurGovernor.class.getSimpleName():controller.getClass().getSimpleName();
                     var c=new Check(issues,m.getId(),model,networkStep/count,minimumTimeStepMultiple,active&&controller.isActive());
                     boolean supported=c.controller(controller);
                     (supported?checked:uncovered).merge(c.model,1,Integer::sum);
