@@ -17,6 +17,8 @@ import com.interpss.dstab.controller.exc.ieee1981st1.Ieee1981St1Models;
 import com.interpss.dstab.controller.pss.ieee1992pss2a.Ieee1992PSS2AStabilizer;
 import com.interpss.dstab.controller.gov.tgov1.PsseTGov1SteamTurGovernor;
 import com.interpss.dstab.controller.gov.tgov1.Tgov1Models;
+import com.interpss.dstab.controller.gov.wesgov.WesgovdModels;
+import com.interpss.dstab.controller.gov.wesgov.PsseWesgovdGovernor;
 import com.interpss.dstab.controller.gov.hygov.PsseHygovGovernor;
 import com.interpss.dstab.controller.gov.ggov1.PsseGgov1Governor;
 import com.interpss.dstab.controller.exc.ieee2005st4b.IEEE2005ST4BExciter;
@@ -116,7 +118,7 @@ public final class DynamicParameterValidator {
                     boolean st1=isSt1(controller);
                     int count=st1 ? st1Substeps.applyAsInt(m) : 1;
                     if(count<1||count>128)throw new IllegalArgumentException("Local validation substeps must be between 1 and 128");
-                    var model=controller instanceof Ieee1981St1Models.Controller?IEEE1981ST1Exciter.class.getSimpleName():controller instanceof TcdrModels.Controller?IeeeSteamTCDRGovernor.class.getSimpleName():controller instanceof IeesgoModels.Controller?PsseIEESGOSteamTurGovernor.class.getSimpleName():controller instanceof Tgov1Models.Controller?PsseTGov1SteamTurGovernor.class.getSimpleName():controller.getClass().getSimpleName();
+                    var model=controller instanceof Ieee1981St1Models.Controller?IEEE1981ST1Exciter.class.getSimpleName():controller instanceof TcdrModels.Controller?IeeeSteamTCDRGovernor.class.getSimpleName():controller instanceof IeesgoModels.Controller?PsseIEESGOSteamTurGovernor.class.getSimpleName():controller instanceof Tgov1Models.Controller?PsseTGov1SteamTurGovernor.class.getSimpleName():controller instanceof WesgovdModels.Controller?PsseWesgovdGovernor.class.getSimpleName():controller.getClass().getSimpleName();
                     var c=new Check(issues,m.getId(),model,networkStep/count,minimumTimeStepMultiple,active&&controller.isActive());
                     boolean supported=c.controller(controller);
                     (supported?checked:uncovered).merge(c.model,1,Integer::sum);
