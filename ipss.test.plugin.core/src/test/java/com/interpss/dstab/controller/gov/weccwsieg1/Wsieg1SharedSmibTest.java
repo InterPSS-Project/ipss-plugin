@@ -37,7 +37,7 @@ public class Wsieg1SharedSmibTest {
     void flatAndFaultRunThroughTheActualSolverWithoutDoubleAdvancing(String fixture,boolean staggered) throws Exception {
         String name=fixture.equals("standard")?"wsieg1":"wsieg1-"+fixture;
         Path raw=CASE.resolve(fixture.equals("dual")?"dual-network.raw":"network.raw"),dyr=CASE.resolve(name+".dyr");
-        Path output=Files.createTempDirectory(Path.of("target"),"wsieg1-shared-"+fixture+"-"+(staggered?"staggered":"euler")+"-");
+        Path output=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("wsieg1-shared-"+fixture+"-"+(staggered?"staggered":"euler")+"-");
         System.out.println("WSIEG1 flat/fault recording "+output.getFileName());
         for(String event:List.of("flat","fault")) {
             var recording=simulate(raw,dyr,staggered,event,.0005,.5,List.of());

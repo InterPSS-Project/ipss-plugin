@@ -3,12 +3,12 @@ package org.interpss.threePhase.model;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.interpss.IpssCorePlugin;
-import org.interpss.dstab.dynLoad.InductionMotor;
-import org.interpss.dstab.dynLoad.impl.InductionMotorImpl;
+import com.interpss.dstab.dynLoad.InductionMotor;
+import com.interpss.dstab.dynLoad.impl.InductionMotorImpl;
 import org.interpss.threePhase.TestBase;
-import org.interpss.threePhase.basic.dstab.DStab3PBus;
-import org.interpss.threePhase.dynamic.DStabNetwork3Phase;
-import org.interpss.threePhase.powerflow.DistributionPowerFlowAlgorithm;
+import com.interpss.dstab.threephase.DStab3PBus;
+import com.interpss.dstab.threephase.DStabNetwork3Phase;
+import com.interpss.core.threephase.powerflow.DistributionPowerFlowAlgorithm;
 import org.interpss.threePhase.powerflow.impl.DistPowerFlowOutFunc;
 import org.interpss.threePhase.util.ThreePhaseObjectFactory;
 import org.junit.jupiter.api.Test;

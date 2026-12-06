@@ -17,7 +17,7 @@ public class CompositeMotorOverlapTest {
         assertEquals("85107e36eaafd1939df3e46cee2b917fec95a5b096975c018aff9cc2c9b1c9c3",HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(ARCHIVE))));
         boolean flat=scenario.equals("zero-flat");String profile=flat?"flat":"repeated-faults";
         String prefix="target/cmld-motor-uv-enabled-"+scenario+"-cleared-20261104/cmldblu1-mixed-"+profile+"-h0.0005-";
-        var temporary=Files.createTempDirectory(Path.of("target"),"motor-overlap-");Path dynamic=temporary.resolve("dynamic.dyr");
+        var temporary=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("motor-overlap-");Path dynamic=temporary.resolve("dynamic.dyr");
         List<Map<String,Double>> rows;
         try(var zip=new ZipFile(ARCHIVE.toFile())) {
             var raw=CompositeMotorRecloseTest.read(zip,prefix+"a-part1/native.csv");

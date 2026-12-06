@@ -16,12 +16,17 @@ through the core factory and choosing the imported-case policies.
 | --- | --- |
 | `DStabObjectFactory.createDynamicSimuAlgorithm(network)` | Core `DStabSolverImpl` |
 | `PSSEMultiFileLoader.loadDStab(...)` | Plugin `DefaultDynamicSimulationSolver` |
+| `PSSE3PhaseMultiFileLoader.loadDStab(...)` | Core `DStabSolverImpl` with `DynamicEventProcessor3Phase` |
 | Explicit `algorithm.setSolver(new StaggeredEulerSolver(algorithm))` | Optional staggered Euler solver |
 
 The core factory belongs to the engine and does not depend on plugin classes.
 The loader supplies the imported-case policy layer after creating the core
 algorithm. The deprecated solver names remain compatibility entrypoints for
 the same implementation as their neutral replacements.
+
+The three-phase loader selects the ABC network solver and fault-event handler.
+The positive-sequence imported-case solver requires a scalar network operator
+and must not be attached to an ABC-only network.
 
 ## Differences from the generic core solver
 

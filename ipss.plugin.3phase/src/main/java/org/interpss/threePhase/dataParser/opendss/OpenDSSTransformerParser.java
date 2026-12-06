@@ -10,7 +10,7 @@ import org.apache.commons.math3.complex.Complex;
 import org.interpss.numeric.datatype.Unit.UnitType;
 import org.interpss.numeric.datatype.Complex3x3;
 import org.interpss.threePhase.util.ThreePhaseObjectFactory;
-import org.interpss.threePhase.basic.ThreeWindingTransformerAdmittance;
+import com.interpss.core.threephase.util.ThreeWindingTransformerAdmittance;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 

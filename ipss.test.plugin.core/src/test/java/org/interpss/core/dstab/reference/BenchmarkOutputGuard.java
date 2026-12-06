@@ -20,6 +20,20 @@ public final class BenchmarkOutputGuard {
 
     private BenchmarkOutputGuard() { }
 
+    /** Keep retained test artifacts under the active Maven build directory. */
+    public static Path createTempDirectory(String prefix) throws IOException {
+        String output = CONFIG.string("outputDirectory", "target");
+        if (output.equals("${project.build.directory}")) output = "target";
+        return createTempDirectory(Path.of(output), prefix);
+    }
+
+    static Path createTempDirectory(Path outputRoot, String prefix) throws IOException {
+        Files.createDirectories(outputRoot);
+        requireSpace(() -> Files.getFileStore(outputRoot).getUsableSpace(),
+                setting(CONFIG, "ipss.benchmark.minFreeBytes", DEFAULT_MIN_FREE_BYTES), 0);
+        return Files.createTempDirectory(outputRoot, prefix);
+    }
+
     @FunctionalInterface
     interface FreeSpace { long bytes() throws IOException; }
 

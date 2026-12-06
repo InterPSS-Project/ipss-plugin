@@ -1,5 +1,7 @@
 package org.interpss.plugin.dstab.config;
 
+import com.interpss.dstab.dynLoad.LoadModelThresholds;
+
 import java.util.ArrayList;
 import java.util.List;
 import com.google.gson.GsonBuilder;

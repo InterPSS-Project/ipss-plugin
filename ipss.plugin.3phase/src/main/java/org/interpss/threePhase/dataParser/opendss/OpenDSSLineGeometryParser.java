@@ -6,7 +6,7 @@ import org.apache.commons.math3.complex.Complex;
 import org.interpss.numeric.datatype.Complex3x3;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.interpss.threePhase.basic.LineConfiguration;
+import com.interpss.core.threephase.line.LineConfiguration;
 
 public class OpenDSSLineGeometryParser {
 	private static final Logger logger = LoggerFactory.getLogger(OpenDSSLineGeometryParser.class);

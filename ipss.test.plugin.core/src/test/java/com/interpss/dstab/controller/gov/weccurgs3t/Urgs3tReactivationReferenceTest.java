@@ -22,7 +22,7 @@ public class Urgs3tReactivationReferenceTest {
     }
     @ParameterizedTest @CsvSource({"false,false","false,true","true,false","true,true"})
     void completeReactivationTrajectory(boolean shared,boolean control)throws Exception {
-        Path out=Files.createTempDirectory(Path.of("target"),"urgs3t-reactivation-");
+        Path out=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("urgs3t-reactivation-");
         String tag=(control?"offline-control-":"reenable-")+"standard-h0p0005-t0p5-trip1-machines-a";
         try(var z=new ZipFile(ARCHIVE.toFile())) {
             for(String file:List.of("manifest.json","native.csv","network.raw","dynamic.dyr"))

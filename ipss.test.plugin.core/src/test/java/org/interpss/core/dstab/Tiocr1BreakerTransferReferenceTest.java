@@ -28,7 +28,7 @@ public class Tiocr1BreakerTransferReferenceTest {
                 Files.write(staged.resolve(file),zip.getInputStream(zip.getEntry(terminal+"/a/"+file)).readAllBytes());
         }
         HspUsageRankedModelTest.setup();
-        Path out=Files.createTempDirectory(Path.of("target"),"tiocr-settings-"+delay+"-"+circuit+"-");
+        Path out=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("tiocr-settings-"+delay+"-"+circuit+"-");
         HspUsageRankedModelTest.run("tiocr1-action",false,staggered,false,staged.resolve("network.raw"),staged.resolve("dynamic.dyr"),out);
         var actual=Tiocr1ResetReferenceTest.csv(Files.readAllBytes(out.resolve("tiocr1-action"+(staggered?"-staggered":"")+"-fault.csv")));
         assertEquals(reference.size(),actual.size(),"All grid rows and event-side duplicates");

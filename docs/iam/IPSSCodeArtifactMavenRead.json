@@ -1,0 +1,37 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "SessionBoundCodeArtifactAuthentication",
+      "Effect": "Allow",
+      "Action": "codeartifact:GetAuthorizationToken",
+      "Resource": "arn:aws:codeartifact:us-east-1:078183419290:domain/ipss"
+    },
+    {
+      "Sid": "CodeArtifactServiceBearerToken",
+      "Effect": "Allow",
+      "Action": "sts:GetServiceBearerToken",
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "sts:AWSServiceName": "codeartifact.amazonaws.com"
+        },
+        "NumericEquals": {
+          "sts:DurationSeconds": 0
+        }
+      }
+    },
+    {
+      "Sid": "ReadMavenDependencies",
+      "Effect": "Allow",
+      "Action": [
+        "codeartifact:GetRepositoryEndpoint",
+        "codeartifact:ReadFromRepository"
+      ],
+      "Resource": [
+        "arn:aws:codeartifact:us-east-1:078183419290:repository/ipss/maven-release",
+        "arn:aws:codeartifact:us-east-1:078183419290:repository/ipss/maven-snapshot"
+      ]
+    }
+  ]
+}

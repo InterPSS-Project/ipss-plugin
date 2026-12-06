@@ -8,10 +8,13 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
+import java.util.function.Function;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonIOException;
@@ -20,6 +23,8 @@ import com.google.gson.JsonParser;
 import com.google.gson.JsonSyntaxException;
 import com.interpss.core.aclf.AclfNetwork;
 import com.interpss.state.aclf.AclfNetworkState;
+import com.interpss.state.net.NameTagState;
+import com.interpss.state.net.NetworkState;
 
 /**
  * Utility class for comparing JSON representations of AclfNetwork objects.
@@ -28,6 +33,7 @@ import com.interpss.state.aclf.AclfNetworkState;
  */
 public class AclfNetJsonComparator {
     private static final Logger log = LoggerFactory.getLogger(AclfNetJsonComparator.class);
+    private static final Gson STATE_JSON = new GsonBuilder().serializeSpecialFloatingPointValues().create();
 
 	// predicate to filter out certain fields from being printed
 	private Predicate<String> outFilter = path -> true;
@@ -72,24 +78,77 @@ public class AclfNetJsonComparator {
 	}
 	
 	/**
-	 * Compares two AclfNetwork objects by converting them to JSON strings
-	 * and comparing the resulting JSON objects.
+	 * Compares network JSON metadata and keyed entities without building
+	 * complete JSON trees for both networks.
 	 * 
 	 * @param aclfNet1
 	 * @param aclfNet2
 	 * @return true if the JSON representations are equal, false otherwise
 	 */
     public boolean compareJson(AclfNetwork aclfNet1, AclfNetwork aclfNet2) {
-    	this.isDifferent = false;
-        JsonElement obj1 = JsonParser.parseString(new AclfNetworkState(aclfNet1).toString());
-        JsonElement obj2 = JsonParser.parseString(new AclfNetworkState(aclfNet2).toString());
-        
+        this.isDifferent = false;
         System.out.println(this.desc + " comparing JSON objects:");
-        comparePrettyPrint("", obj1, obj2);
-        
+        if (!outFilter.test("")) {
+            return true;
+        }
+        NetworkState<?, ?> state1 = new AclfNetworkState(aclfNet1);
+        NetworkState<?, ?> state2 = new AclfNetworkState(aclfNet2);
+        NameTagState[] buses1 = state1.busAry, buses2 = state2.busAry;
+        NameTagState[] branches1 = state1.branchAry, branches2 = state2.branchAry;
+        // Keep DTOs, but materialize JSON only for metadata and one entity pair.
+        // Large arrays retain the same identity matching and path filters below.
+        state1.busAry = null;
+        state2.busAry = null;
+        state1.branchAry = null;
+        state2.branchAry = null;
+        compareJsonObjects("", stateJson(state1).getAsJsonObject(),
+                stateJson(state2).getAsJsonObject());
+        compareStateArrays("/busAry", buses1, buses2);
+        compareStateArrays("/branchAry", branches1, branches2);
         return !isDifferent;
     }
-    
+
+    private static JsonElement stateJson(Object value) {
+        return JsonParser.parseString(STATE_JSON.toJson(value));
+    }
+
+    private void compareStateArrays(String path, NameTagState[] first, NameTagState[] second) {
+        if (!outFilter.test(path)) {
+            return;
+        }
+        if (first == null || second == null) {
+            if (first != second) {
+                isDifferent = true;
+                log.warn("Path missing in " + (first == null ? "first" : "second") + " JSON: " + path);
+            }
+            return;
+        }
+        if (first.length != second.length) {
+            isDifferent = true;
+            log.warn("Array size mismatch at " + path + ": " + first.length + " != " + second.length);
+        }
+        if (first.length == 0 || second.length == 0) {
+            return;
+        }
+        boolean useIds = first[0].id != null && second[0].id != null;
+        Map<String, NameTagState> map1 = indexStateEntries(path, first, useIds, "first");
+        Map<String, NameTagState> map2 = indexStateEntries(path, second, useIds, "second");
+        compareKeyedEntries(path, map1, map2, AclfNetJsonComparator::stateJson);
+    }
+
+    private Map<String, NameTagState> indexStateEntries(String path, NameTagState[] entries,
+            boolean useIds, String side) {
+        Map<String, NameTagState> result = new HashMap<>();
+        for (NameTagState entry : entries) {
+            String key = useIds ? entry.id : Long.toString(entry.number);
+            if (key != null && result.put(key, entry) != null) {
+                log.warn("WARNING: Duplicate " + (useIds ? "id" : "number") + " in "
+                        + side + " array at " + path + ": " + key);
+            }
+        }
+        return result;
+    }
+
     /**
 	 * Compares two JSON strings and prints the differences.
 	 * 
@@ -286,6 +345,11 @@ public class AclfNetJsonComparator {
             }
         }
         
+        compareKeyedEntries(path, map1, map2, Function.identity());
+    }
+
+    private <T> void compareKeyedEntries(String path, Map<String, T> map1,
+            Map<String, T> map2, Function<T, JsonElement> asJson) {
         // Compare common elements
         Set<String> commonIds = new HashSet<>(map1.keySet());
         commonIds.retainAll(map2.keySet());
@@ -316,7 +380,7 @@ public class AclfNetJsonComparator {
         // Compare common elements
         for (String id : commonIds) {
             String currentPath = path + "[" + id + "]";
-            comparePrettyPrint(currentPath, map1.get(id), map2.get(id));
+            comparePrettyPrint(currentPath, asJson.apply(map1.get(id)), asJson.apply(map2.get(id)));
         }
     }
 

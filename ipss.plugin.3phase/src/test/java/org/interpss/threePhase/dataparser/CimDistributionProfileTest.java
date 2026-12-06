@@ -7,7 +7,7 @@ import org.apache.commons.math3.complex.Complex;
 import org.interpss.IpssCorePlugin;
 import org.interpss.threePhase.dataParser.cim.CimDistributionDataParser;
 import org.interpss.threePhase.util.ThreePhaseObjectFactory;
-import org.interpss.threePhase.powerflow.DistributionPFMethod;
+import com.interpss.core.threephase.powerflow.DistributionPFMethod;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;

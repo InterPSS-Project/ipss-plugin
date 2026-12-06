@@ -7,7 +7,7 @@ import java.util.Hashtable;
 
 import org.apache.commons.math3.complex.Complex;
 import org.interpss.IpssCorePlugin;
-import org.interpss.dstab.dynLoad.LD1PAC;
+import com.interpss.dstab.dynLoad.LD1PAC;
 import org.junit.jupiter.api.Test;
 
 import com.interpss.common.exp.InterpssException;

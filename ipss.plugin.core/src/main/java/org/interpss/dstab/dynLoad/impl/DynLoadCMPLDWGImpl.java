@@ -1,11 +1,14 @@
 package org.interpss.dstab.dynLoad.impl;
 
+import com.interpss.dstab.dynLoad.impl.InductionMotorImpl;
+import com.interpss.dstab.dynLoad.impl.LD1PACImpl;
+
 import org.apache.commons.math3.complex.Complex;
 import org.interpss.dstab.dynLoad.DER_A_PosSeq;
 import org.interpss.dstab.dynLoad.DynLoadCMPLDWG;
-import org.interpss.dstab.dynLoad.DynLoadVFreqDependentModel;
-import org.interpss.dstab.dynLoad.InductionMotor;
-import org.interpss.dstab.dynLoad.LD1PAC;
+import com.interpss.dstab.dynLoad.DynLoadVFreqDependentModel;
+import com.interpss.dstab.dynLoad.InductionMotor;
+import com.interpss.dstab.dynLoad.LD1PAC;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 

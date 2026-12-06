@@ -9,22 +9,22 @@ import org.apache.commons.math3.complex.Complex;
 import org.interpss.IpssCorePlugin;
 import org.interpss.threePhase.dataParser.psse.PSSE3PhaseMultiFileLoader;
 import org.interpss.display.AclfOutFunc;
-import org.interpss.dstab.dynLoad.impl.LD1PACImpl;
-import org.interpss.multiNet.algo.MultiNet3Ph3SeqDStabSimuHelper;
-import org.interpss.multiNet.algo.MultiNet3Ph3SeqDStabSolverImpl;
-import org.interpss.multiNet.algo.MultiNet3Ph3SeqDynEventProcessor;
-import org.interpss.multiNet.algo.SubNetworkProcessor;
-import org.interpss.multiNet.algo.powerflow.TDMultiNetPowerflowAlgorithm;
+import com.interpss.dstab.dynLoad.impl.LD1PACImpl;
+import com.interpss.core.multinet.dynamic.MultiNet3Ph3SeqDStabSimuHelper;
+import com.interpss.core.multinet.dynamic.MultiNet3Ph3SeqDStabSolverImpl;
+import com.interpss.core.multinet.dynamic.MultiNet3Ph3SeqDynEventProcessor;
+import com.interpss.core.multinet.SubNetworkProcessor;
+import com.interpss.core.multinet.powerflow.TDMultiNetPowerflowAlgorithm;
 import org.interpss.numeric.datatype.Complex3x1;
 import org.interpss.numeric.datatype.Unit.UnitType;
 import org.interpss.numeric.util.PerformanceTimer;
-import org.interpss.threePhase.basic.dstab.DStab3PBranch;
-import org.interpss.threePhase.basic.dstab.DStab3PBus;
-import org.interpss.threePhase.basic.dstab.DStab3PLoad;
-import org.interpss.threePhase.basic.dstab.impl.DStab3PLoadImpl;
-import org.interpss.threePhase.dynamic.DStabNetwork3Phase;
-import org.interpss.threePhase.dynamic.algo.DynamicEventProcessor3Phase;
-import org.interpss.threePhase.dynamic.model.impl.SinglePhaseACMotor;
+import com.interpss.dstab.threephase.DStab3PBranch;
+import com.interpss.dstab.threephase.DStab3PBus;
+import com.interpss.dstab.threephase.DStab3PLoad;
+import com.interpss.dstab.threephase.impl.DStab3PLoadImpl;
+import com.interpss.dstab.threephase.DStabNetwork3Phase;
+import com.interpss.dstab.threephase.algo.DynamicEventProcessor3Phase;
+import com.interpss.dstab.threephase.model.impl.SinglePhaseACMotor;
 import org.interpss.threePhase.powerflow.impl.DistPowerFlowOutFunc;
 import org.interpss.threePhase.util.ThreePhaseAclfOutFunc;
 import org.interpss.threePhase.util.ThreePhaseObjectFactory;
@@ -632,7 +632,13 @@ public class IEEE9_3Phase_1PAC_mnet_3ph3seq_test {
 		
 		StringBuffer sb = new StringBuffer();
 		
-		if (dstabAlgo.initialization()) {
+		Complex solvedGen = dsNet.getBus("Bus2").getContributeGenList().get(0).getGen();
+        assertTrue(dstabAlgo.initialization(), "Multi-network initialization must succeed");
+        assertTrue(solvedGen.subtract(dsNet.getBus("Bus2").getContributeGenList().get(0).getGen()).abs() < 1e-12,
+                "ABC initialization must preserve the solved generator dispatch");
+        assertTrue(proc.getSubNetworkByBusId("Bus2").getBranch("Bus2->Bus7(2)").getToGrounding().getXfrConnectCode() == XFormerConnectCode.WYE,
+                "Step-up transformer initialization must preserve the wye winding");
+        {
 
 			
 			while(dstabAlgo.getSimuTime()<=dstabAlgo.getTotalSimuTimeSec()){
@@ -644,7 +650,7 @@ public class IEEE9_3Phase_1PAC_mnet_3ph3seq_test {
 //				+ac1.getLoadPQ().getReal()+","+ac1.getLoadPQ().getImaginary()+","
 //				+ac2.getLoadPQ().getReal()+","+ac2.getLoadPQ().getImaginary()+","
 //				+ac3.getLoadPQ().getReal()+","+ac3.getLoadPQ().getImaginary()+"\n");
-				dstabAlgo.solveDEqnStep(true);
+				assertTrue(dstabAlgo.solveDEqnStep(true), "Dynamic step must converge");
 			}
 		}
 		

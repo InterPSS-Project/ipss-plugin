@@ -1,5 +1,9 @@
 package org.interpss.threePhase.system;
 
+import com.interpss.core.threephase.qsts.QstsControlMode;
+import com.interpss.core.threephase.qsts.QstsMode;
+import com.interpss.core.threephase.qsts.QstsResultSamplingMode;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.LinkedHashMap;
@@ -7,7 +11,7 @@ import java.util.Map;
 import org.interpss.IpssCorePlugin;
 import org.interpss.numeric.datatype.Complex3x1;
 import org.interpss.threePhase.dataParser.opendss.OpenDSSDataParser;
-import org.interpss.threePhase.powerflow.DistributionPostSolveOutputMode;
+import com.interpss.core.threephase.powerflow.DistributionPostSolveOutputMode;
 import org.interpss.threePhase.qsts.*;
 import org.interpss.threePhase.qsts.opendss.OpenDSSQstsStudyFactory;
 import org.interpss.threePhase.util.ThreePhaseObjectFactory;

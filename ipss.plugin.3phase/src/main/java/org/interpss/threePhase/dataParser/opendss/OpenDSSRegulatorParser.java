@@ -6,8 +6,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.interpss.threePhase.powerflow.control.RegulatorControlData;
-import org.interpss.threePhase.powerflow.control.RegulatorControlData.PhaseSelection;
+import com.interpss.core.threephase.powerflow.control.RegulatorControlData;
+import com.interpss.core.threephase.powerflow.control.RegulatorControlData.PhaseSelection;
 
 import com.interpss.core.aclf.AclfBranch;
 import com.interpss.core.acsc.PhaseCode;

@@ -7,7 +7,7 @@ import java.util.*;
 import java.util.regex.*;
 import com.google.gson.GsonBuilder;
 import org.interpss.plugin.dstab.config.DStabRunConfigRec;
-import org.interpss.plugin.dstab.config.LoadModelThresholds;
+import com.interpss.dstab.dynLoad.LoadModelThresholds;
 
 /** Converts ordered local run scripts into settings, event plans and an explicit coverage report.
  * No application, shell, compiled script, saved snapshot or native output writer is executed. */

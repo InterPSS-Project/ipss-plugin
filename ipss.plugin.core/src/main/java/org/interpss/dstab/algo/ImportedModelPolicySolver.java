@@ -5,8 +5,8 @@ import com.interpss.dstab.algo.dynamic.DynamicSimulationSolverBase.LocalSubstepP
 import org.interpss.dstab.validation.ParameterValidatingSolver;
 import org.interpss.fadapter.psse.PsseDStabSolver.LoadModelAssignment;
 import org.interpss.fadapter.psse.PsseGovernorBsgProcessor.Entry;
-import org.interpss.plugin.dstab.config.LoadModelThresholds;
-import org.interpss.dstab.dynLoad.impl.Cmldznu2Model.InitializationScreen;
+import com.interpss.dstab.dynLoad.LoadModelThresholds;
+import com.interpss.dstab.dynLoad.impl.Cmldznu2Model.InitializationScreen;
 
 /** Imported model policies shared by the ordinary and staggered runtimes. */
 @SuppressWarnings("deprecation")

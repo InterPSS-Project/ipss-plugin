@@ -27,7 +27,7 @@ public class Svsmo3t2DeadbandCoupledTest extends CorePluginTestSetup {
     @ParameterizedTest(name="{0}, staggered={1}") @MethodSource("profiles")
     void completePulseTrajectoriesUnderBothMethods(String profile,boolean staggered) throws Exception {
         Path root=Svsmo3t2DeadbandRelockTest.reference();
-        Path output=Files.createTempDirectory(Path.of("target"),"svs-deadband-coupled-");
+        Path output=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("svs-deadband-coupled-");
         var summary=new LinkedHashMap<String,Object>();
         var gates=new ArrayList<org.junit.jupiter.api.function.Executable>();
         {
@@ -41,7 +41,11 @@ public class Svsmo3t2DeadbandCoupledTest extends CorePluginTestSetup {
             var solver=staggered?new StaggeredEulerSolver(a):new DefaultDynamicSimulationSolver(a) {{ converge_tol=1e-6; }};
             if(staggered)((StaggeredEulerSolver)solver).setNetworkSolutionTolerance(1e-6);
             if(staggered)((StaggeredEulerSolver)solver).setEndpointTimePrecision(StaggeredEulerSolver.EndpointTimePrecision.SINGLE);
-            a.setSolver(solver);assertTrue(a.initialization());
+            a.setSolver(solver);
+            // Retained captures use one controller step per network interval.
+            for(var bus:net.getBusList()) for(var device:bus.getDynamicBusDeviceList())
+                if(device instanceof Svsmo3t2Model model) model.setLocalStepCount(1);
+            assertTrue(a.initialization());
             var m=(Svsmo3t2Model)net.getDStabBus("Bus3").getDynamicBusDeviceList().stream().filter(Svsmo3t2Model.class::isInstance).findFirst().orElseThrow();
             var frames=new ArrayList<Map<String,Double>>();var eventFrames=new HashMap<Integer,Map<String,Double>>();double schedule=m.getScheduledVoltage();
             for(int tick=0;tick<=2000;tick++) {
@@ -65,7 +69,7 @@ public class Svsmo3t2DeadbandCoupledTest extends CorePluginTestSetup {
             boolean voltagePass=true;
             for(int bus=1;bus<=3;bus++) {String channel="V_"+bus;var q=stats.get(channel);double error=Math.sqrt(q[1]/2005);double nrmse=q[3]>q[2]?error/(q[3]-q[2]):0;
                 voltagePass &= nrmse<.001;gates.add(()->assertTrue(nrmse<.001,key+" "+channel+" range NRMSE="+nrmse+"; limit=.001"));}
-            summary.put(key,Map.of("status",voltagePass?"voltage-gate-passed-other-channels-unqualified":"voltage-gate-failed","rows",2005,"channels",metrics));
+            summary.put(key,Map.of("status",voltagePass?"voltage-gate-passed-other-channels-unqualified":"voltage-gate-failed","rows",2005,"localSteps",1,"channels",metrics));
             new ObjectMapper().writerWithDefaultPrettyPrinter().writeValue(output.resolve("summary.json").toFile(),summary);
         }
         System.out.println("SVS_DEADBAND_COUPLED "+output);

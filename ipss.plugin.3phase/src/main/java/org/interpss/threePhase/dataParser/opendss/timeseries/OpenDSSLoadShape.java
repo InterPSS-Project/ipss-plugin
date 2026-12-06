@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-import org.interpss.threePhase.qsts.QstsProfile;
+import com.interpss.core.threephase.qsts.QstsProfile;
 
 public class OpenDSSLoadShape {
 	private final String id;

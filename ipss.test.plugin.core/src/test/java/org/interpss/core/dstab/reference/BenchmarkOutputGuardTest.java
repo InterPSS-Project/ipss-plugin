@@ -15,6 +15,18 @@ import java.util.Map;
 public class BenchmarkOutputGuardTest {
     @TempDir Path directory;
 
+    @Test void createsUniqueArtifactDirectoriesUnderMissingOutputRoot() throws Exception {
+        Path outputRoot = directory.resolve("fresh-build/artifacts");
+        assertFalse(Files.exists(outputRoot));
+        Path first = BenchmarkOutputGuard.createTempDirectory(outputRoot, "comparison-");
+        Path second = BenchmarkOutputGuard.createTempDirectory(outputRoot, "comparison-");
+        assertTrue(Files.isDirectory(first));
+        assertTrue(Files.isDirectory(second));
+        assertEquals(outputRoot, first.getParent());
+        assertEquals(outputRoot, second.getParent());
+        assertNotEquals(first, second);
+    }
+
     @Test void budgetsComeFromImmutableJsonFixturesAndRetainLongPrecision() {
         var config = TestConfig.load("/test-config/ipss.test.plugin.core.json", "BenchmarkOutputGuard");
         assertEquals(BenchmarkOutputGuard.DEFAULT_MIN_FREE_BYTES,

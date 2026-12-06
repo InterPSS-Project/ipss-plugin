@@ -1,0 +1,12 @@
+{
+  "repository": "plugin",
+  "defaultBranch": "master",
+  "verifyRole": "arn:aws:iam::078183419290:role/ipss-plugin-verify",
+  "publishRole": "arn:aws:iam::078183419290:role/ipss-plugin-publish",
+  "verifyRoleArn": "arn:aws:iam::078183419290:role/ipss-plugin-verify",
+  "publishRoleArn": "arn:aws:iam::078183419290:role/ipss-plugin-publish",
+  "allowedRoles": [
+    "arn:aws:iam::078183419290:role/ipss-plugin-verify",
+    "arn:aws:iam::078183419290:role/ipss-plugin-publish"
+  ]
+}

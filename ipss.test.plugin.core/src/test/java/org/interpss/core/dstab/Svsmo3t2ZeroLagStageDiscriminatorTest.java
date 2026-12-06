@@ -15,7 +15,10 @@ public class Svsmo3t2ZeroLagStageDiscriminatorTest extends org.interpss.CorePlug
         var rows=lines.stream().skip(1).map(l->Arrays.stream(l.split(",")).mapToDouble(Double::parseDouble).toArray()).toList();
         int event=-1;for(int i=1;i<rows.size()-1;i++)if(rows.get(i)[0]>.0499&&rows.get(i)[0]<.0501&&rows.get(i)[0]==rows.get(i-1)[0]){event=i;break;}
         assertTrue(event>0);double[] right=rows.get(event),next=rows.get(event+1);double h=.0005;
-        var m=Svsmo3t2DeadbandRelockTest.model(folder);var d=m.getData();assertEquals(0,d.firingTime(),0);assertEquals(0,d.tc1(),0);assertEquals(d.tc2(),d.tb2(),0);
+        var m=Svsmo3t2DeadbandRelockTest.model(folder);
+        // This discriminator deliberately exercises unsampled Heun integration.
+        m.configureFiringIntegration(h, false, false);
+        var d=m.getData();assertEquals(0,d.firingTime(),0);assertEquals(0,d.tc1(),0);assertEquals(d.tc2(),d.tb2(),0);
         double[] initial=new double[6];for(int i=0;i<6;i++)initial[i]=right[names.indexOf("A_STATE_"+i)];
         double schedule=right[names.indexOf("A_VAR_25")],leftVoltage=right[names.indexOf("V_3")],newVoltage=next[names.indexOf("V_3")];
         m.setScheduledVoltage(schedule);m.applyStaggeredState(initial,0,0);m.getDStabBus().setVoltage(new Complex(leftVoltage,0));

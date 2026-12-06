@@ -33,7 +33,7 @@ public class Svsmo3t2MatrixReplayTest extends CorePluginTestSetup {
         Path matrix = configured == null ? Svsmo3t2LimiterSmibTest.referenceRoot() : Path.of(configured);
         var mapper = new ObjectMapper();
         var results = new LinkedHashMap<String, Object>();
-        Path output = Files.createTempDirectory(Path.of("target"), "svsmo3t2-replay-");
+        Path output = org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory( "svsmo3t2-replay-");
         for (var entry : mapper.readTree(matrix.resolve("matrix.json").toFile())) {
             if (!entry.get("repeat").asText().equals("a")) continue;
             String profile = entry.get("profile").asText();
@@ -47,7 +47,7 @@ public class Svsmo3t2MatrixReplayTest extends CorePluginTestSetup {
 
     @Test void overvoltageRecoveryRecordedInputsLocalizeTheControllerResidual() throws Exception {
         Path matrix = Svsmo3t2LimiterSmibTest.referenceRoot();
-        Path output = Files.createTempDirectory(Path.of("target"), "svsmo3t2-recovery-replay-");
+        Path output = org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory( "svsmo3t2-recovery-replay-");
         var result = new LinkedHashMap<String, Object>();
         for (int local : new int[]{0, 1, 2, 4, 8}) {
             String name = "short-overvoltage-block-local-" + local;
@@ -94,6 +94,7 @@ public class Svsmo3t2MatrixReplayTest extends CorePluginTestSetup {
         algorithm.setSimuStepSec(step);
         algorithm.setSimuMethod(DynamicSimuMethod.MODIFIED_EULER);
         algorithm.setSimuOutputHandler(new StateMonitor());
+        Svsmo3t2TestResolution.retainSourceResolution(algorithm);
         assertTrue(algorithm.initialization());
         var bus = net.getDStabBus("Bus3");
         var model = bus.getDynamicBusDeviceList().stream().filter(Svsmo3t2Model.class::isInstance)

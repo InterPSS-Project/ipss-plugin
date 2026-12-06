@@ -43,6 +43,7 @@ import com.interpss.core.aclf.AclfGenCode;
 import com.interpss.core.aclf.AclfNetwork;
 import com.interpss.core.aclf.adj.AclfAdjustControlMode;
 import com.interpss.core.aclf.adj.AclfAdjustControlType;
+import com.interpss.core.aclf.adj.SwitchedShunt;
 import com.interpss.core.aclf.facts.StaticVarCompensator;
 import com.interpss.core.aclf.hvdc.ConverterType;
 import com.interpss.core.aclf.hvdc.HvdcControlMode;
@@ -529,9 +530,12 @@ public class PSSEJsonDirectParser {
             }
         }
 
-        builder.addSwitchedShunt(busId, shuntId, stat == 1,
+        SwitchedShunt switchedShunt = builder.addSwitchedShunt(busId, shuntId, stat == 1,
                 mode, AclfAdjustControlType.RANGE_CONTROL,
                 binit / baseMva, vswhi, vswlo, remoteBusId, rmpct, blocks);
+        if (modsw == 6 && switchedShunt != null) {
+            switchedShunt.setRemoteControlGroupId(getString(row, "rmidnt", "").trim());
+        }
     }
 
     // ==================== Generator ====================

@@ -133,7 +133,7 @@ public class Hyg3StateConformanceTest {
     void bothMethodsRetainCompletePublishedStateAndBoundaryComparisons(boolean staggered, @TempDir Path staged) throws Exception {
         org.interpss.IpssCorePlugin.init(); org.interpss.IpssCorePlugin.configureSparseSolver("java-klu");
         var fixture = new Hyg3ReferenceFixture(staged);
-        Path output = Files.createTempDirectory(Path.of("target"), staggered ? "hyg3-state-staggered-" : "hyg3-state-euler-");
+        Path output = org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory( staggered ? "hyg3-state-staggered-" : "hyg3-state-euler-");
         compare(fixture, staggered, output, manifest -> {
             double duration = manifest.path("settings").path("duration").asDouble();
             return new ComparisonLimits(stateTolerances(staggered, duration), boundaryTolerances(staggered, duration));

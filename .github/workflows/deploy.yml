@@ -1,63 +1,166 @@
-name: Deploy Maven Package
-
-on:
+name: Verify and publish Maven packages
+'on':
   push:
     branches:
-      - master
+    - master
     tags:
-      - "v*"
-
+    - v*
+  workflow_dispatch: null
 permissions:
   contents: read
-  id-token: write
-
+concurrency:
+  group: maven-${{ github.repository }}-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
-  deploy:
+  verify:
     runs-on: ubuntu-latest
-
+    timeout-minutes: 120
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      release_bundle_id: ${{ steps.release-upload.outputs.artifact-id }}
     steps:
-      - uses: actions/checkout@v6
-
-      - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v5
-        with:
-          role-to-assume: arn:aws:iam::078183419290:role/interpss-core-codeartifact-deploy-role
-          aws-region: us-east-1
-
-      - name: Get CodeArtifact token
-        run: |
-          echo "CODEARTIFACT_AUTH_TOKEN=$(aws codeartifact get-authorization-token \
-            --domain ipss \
-            --domain-owner 078183419290 \
-            --region us-east-1 \
-            --query authorizationToken \
-            --output text)" >> "$GITHUB_ENV"
-
-      - name: Set up Java
-        uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: "21"
-
-      - name: Configure Maven settings
-        run: |
-          mkdir -p ~/.m2
-          cat > ~/.m2/settings.xml <<'EOF'
-          <settings>
-            <servers>
-              <server>
-                <id>codeartifact</id>
-                <username>aws</username>
-                <password>${env.CODEARTIFACT_AUTH_TOKEN}</password>
-              </server>
-            </servers>
-          </settings>
-          EOF
-
-      - name: Verify
-        if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
-        run: mvn -B clean verify
-
-      - name: Deploy
-        if: startsWith(github.ref, 'refs/tags/v')
-        run: mvn -B clean deploy
+    - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      with:
+        persist-credentials: false
+    - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+      with:
+        python-version: '3.12'
+    - name: Check credential logging safety
+      shell: bash
+      run: |-
+        python -m pip install --disable-pip-version-check PyYAML==6.0.3
+        python -B tools/check_codeartifact_workflows.py
+        python -B -m unittest discover -s tools -p 'test_codeartifact_workflows.py'
+        python -B -m unittest discover -s tools -p 'test_maven_release.py'
+    - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+      with:
+        distribution: temurin
+        java-version: '21'
+    - name: Configure verify credentials
+      uses: aws-actions/configure-aws-credentials@61815dcd50bd041e203e49132bacad1fd04d2708
+      with:
+        role-to-assume: arn:aws:iam::078183419290:role/ipss-plugin-verify
+        aws-region: us-east-1
+        role-duration-seconds: 3600
+        role-session-name: ci-${{ github.run_id }}-${{ github.run_attempt }}
+    - name: Get CodeArtifact token
+      shell: bash
+      run: |-
+        set +x
+        set +v
+        set -euo pipefail
+        token="$(aws codeartifact get-authorization-token \
+          --domain ipss \
+          --domain-owner 078183419290 \
+          --region us-east-1 \
+          --duration-seconds 0 \
+          --query authorizationToken \
+          --output text)"
+        if [[ -z "$token" || "$token" == None || "$token" =~ [[:space:]] || "$token" == *$'\n'* || "$token" == *$'\r'* ]]; then
+          printf '%s\n' 'CodeArtifact returned an invalid token; value suppressed.' >&2
+          exit 1
+        fi
+        printf '::add-mask::%s\n' "$token"
+        printf 'CODEARTIFACT_AUTH_TOKEN=%s\n' "$token" >> "$GITHUB_ENV"
+        unset token
+    - name: Configure Maven settings
+      run: |
+        mkdir -p ~/.m2
+        cat > ~/.m2/settings.xml <<'EOF'
+        <settings>
+          <servers>
+            <server>
+              <id>codeartifact</id>
+              <username>aws</username>
+              <password>${env.CODEARTIFACT_AUTH_TOKEN}</password>
+            </server>
+            <server><id>codeartifact-snapshots</id><username>aws</username><password>${env.CODEARTIFACT_AUTH_TOKEN}</password></server>
+          </servers>
+        </settings>
+        EOF
+    - name: Verify and install reactor
+      shell: bash
+      run: mvn -B -ntp -Dmaven.source.skip=true clean install
+    - name: Stage verified Maven release
+      if: startsWith(github.ref, 'refs/tags/v')
+      shell: bash
+      run: python -B tools/maven_release.py stage --bundle target/release-bundle --tag "$GITHUB_REF_NAME" --commit
+        "$GITHUB_SHA"
+    - name: Retain verified Maven release
+      id: release-upload
+      if: startsWith(github.ref, 'refs/tags/v')
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: maven-release-${{ github.run_id }}-${{ github.run_attempt }}
+        path: target/release-bundle/
+        if-no-files-found: error
+        retention-days: 3
+  publish:
+    needs: verify
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+    - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      with:
+        persist-credentials: false
+    - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+      with:
+        python-version: '3.12'
+    - name: Check credential logging safety
+      shell: bash
+      run: |-
+        python -m pip install --disable-pip-version-check PyYAML==6.0.3
+        python -B tools/check_codeartifact_workflows.py
+        python -B -m unittest discover -s tools -p 'test_codeartifact_workflows.py'
+        python -B -m unittest discover -s tools -p 'test_maven_release.py'
+    - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+      with:
+        distribution: temurin
+        java-version: '21'
+    - name: Download this run verified artifacts
+      uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      with:
+        artifact-ids: ${{ needs.verify.outputs.release_bundle_id }}
+        path: ${{ runner.temp }}/verified-release
+        merge-multiple: true
+    - name: Validate verified release before credentials
+      shell: bash
+      run: python -B tools/maven_release.py validate --bundle "$RUNNER_TEMP/verified-release" --tag "$GITHUB_REF_NAME"
+        --commit "$GITHUB_SHA"
+    - name: Configure publish credentials
+      uses: aws-actions/configure-aws-credentials@61815dcd50bd041e203e49132bacad1fd04d2708
+      with:
+        role-to-assume: arn:aws:iam::078183419290:role/ipss-plugin-publish
+        aws-region: us-east-1
+        role-duration-seconds: 900
+        role-session-name: ci-${{ github.run_id }}-${{ github.run_attempt }}
+    - name: Get CodeArtifact token
+      shell: bash
+      run: |-
+        set +x
+        set +v
+        set -euo pipefail
+        token="$(aws codeartifact get-authorization-token \
+          --domain ipss \
+          --domain-owner 078183419290 \
+          --region us-east-1 \
+          --duration-seconds 0 \
+          --query authorizationToken \
+          --output text)"
+        if [[ -z "$token" || "$token" == None || "$token" =~ [[:space:]] || "$token" == *$'\n'* || "$token" == *$'\r'* ]]; then
+          printf '%s\n' 'CodeArtifact returned an invalid token; value suppressed.' >&2
+          exit 1
+        fi
+        printf '::add-mask::%s\n' "$token"
+        printf 'CODEARTIFACT_AUTH_TOKEN=%s\n' "$token" >> "$GITHUB_ENV"
+        unset token
+    - name: Publish verified Maven artifacts
+      shell: bash
+      run: python -B tools/maven_release.py publish --bundle "$RUNNER_TEMP/verified-release" --tag "$GITHUB_REF_NAME"
+        --commit "$GITHUB_SHA"

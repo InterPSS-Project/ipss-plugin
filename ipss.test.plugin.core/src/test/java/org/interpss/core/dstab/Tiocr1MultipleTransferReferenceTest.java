@@ -81,7 +81,7 @@ public class Tiocr1MultipleTransferReferenceTest {
                     zip.getInputStream(zip.getEntry("a/"+file)).readAllBytes());
         }
         HspUsageRankedModelTest.setup();
-        Path out=Files.createTempDirectory(Path.of("target"),"tiocr-three-open-");
+        Path out=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("tiocr-three-open-");
         HspUsageRankedModelTest.run("tiocr1-action",false,staggered,false,
                 staged.resolve("network.raw"),staged.resolve("dynamic.dyr"),out);
         var actual=Tiocr1ResetReferenceTest.csv(Files.readAllBytes(out.resolve("tiocr1-action"
@@ -126,7 +126,7 @@ public class Tiocr1MultipleTransferReferenceTest {
             }
         }
         HspUsageRankedModelTest.setup();
-        Path out=Files.createTempDirectory(Path.of("target"),"tiocr-surviving-fourth-");
+        Path out=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("tiocr-surviving-fourth-");
         HspUsageRankedModelTest.run("tiocr1-action",false,staggered,false,
                 staged.resolve("network.raw"),staged.resolve("dynamic.dyr"),out);
         var actual=Tiocr1ResetReferenceTest.csv(Files.readAllBytes(out.resolve("tiocr1-action"
@@ -187,12 +187,12 @@ public class Tiocr1MultipleTransferReferenceTest {
             Files.writeString(staged.resolve("dynamic.dyr"),dyr.replace(third,"1 2 '2' 1 2 '3'"));
         }
         HspUsageRankedModelTest.setup();
-        Path out=Files.createTempDirectory(Path.of("target"),"tiocr-three-transfer-");
+        Path out=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("tiocr-three-transfer-");
         HspUsageRankedModelTest.run("tiocr1-action",false,staggered,false,
                 staged.resolve("network.raw"),staged.resolve("dynamic.dyr"),out);
         var actual=Tiocr1ResetReferenceTest.csv(Files.readAllBytes(out.resolve("tiocr1-action"
                 +(staggered?"-staggered":"")+"-fault.csv")));
-        Path baselineOut=Files.createTempDirectory(Path.of("target"),"tiocr-two-transfer-");
+        Path baselineOut=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("tiocr-two-transfer-");
         HspUsageRankedModelTest.run("tiocr1-action",false,staggered,false,
                 staged.resolve("network.raw"),staged.resolve("dynamic-two.dyr"),baselineOut);
         var baseline=Tiocr1ResetReferenceTest.csv(Files.readAllBytes(baselineOut.resolve("tiocr1-action"
@@ -246,7 +246,7 @@ public class Tiocr1MultipleTransferReferenceTest {
                 Files.write(staged.resolve(file),zip.getInputStream(zip.getEntry(terminal+"/a/"+file)).readAllBytes());
         }
         HspUsageRankedModelTest.setup();
-        Path out=Files.createTempDirectory(Path.of("target"),"tiocr-multiple-"+terminal+"-");
+        Path out=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("tiocr-multiple-"+terminal+"-");
         HspUsageRankedModelTest.run("tiocr1-action",false,staggered,false,staged.resolve("network.raw"),staged.resolve("dynamic.dyr"),out);
         var actual=Tiocr1ResetReferenceTest.csv(Files.readAllBytes(out.resolve("tiocr1-action"+(staggered?"-staggered":"")+"-fault.csv")));
         assertEquals(reference.size(),actual.size(),"All grid rows and event-side duplicates");

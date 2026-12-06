@@ -21,7 +21,7 @@ class PsseDStabSolverTest {
         var network = DStabObjectFactory.createDStabilityNetwork();
         var bus = DStabObjectFactory.createDStabBus("Bus1", network).get();
         bus.setLoadCode(com.interpss.core.aclf.AclfLoadCode.CONST_P);
-        class Motor extends org.interpss.dstab.dynLoad.impl.LD1PACImpl {
+        class Motor extends com.interpss.dstab.dynLoad.impl.LD1PACImpl {
             int preparations;
             @Override public void configureIntegrationStep(double interval) {
                 preparations++;
@@ -30,7 +30,7 @@ class PsseDStabSolverTest {
         }
         var motor = new Motor();
         motor.setDStabBus(bus);
-        motor.setCharacteristicPolicy(org.interpss.dstab.dynLoad.impl.LD1PACImpl.CharacteristicPolicy.LEGACY_COMPOSITE);
+        motor.setCharacteristicPolicy(com.interpss.dstab.dynLoad.impl.LD1PACImpl.CharacteristicPolicy.LEGACY_COMPOSITE);
         motor.setTv(.004); motor.setTf(.004); motor.setTth(.004);
         bus.addDynamicLoadModel(motor);
         if (!bus.getDynamicBusDeviceList().contains(motor)) bus.getDynamicBusDeviceList().add(motor);

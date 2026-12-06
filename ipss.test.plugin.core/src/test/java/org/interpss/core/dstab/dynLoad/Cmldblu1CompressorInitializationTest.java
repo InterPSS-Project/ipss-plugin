@@ -1,5 +1,10 @@
 package org.interpss.core.dstab.dynLoad;
 
+import com.interpss.dstab.dynLoad.impl.Cmldblu1Model;
+import com.interpss.dstab.dynLoad.impl.Cmldznu2Model;
+
+import com.interpss.dstab.dynLoad.impl.LD1PACImpl;
+
 import static org.junit.jupiter.api.Assertions.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
@@ -13,7 +18,7 @@ import org.interpss.IpssCorePlugin;
 import org.interpss.core.dstab.reference.BenchmarkOutputGuard;
 import org.interpss.dstab.algo.DefaultDynamicSimulationSolver;
 import org.interpss.dstab.algo.StaggeredEulerSolver;
-import org.interpss.dstab.dynLoad.Cmldznu2Data;
+import com.interpss.dstab.dynLoad.Cmldznu2Data;
 import org.interpss.dstab.dynLoad.impl.*;
 import org.interpss.fadapter.psse.PSSEMultiFileLoader;
 import org.interpss.test.TestConfig;
@@ -91,7 +96,7 @@ public class Cmldblu1CompressorInitializationTest {
         errors.put("STATE21",motor.getNamedState("TemperatureB")-value(expected,"STATE21"));
         errors.put("VAR141",motor.getNamedState("RunningP0")-value(expected,"VAR141"));
         errors.put("VAR142",motor.getNamedState("RunningQ0")-value(expected,"VAR142"));
-        Path output=Files.createTempDirectory(Path.of("target"),"cmldblu1-compressor-initialization-");
+        Path output=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("cmldblu1-compressor-initialization-");
         try(var writer=BenchmarkOutputGuard.newWriter(output.resolve("comparison.json"),100000)) {
             new GsonBuilder().setPrettyPrinting().create().toJson(Map.of("profile",profileName,"method",shared?"staggered":"modified-euler",
                     "status",zone?"threshold-controls-only-zone-distribution-initialization-incomplete":"legacy-compressor-initialization-gate",

@@ -40,7 +40,7 @@ public class Svsmo3t2MssReplayTest extends CorePluginTestSetup {
     private static Path referenceRoot() throws Exception {
         String configured = CONFIG.string("matrix");
         if (configured != null) return Path.of(configured);
-        Path root = Files.createTempDirectory(Path.of("target"), "svsmo3t2-mss-reference-").toAbsolutePath().normalize();
+        Path root = org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory( "svsmo3t2-mss-reference-").toAbsolutePath().normalize();
         String[][] archives = {{"mss.zip", "f95f32b00bc77a461a2aee39bda99ed63d6dc1fc39ecda869ec5ef126b988c67"},
                 {"mss-reactors.zip", "99bb319112c66e7be8537971d411d000c82a1cd1dcad28b3b406047a5cb89a15"}};
         for (var archive : archives) extract(root, archive[0], archive[1]);
@@ -86,7 +86,7 @@ public class Svsmo3t2MssReplayTest extends CorePluginTestSetup {
         Path matrix = referenceRoot();
         var mapper = new ObjectMapper();
         var results = new LinkedHashMap<String, Object>();
-        Path outputRoot = Files.createTempDirectory(Path.of("target"), singlePrecisionTime ? (staggered ? "svsmo3t2-mss-staggered-single-" : "svsmo3t2-mss-euler-single-")
+        Path outputRoot = org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory( singlePrecisionTime ? (staggered ? "svsmo3t2-mss-staggered-single-" : "svsmo3t2-mss-euler-single-")
                 : staggered ? "svsmo3t2-mss-staggered-" : "svsmo3t2-mss-coupled-");
         for (var entry : entries(mapper, matrix)) {
             if (!entry.get("repeat").asText().equals("a")) continue;
@@ -112,7 +112,8 @@ public class Svsmo3t2MssReplayTest extends CorePluginTestSetup {
             if (singlePrecisionTime && staggered) staggeredSolver.setEndpointTimePrecision(org.interpss.dstab.algo.StaggeredEulerSolver.EndpointTimePrecision.SINGLE);
             algo.setSolver(staggered ? staggeredSolver : new StartRecorder(algo, starts, singlePrecisionTime));
             algo.setSimuOutputHandler(new com.interpss.dstab.cache.StateMonitor());
-            assertTrue(algo.initialization());
+            Svsmo3t2TestResolution.retainSourceResolution(algo);
+        assertTrue(algo.initialization());
             var model = (Svsmo3t2Model) net.getDStabBus("Bus3").getDynamicBusDeviceList().stream()
                     .filter(Svsmo3t2Model.class::isInstance).findFirst().orElseThrow();
             double initialSchedule = model.getScheduledVoltage();
@@ -430,7 +431,7 @@ public class Svsmo3t2MssReplayTest extends CorePluginTestSetup {
             System.out.println("SVSMO3T2 MSS " + profile + " " + result);
         }
         assertEquals(15, results.size(), "The complete independently captured switching matrix is required");
-        Path output = Files.createTempDirectory(Path.of("target"), "svsmo3t2-mss-replay-").resolve("comparison.json");
+        Path output = org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory( "svsmo3t2-mss-replay-").resolve("comparison.json");
         mapper.writerWithDefaultPrettyPrinter().writeValue(output.toFile(), results);
         System.out.println("SVSMO3T2 MSS comparison " + output);
         assertEquals(0, totalMismatches, "Physical statuses must match at every observed endpoint");

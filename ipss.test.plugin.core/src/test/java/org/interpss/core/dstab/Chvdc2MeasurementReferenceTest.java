@@ -57,7 +57,7 @@ public class Chvdc2MeasurementReferenceTest {
         var m=p.prepareControls(equipment.path("9").path("TR").asDouble(),equipment.path("9").path("TAP").asDouble());var first=rows.getFirst();
         input(m,first,constants[28]);m.initialize(first.get("STATE6"),first.get("STATE7"),first.get("time_s"));
         double[] raw=new double[15],check=new double[15],published=new double[15],rate=new double[15],old=new double[15],maximum=new double[4];int[] indices={0,1,10,11};boolean started=false;int duplicates=0;
-        Path out=Files.createTempDirectory(Path.of("target"),"chvdc2-measurement-observation-");
+        Path out=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("chvdc2-measurement-observation-");
         try(var w=BenchmarkOutputGuard.newWriter(out.resolve("comparison.csv"),BenchmarkOutputGuard.estimateCsvBytes(rows.size(),17))) {
             w.write("time_s");for(int k:indices)w.write(",published_"+k+",reference_"+k+",error_"+k+",stored_"+k);w.write("\n");
             for(int n=0;n<rows.size();n++) {
@@ -95,7 +95,7 @@ public class Chvdc2MeasurementReferenceTest {
         var first=rows.getFirst();bind(model,first,constants[28]);model.initialize(first.get("VAR8")*1000+5*first.get("VAR5"),first.get("VAR8")*1000,first.get("time_s"));
         double[] state=new double[15],check=new double[15],boundary=new double[10];double maximum=0,rawMaximum=0,projectionMaximum=0,rawCurrent=first.get("VAR5");int duplicates=0;
         double resistance=5+3/Math.PI*2*(r.path("XC").asDouble()+i.path("XC").asDouble());
-        Path out=Files.createTempDirectory(Path.of("target"),"chvdc2-algebraic-sampling-");
+        Path out=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("chvdc2-algebraic-sampling-");
         try(var w=BenchmarkOutputGuard.newWriter(out.resolve("comparison.csv"),BenchmarkOutputGuard.estimateCsvBytes(rows.size(),8))) {
             w.write("time_s,current_A,reference_A,error_A,raw_angle_current_A,raw_angle_error_A,rectifier_angle_projection_deg,inverter_angle_projection_deg\n");
             for(int n=0;n<rows.size();n++) {

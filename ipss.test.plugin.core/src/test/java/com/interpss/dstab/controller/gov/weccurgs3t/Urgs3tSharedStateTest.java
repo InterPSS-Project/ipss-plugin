@@ -18,7 +18,7 @@ public class Urgs3tSharedStateTest {
     private static volatile double sink;
     @BeforeAll static void setup() { IpssCorePlugin.init(); IpssCorePlugin.configureSparseSolver("java-klu"); }
     static Urgs3tGovernor model(double[] constants) throws Exception {
-        Path out = Files.createTempDirectory(Path.of("target"), "urgs3t-unit-");
+        Path out = org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory( "urgs3t-unit-");
         String machine = Files.readAllLines(CASE.resolve("hyg3u1-1.dyr")).getFirst();
         StringBuilder record = new StringBuilder(machine).append("\n1 'URGS3T' '1' ");
         for (double c : constants) record.append(c).append(' ');

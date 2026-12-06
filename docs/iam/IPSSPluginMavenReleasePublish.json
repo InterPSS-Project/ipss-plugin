@@ -1,0 +1,21 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "PublishOnlyOwnedMavenReleasePackages",
+      "Effect": "Allow",
+      "Action": [
+        "codeartifact:PublishPackageVersion",
+        "codeartifact:PutPackageMetadata"
+      ],
+      "Resource": [
+        "arn:aws:codeartifact:us-east-1:078183419290:package/ipss/maven-release/maven/com.interpss/ipss.plugin",
+        "arn:aws:codeartifact:us-east-1:078183419290:package/ipss/maven-release/maven/com.interpss/ipss.plugin.core",
+        "arn:aws:codeartifact:us-east-1:078183419290:package/ipss/maven-release/maven/com.interpss/ipss.plugin.ecf",
+        "arn:aws:codeartifact:us-east-1:078183419290:package/ipss/maven-release/maven/com.interpss/ipss.plugin.3phase",
+        "arn:aws:codeartifact:us-east-1:078183419290:package/ipss/maven-release/maven/com.interpss/ipss.test.plugin.core",
+        "arn:aws:codeartifact:us-east-1:078183419290:package/ipss/maven-release/maven/com.interpss/ipss.sample"
+      ]
+    }
+  ]
+}

@@ -129,7 +129,7 @@ public class Pss2bReferenceReplayTest {
         IpssCorePlugin.init();
         var refs = new Pss2bReferenceFixture(staged);
         double wrongCoordinatePeak = 0.; int checked = 0;
-        Path replayDirectory=Files.createTempDirectory(Path.of("target"),"pss2b-downstream-replay-");
+        Path replayDirectory=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("pss2b-downstream-replay-");
         for (var entry : refs.matrix()) {
             if (!entry.get("repeat").asText().equals("a")) continue;
             Path root = refs.stage("pss2b-native-" + entry.get("tag").asText());

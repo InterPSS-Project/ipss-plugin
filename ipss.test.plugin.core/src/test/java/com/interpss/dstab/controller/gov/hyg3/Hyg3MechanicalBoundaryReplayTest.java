@@ -17,7 +17,7 @@ public class Hyg3MechanicalBoundaryReplayTest {
         IpssCorePlugin.init();IpssCorePlugin.configureSparseSolver("java-klu");
         var config=TestConfig.load("/test-config/ipss.test.plugin.core.json","Hyg3BypassConformanceTest");
         var fixture=new Hyg3ReferenceFixture(staged,config);
-        var output=Files.createTempDirectory(Path.of("target"),"hyg3-mechanical-boundary-");
+        var output=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("hyg3-mechanical-boundary-");
         var diagnostics=new LinkedHashMap<String,Object>();int profiles=0;
         for(var entry:fixture.matrix()) {
             if(!entry.path("repeat").asText().equals("a")||!entry.path("profile").asText().equals("power-filter-bypass"))continue;

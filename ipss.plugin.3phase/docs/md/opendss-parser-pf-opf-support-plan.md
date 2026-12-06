@@ -1,5 +1,8 @@
 # OpenDSS Parser, Power Flow, and DistOPF Support Plan
 
+> Historical design record, superseded by the current distribution OPF migration in `ipss-optimization/docs/dist-opf-migration-plan.md` and its execution record. DistOPF formulation and execution now belong to `ipss.optimization.algo`; network integration belongs to `ipss.optimization.plugin`. The active implementation uses HiGHS exclusively, with native selection first and command fallback. Legacy solver names, defaults and Plugin factory APIs below describe the retired implementation.
+
+
 ## Goal
 
 Extend the InterPSS 3-phase OpenDSS import path so the OpenDSS cases packaged

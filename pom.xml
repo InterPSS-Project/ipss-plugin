@@ -6,8 +6,9 @@
     <modelVersion>4.0.0</modelVersion>
 
     <properties>
-        <revision>1.5.4-SNAPSHOT</revision>
-        <ipss.core.version>1.5.4-SNAPSHOT</ipss.core.version>
+        <maven.source.skip>true</maven.source.skip>
+        <revision>1.6.2</revision>
+        <ipss.core.version>1.6.2</ipss.core.version>
         <maven.compiler.source>21</maven.compiler.source>
         <maven.compiler.target>21</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -51,13 +52,13 @@
         </dependency>
 
 
-        <!-- Direct Colt use in DistOpfConstraintFactory (transitive via ipss.plugin.core) -->
+        <!-- Colt matrix types are used by the transmission OPF integration. -->
         <dependency>
             <groupId>colt</groupId>
             <artifactId>colt</artifactId>
             <version>1.2.0</version>
         </dependency>
-        <!-- Direct ojalgo use in OjAlgoDistOpfSolver (transitive via ipss.plugin.core) -->
+        <!-- ojAlgo supports Core generation-state optimization; DistOPF uses HiGHS in Optimization. -->
         <dependency>
             <groupId>org.ojalgo</groupId>
             <artifactId>ojalgo</artifactId>

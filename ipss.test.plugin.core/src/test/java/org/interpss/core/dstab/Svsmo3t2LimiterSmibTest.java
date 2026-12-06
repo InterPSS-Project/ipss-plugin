@@ -40,7 +40,7 @@ public class Svsmo3t2LimiterSmibTest extends CorePluginTestSetup {
 
     @Test void blockingBoundaryAndRatingOnsetFollowTheIndependentReference() throws Exception {
         Path matrix = referenceRoot();
-        Path output = Files.createTempDirectory(Path.of("target"), "svsmo3t2-limiter-accepted-");
+        Path output = org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory( "svsmo3t2-limiter-accepted-");
         var results = new LinkedHashMap<String, Object>();
         for (String profile : new String[]{"undervoltage-block", "short-rating"})
             for (boolean staggered : new boolean[]{false, true}) {
@@ -54,7 +54,7 @@ public class Svsmo3t2LimiterSmibTest extends CorePluginTestSetup {
 
     @Test void completeDefiniteAndThermalRatingProfilesPassBothMethods() throws Exception {
         Path matrix = referenceRoot();
-        Path output = Files.createTempDirectory(Path.of("target"), "svsmo3t2-rating-accepted-");
+        Path output = org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory( "svsmo3t2-rating-accepted-");
         var results = new LinkedHashMap<String, Object>();
         for (String profile : new String[]{"short-rating", "thermal-active", "short-rating-no-ov", "thermal-no-ov",
                 "short-rating-wide-ov", "short-rating-narrow-ov", "short-rating-high-multiplier", "thermal-active-half"})
@@ -68,7 +68,7 @@ public class Svsmo3t2LimiterSmibTest extends CorePluginTestSetup {
 
     @Test void tripCommandAndNetworkRemovalFollowIndependentLifecycleUnderBothMethods() throws Exception {
         Path matrix = referenceRoot();
-        Path output = Files.createTempDirectory(Path.of("target"), "svsmo3t2-trip-accepted-");
+        Path output = org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory( "svsmo3t2-trip-accepted-");
         var results = new LinkedHashMap<String, Object>();
         for (String profile : new String[]{"overvoltage-trip-mild", "overvoltage-trip-mild-half",
                 "overvoltage-no-trip", "overvoltage-trip-rebuild", "overvoltage-no-trip-rebuild"})
@@ -82,7 +82,7 @@ public class Svsmo3t2LimiterSmibTest extends CorePluginTestSetup {
 
     @Test void directionalBlockingRecoveryMatchesEveryPhysicalOutputStatus() throws Exception {
         Path matrix = referenceRoot();
-        Path output = Files.createTempDirectory(Path.of("target"), "svsmo3t2-recovery-lifecycle-");
+        Path output = org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory( "svsmo3t2-recovery-lifecycle-");
         var results = new LinkedHashMap<String, Object>();
         for (String profile : new String[]{"short-block", "short-block-zero-delay", "short-block-sensor-bypass",
                 "long-block-sensed", "short-overvoltage-block", "short-overvoltage-zero-delay"})
@@ -96,7 +96,7 @@ public class Svsmo3t2LimiterSmibTest extends CorePluginTestSetup {
 
     @Test void explicitEndpointClockPreservesHalfStepRecovery() throws Exception {
         Path matrix = referenceRoot();
-        Path output = Files.createTempDirectory(Path.of("target"), "svsmo3t2-recovery-clock-");
+        Path output = org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory( "svsmo3t2-recovery-clock-");
         var results = new LinkedHashMap<String, Object>();
         results.put("modified-double", compare(matrix.resolve("short-overvoltage-block-half"),
                 output.resolve("modified-double.csv"), false, "diagnostic"));
@@ -109,7 +109,7 @@ public class Svsmo3t2LimiterSmibTest extends CorePluginTestSetup {
     @Test @Tag("extended") void compareBothMethodsWithoutDroppingLimiterOrEventSamples() throws Exception {
         var mapper = new ObjectMapper();
         Path matrix = referenceRoot();
-        Path output = Files.createTempDirectory(Path.of("target"), "svsmo3t2-limiter-coupled-");
+        Path output = org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory( "svsmo3t2-limiter-coupled-");
         var results = new LinkedHashMap<String, Object>();
         String selected = CONFIG.string("profile");
         var entries = (com.fasterxml.jackson.databind.node.ArrayNode) mapper.readTree(matrix.resolve("matrix.json").toFile());
@@ -134,7 +134,7 @@ public class Svsmo3t2LimiterSmibTest extends CorePluginTestSetup {
     static Path referenceRoot() throws Exception {
         String configured = CONFIG.string("matrix");
         if (configured != null) return Path.of(configured);
-        Path root = Files.createTempDirectory(Path.of("target"), "svsmo3t2-limiter-reference-").toAbsolutePath().normalize();
+        Path root = org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory( "svsmo3t2-limiter-reference-").toAbsolutePath().normalize();
         extract(root, "limiters.zip", "2f8edde0aff5b9699cbd0f3cf88aa908a5b584c2154f9b70bf55e332bd12bf28");
         extract(root, "ratings.zip", "49c580c091258ea4b208c65dd7d5ff3ba80864a9c07f2c7ec43ca56045a0a741");
         extract(root, "trips.zip", "866afbf13b6782f609d6a6f65b708f5b0f9a2fb6975bb1ac71239e3af5df580d");
@@ -203,6 +203,7 @@ public class Svsmo3t2LimiterSmibTest extends CorePluginTestSetup {
         algorithm.setSolver(staggered ? staggeredSolver : new Recorder(algorithm, starts));
         // Samples after each step hold the pre-event side at an event tick.
         var left = EventLeftLimits.capture(algorithm, step, () -> frame(algorithm));
+        Svsmo3t2TestResolution.retainSourceResolution(algorithm);
         assertTrue(algorithm.initialization());
         var model = model(algorithm);
         double schedule = model.getScheduledVoltage();

@@ -109,6 +109,8 @@ public class Svsmo3t2DeadbandRelockTest extends CorePluginTestSetup {
         Path root=reference().resolve("enabled-a");
         for(boolean shared:List.of(false,true)) {
             var model=model(root);
+            // Exercise the explicit unsampled Heun contract independently.
+            model.configureFiringIntegration(H, false, false);
             model.setScheduledVoltage(1.02);model.completeStaggeredStep(H);
             model.setScheduledVoltage(1.0);
             double[] x={1,.3,.48,0,0,.008};model.applyStaggeredState(x,0,H);
@@ -169,9 +171,12 @@ public class Svsmo3t2DeadbandRelockTest extends CorePluginTestSetup {
         shared.applyStaggeredState(x,0,0);assertEquals(x[2]+.14,numerical(shared)[2],2e-7);
     }
     private static double[] numerical(Svsmo3t2Model m){double[] x=new double[6];m.readStaggeredState(x,0);return x;}
-    static Svsmo3t2Model model(Path root)throws Exception {
+    static Svsmo3t2Model model(Path root)throws Exception { return model(root, 1); }
+    static Svsmo3t2Model model(Path root, int steps)throws Exception {
         var c=new PSSEMultiFileLoader().loadDStab(root.resolve("smib.raw").toString(),root.resolve("smib.dyr").toString());
         var a=c.getDynSimuAlgorithm();
+        for(var bus:a.getNetwork().getBusList()) for(var device:bus.getDynamicBusDeviceList())
+            if(device instanceof Svsmo3t2Model model) model.setLocalStepCount(steps);
         // The recorded fixture and the manual stages below use this same physical interval.
         a.setSimuStepSec(H);
         a.getAclfAlgorithm().getLfAdjAlgo().setLocalContinuousSvcAsPv(true);
@@ -186,7 +191,7 @@ public class Svsmo3t2DeadbandRelockTest extends CorePluginTestSetup {
     static Path reference()throws Exception {
         byte[] bytes;try(var in=Svsmo3t2DeadbandRelockTest.class.getResourceAsStream("/dynamic-models/svsmo3t2/deadband-relock.zip")){assertNotNull(in);bytes=in.readAllBytes();}
         assertEquals("b11a6d7d8b8ff49808e8091a8414723688815aab261fb9eefa543f62965a815b",HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes)));
-        Path root=Files.createTempDirectory(Path.of("target"),"svs-deadband-reference-").toAbsolutePath();
+        Path root=org.interpss.core.dstab.reference.BenchmarkOutputGuard.createTempDirectory("svs-deadband-reference-").toAbsolutePath();
         try(var z=new ZipInputStream(new java.io.ByteArrayInputStream(bytes))){java.util.zip.ZipEntry e;while((e=z.getNextEntry())!=null){Path p=root.resolve(e.getName()).normalize();assertTrue(p.startsWith(root));Files.createDirectories(p.getParent());Files.copy(z,p);}}
         return root;
     }
