@@ -10,6 +10,7 @@ import com.interpss.dstab.mach.Machine;
 import com.interpss.dstab.controller.gov.ggov1.PsseGgov1Governor;
 import com.interpss.dstab.controller.gov.hygov.PsseHygovGovernor;
 import com.interpss.dstab.controller.gov.tgov1.PsseTGov1SteamTurGovernor;
+import com.interpss.dstab.controller.gov.tgov1.Tgov1Models;
 import com.interpss.dstab.controller.gov.ieeehydro1981type3.Ieee1981Type3HydroGovernor;
 import com.interpss.dstab.controller.gov.weccwshygp.WshygpGovernor;
 import com.interpss.dstab.controller.gov.weccwsieg1.Wsieg1Governor;
@@ -142,6 +143,8 @@ public final class PsseGovernorBsgProcessor {
                 java.util.function.DoubleConsumer setter;
                 if(owner.getClass()==PsseTGov1SteamTurGovernor.class&&"TGOV1".equals(model)) {
                     var g=(PsseTGov1SteamTurGovernor)owner;position=g.getValvePosition();old=g.vmax;setter=g::applyInitialUpperTravelLimit;
+                } else if(owner instanceof Tgov1Models.Controller g&&"TGOV1".equals(model)) {
+                    position=g.getValvePosition();old=g.vmax;setter=g::applyInitialUpperTravelLimit;
                 } else if(owner.getClass()==PsseGgov1Governor.class&&"GGOV1".equals(model)) {
                     var g=(PsseGgov1Governor)owner;position=g.getValveStroke();old=g.getEffectiveVmax();setter=g::applyInitialUpperTravelLimit;
                 } else if(owner.getClass()==PsseHygovGovernor.class&&"HYGOV".equals(model)) {

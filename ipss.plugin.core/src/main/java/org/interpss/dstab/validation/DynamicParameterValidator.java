@@ -16,6 +16,7 @@ import com.interpss.dstab.controller.exc.ieee1981st1.IEEE1981ST1ExciterData;
 import com.interpss.dstab.controller.exc.ieee1981st1.Ieee1981St1Models;
 import com.interpss.dstab.controller.pss.ieee1992pss2a.Ieee1992PSS2AStabilizer;
 import com.interpss.dstab.controller.gov.tgov1.PsseTGov1SteamTurGovernor;
+import com.interpss.dstab.controller.gov.tgov1.Tgov1Models;
 import com.interpss.dstab.controller.gov.hygov.PsseHygovGovernor;
 import com.interpss.dstab.controller.gov.ggov1.PsseGgov1Governor;
 import com.interpss.dstab.controller.exc.ieee2005st4b.IEEE2005ST4BExciter;
@@ -115,7 +116,7 @@ public final class DynamicParameterValidator {
                     boolean st1=isSt1(controller);
                     int count=st1 ? st1Substeps.applyAsInt(m) : 1;
                     if(count<1||count>128)throw new IllegalArgumentException("Local validation substeps must be between 1 and 128");
-                    var model=controller instanceof Ieee1981St1Models.Controller?IEEE1981ST1Exciter.class.getSimpleName():controller instanceof TcdrModels.Controller?IeeeSteamTCDRGovernor.class.getSimpleName():controller instanceof IeesgoModels.Controller?PsseIEESGOSteamTurGovernor.class.getSimpleName():controller.getClass().getSimpleName();
+                    var model=controller instanceof Ieee1981St1Models.Controller?IEEE1981ST1Exciter.class.getSimpleName():controller instanceof TcdrModels.Controller?IeeeSteamTCDRGovernor.class.getSimpleName():controller instanceof IeesgoModels.Controller?PsseIEESGOSteamTurGovernor.class.getSimpleName():controller instanceof Tgov1Models.Controller?PsseTGov1SteamTurGovernor.class.getSimpleName():controller.getClass().getSimpleName();
                     var c=new Check(issues,m.getId(),model,networkStep/count,minimumTimeStepMultiple,active&&controller.isActive());
                     boolean supported=c.controller(controller);
                     (supported?checked:uncovered).merge(c.model,1,Integer::sum);
@@ -350,8 +351,8 @@ public final class DynamicParameterValidator {
                 add(Severity.INFO,"initialization policy",h,"Existing model may adjust time constants and output limits during initialization; this report inspects imported values and makes no changes.");
                 return true;
             }
-            if(controller instanceof PsseTGov1SteamTurGovernor c) {
-                var d=c.getData();finiteData(d);positive("R",d.getR(),false);
+            if(controller instanceof PsseTGov1SteamTurGovernor || controller instanceof Tgov1Models.Controller) {
+                var d=controller instanceof PsseTGov1SteamTurGovernor c?c.getData():((Tgov1Models.Controller)controller).getData();finiteData(d);positive("R",d.getR(),false);
                 time("T1",d.getT1(),true);leadLag("T2",d.getT2(),"T3",d.getT3());limits("V",d.getvMin(),d.getvMax());return true;
             }
             if(controller instanceof PsseHygovGovernor c) {
