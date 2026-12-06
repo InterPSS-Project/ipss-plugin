@@ -1,5 +1,6 @@
 package org.interpss.threePhase.dataParser.opendss;
 
+import com.interpss.core.threephase.qsts.PvPowerCalculator;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -125,41 +126,20 @@ public class OpenDSSPVSystemParser {
 	}
 
 	private InverterCapabilityData inverterCapabilityData(double kva, double availableActivePowerKw,
-			double pctCutIn, double pctCutOut, double kvarMax, double kvarMaxAbs) {
-		double maxQ = kvarMax;
-		double minQ = Double.isFinite(kvarMaxAbs) ? -kvarMaxAbs : Double.NaN;
-		double qLimit = Double.NaN;
-		if(kva > 0.0 && Double.isFinite(availableActivePowerKw)) {
-			qLimit = Math.sqrt(Math.max(0.0, kva * kva - availableActivePowerKw * availableActivePowerKw));
-		}
-		if(!Double.isFinite(maxQ)) {
-			maxQ = qLimit;
-		}
-		if(!Double.isFinite(minQ)) {
-			minQ = Double.isFinite(qLimit) ? -qLimit : Double.NaN;
-		}
-		return new InverterCapabilityData(kva, availableActivePowerKw,
-				minQ, maxQ, kva * pctCutIn / 100.0, kva * pctCutOut / 100.0, true);
-	}
+            double pctCutIn, double pctCutOut, double kvarMax, double kvarMaxAbs) {
+        return PvPowerCalculator.capability(kva, availableActivePowerKw, pctCutIn, pctCutOut, kvarMax, kvarMaxAbs);
+    }
 
 	private double availableActivePowerKw(double pmpp, double irradiance, double pctPmpp,
-			double temperature, double kva, String efficiencyCurve, String pvsTCurve) {
-		if(pmpp <= 0.0) {
-			return Double.NaN;
-		}
-		double panelPowerKw = pmpp * irradiance * pctPmpp / 100.0
-				* curveValue(pvsTCurve, temperature, 1.0);
-		double puPower = kva > 0.0 ? panelPowerKw / kva : panelPowerKw / pmpp;
-		return panelPowerKw * curveValue(efficiencyCurve, puPower, 1.0);
-	}
+            double temperature, double kva, String efficiencyCurve, String pvsTCurve) {
+        return PvPowerCalculator.availableActivePowerKw(pmpp, irradiance, pctPmpp, temperature, kva,
+                controlCurve(efficiencyCurve), controlCurve(pvsTCurve));
+    }
 
-	private double curveValue(String curveId, double x, double defaultValue) {
-		if(curveId == null || curveId.trim().isEmpty()) {
-			return defaultValue;
-		}
-		QstsControlCurve curve = dataParser.getTimeSeriesData().getControlCurve(curveId);
-		return curve == null ? defaultValue : curve.evaluate(x);
-	}
+	private QstsControlCurve controlCurve(String curveId) {
+        return curveId == null || curveId.trim().isEmpty() ? null
+                : dataParser.getTimeSeriesData().getControlCurve(curveId);
+    }
 
 	private static double parseKvar(Map<String, String> properties, double kw, double kva) {
 		if(properties.containsKey("kvar")) {

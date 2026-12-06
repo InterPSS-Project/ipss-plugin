@@ -1,5 +1,6 @@
 package org.interpss.threePhase.dataParser.opendss;
 
+import com.interpss.core.threephase.line.PhaseLineMatrixReduction;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -233,8 +234,8 @@ public class OpenDSSLineParser {
 		else if(phaseNum==1){
 			if(config != null && config.isKronReductionEnabled() && config.getNeutralConductor() > 0
 					&& config.getNphases() > 1) {
-				zabc = singlePhaseServiceLoopMatrix(zabc, config.getNeutralConductor(),
-						config.getKronReductionCount(), fromBusPhases);
+				zabc = PhaseLineMatrixReduction.singlePhaseServiceLoop(zabc, config.getNeutralConductor(),
+                        config.getKronReductionCount(), Integer.parseInt(fromBusPhases));
 				yshuntabc = singlePhaseMatrix(yshuntabc, Integer.valueOf(fromBusPhases));
 			}
 			else
@@ -540,64 +541,6 @@ public class OpenDSSLineParser {
 		else {
 			throw new Error("phase index not supported: row=" + row + ", col=" + col);
 		}
-	}
-
-	private static Complex3x3 singlePhaseServiceLoopMatrix(Complex3x3 source, int neutralConductor,
-			int kronReductionCount, String busPhase) {
-		Complex[][] reduced = toArray(source, 3);
-		for(int i = 0; i < kronReductionCount && reduced.length > 1; i++) {
-			int neutral = Math.min(neutralConductor - 1, reduced.length - 1);
-			reduced = kronReduce(reduced, neutral);
-		}
-		Complex loopImpedance = reduced[0][0];
-		Complex3x3 loopMatrix = new Complex3x3();
-		int systemPhase = Integer.valueOf(busPhase);
-		if(systemPhase == 1) {
-			loopMatrix.aa = loopImpedance;
-		}
-		else if(systemPhase == 2) {
-			loopMatrix.bb = loopImpedance;
-		}
-		else if(systemPhase == 3) {
-			loopMatrix.cc = loopImpedance;
-		}
-		else {
-			throw new Error("phase arrangement not support yet : " + busPhase);
-		}
-		return loopMatrix;
-	}
-
-	private static Complex[][] kronReduce(Complex[][] source, int neutral) {
-		int n = source.length;
-		Complex[][] reduced = new Complex[n - 1][n - 1];
-		Complex neutralSelfInv = new Complex(1.0).divide(source[neutral][neutral]);
-		int outRow = 0;
-		for(int row = 0; row < n; row++) {
-			if(row == neutral) {
-				continue;
-			}
-			int outCol = 0;
-			for(int col = 0; col < n; col++) {
-				if(col == neutral) {
-					continue;
-				}
-				reduced[outRow][outCol] = source[row][col]
-						.subtract(source[row][neutral].multiply(neutralSelfInv).multiply(source[neutral][col]));
-				outCol++;
-			}
-			outRow++;
-		}
-		return reduced;
-	}
-
-	private static Complex[][] toArray(Complex3x3 source, int dimension) {
-		Complex[][] values = new Complex[dimension][dimension];
-		for(int row = 0; row < dimension; row++) {
-			for(int col = 0; col < dimension; col++) {
-				values[row][col] = matrixValue(source, row, col);
-			}
-		}
-		return values;
 	}
 
 	private static Complex3x3 multiPhaseDiagonalFromSinglePhase(Complex phaseValue, String busPhases) {

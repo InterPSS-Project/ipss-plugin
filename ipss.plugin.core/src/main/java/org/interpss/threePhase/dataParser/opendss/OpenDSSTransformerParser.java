@@ -366,7 +366,7 @@ public class OpenDSSTransformerParser {
 
 	private static void addSecondaryNoLoadAdmittance(IBranch3Phase branch3P, double kv, double kva,
 			double imagPercent, double noLoadLossPercent) {
-		Complex admittance = noLoadAdmittance(kv, kva, imagPercent, noLoadLossPercent);
+		Complex admittance = ThreeWindingTransformerAdmittance.noLoadAdmittanceSiemens(kv, kva, imagPercent, noLoadLossPercent);
 		if(admittance.equals(Complex.ZERO)) {
 			return;
 		}
@@ -899,24 +899,10 @@ public boolean parseTransformerDataOneLine(String xfrStr) throws InterpssExcepti
 			}
 		}
 		if (nodes.size() < 2) throw new IllegalArgumentException("Transformer requires at least two distinct buses: " + id);
-		Complex[][] windingY = centerTappedWindingAdmittance(effectiveKv, kva[0], commonR, x12, x13, x23);
-		Complex3x3[][] blocks = new Complex3x3[nodes.size()][nodes.size()];
-		for (int i = 0; i < nodes.size(); i++) for (int j = 0; j < nodes.size(); j++) blocks[i][j] = new Complex3x3();
-		for (int i = 0; i < 3; i++) for (int j = 0; j < 3; j++)
-			for (int a = 0; a < 3; a++) for (int b = 0; b < 3; b++) {
-				double coefficient = 0;
-				for (int p = 0; p < phases; p++) coefficient += connection[i][p][a] * connection[j][p][b];
-				var block = blocks[group[i]][group[j]];
-				setPhaseValue(block, a, b, getPhaseValue(block, a, b).add(windingY[i][j].multiply(coefficient)));
-			}
-		// OpenDSS places the excitation branch on winding two, on winding-one's kVA base.
-		Complex ym = noLoadAdmittance(effectiveKv[1], kva[0], imag, loss);
-		for (int a = 0; a < 3; a++) for (int b = 0; b < 3; b++) {
-			double coefficient = 0;
-			for (int p = 0; p < phases; p++) coefficient += connection[1][p][a] * connection[1][p][b];
-			var block = blocks[group[1]][group[1]];
-			setPhaseValue(block, a, b, getPhaseValue(block, a, b).add(ym.multiply(coefficient)));
-		}
+		Complex[][] windingY = ThreeWindingTransformerAdmittance.windingAdmittanceSiemens(effectiveKv, kva[0], commonR, x12, x13, x23);
+        Complex3x3[][] blocks = ThreeWindingTransformerAdmittance.terminalBlocks(windingY,
+                connection, group, phases, nodes.size(),
+                ThreeWindingTransformerAdmittance.noLoadAdmittanceSiemens(effectiveKv[1], kva[0], imag, loss), 1);
 		for (int a = 0; a < nodes.size(); a++) for (int b = a + 1; b < nodes.size(); b++) {
 			int i = 0, j = 0;
 			while (group[i] != a) i++;
@@ -938,31 +924,6 @@ public boolean parseTransformerDataOneLine(String xfrStr) throws InterpssExcepti
 				dataParser.registerBranchPowerTerminal(branch, phaseIndex(nonGroundNode(terminals[w])), w + 1);
 		}
 		return true;
-	}
-
-	private static Complex[][] centerTappedWindingAdmittance(double[] kvs, double kvaBase,
-			double[] rPercents, double xhl, double xht, double xlt) {
-		Complex z12 = new Complex((rPercents[0] + rPercents[1])/100.0, xhl/100.0);
-		Complex z13 = new Complex((rPercents[0] + rPercents[2])/100.0, xht/100.0);
-		Complex z23 = new Complex((rPercents[1] + rPercents[2])/100.0, xlt/100.0);
-		Complex[][] ypu = ThreeWindingTransformerAdmittance.perUnit(z12, z13, z23);
-		double mvaBase = kvaBase/1000.0;
-		for(int i = 0; i < 3; i++) {
-			for(int j = 0; j < 3; j++) {
-				ypu[i][j] = ypu[i][j].multiply(mvaBase/(kvs[i]*kvs[j]));
-			}
-		}
-		return ypu;
-	}
-
-	private static Complex noLoadAdmittance(double kv, double kva, double imagPercent, double noLoadLossPercent) {
-		if(kv <= 0.0 || kva <= 0.0 || (imagPercent == 0.0 && noLoadLossPercent == 0.0)) {
-			return Complex.ZERO;
-		}
-		double conductancePu = noLoadLossPercent/100.0;
-		double susceptancePu = imagPercent/100.0;
-		Complex admittancePu = new Complex(conductancePu, -susceptancePu);
-		return admittancePu.multiply((kva/1000.0)/(kv*kv));
 	}
 
 	private static String nonGroundNode(TerminalBus terminal) {
@@ -991,30 +952,6 @@ public boolean parseTransformerDataOneLine(String xfrStr) throws InterpssExcepti
 		int phase = Integer.parseInt(node) - 1;
 		if (phase < 0 || phase > 2) throw new IllegalArgumentException("Phase node must be 1, 2 or 3: " + node);
 		return phase;
-	}
-
-	private static Complex getPhaseValue(Complex3x3 matrix, int row, int col) {
-		if(row == 0 && col == 0) return matrix.aa;
-		if(row == 0 && col == 1) return matrix.ab;
-		if(row == 0 && col == 2) return matrix.ac;
-		if(row == 1 && col == 0) return matrix.ba;
-		if(row == 1 && col == 1) return matrix.bb;
-		if(row == 1 && col == 2) return matrix.bc;
-		if(row == 2 && col == 0) return matrix.ca;
-		if(row == 2 && col == 1) return matrix.cb;
-		return matrix.cc;
-	}
-
-	private static void setPhaseValue(Complex3x3 matrix, int row, int col, Complex value) {
-		if(row == 0 && col == 0) matrix.aa = value;
-		else if(row == 0 && col == 1) matrix.ab = value;
-		else if(row == 0 && col == 2) matrix.ac = value;
-		else if(row == 1 && col == 0) matrix.ba = value;
-		else if(row == 1 && col == 1) matrix.bb = value;
-		else if(row == 1 && col == 2) matrix.bc = value;
-		else if(row == 2 && col == 0) matrix.ca = value;
-		else if(row == 2 && col == 1) matrix.cb = value;
-		else matrix.cc = value;
 	}
 
 	private static String normalizeInlineRpnDivisions(String value) {

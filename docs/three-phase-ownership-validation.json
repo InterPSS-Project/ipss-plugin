@@ -1,0 +1,112 @@
+{
+  "date": "2026-12-06",
+  "java": "21",
+  "validation": "full Maven reactor verify followed by a focused final-source install, offline cached dependencies",
+  "buildSuccessful": true,
+  "fullReactor": {
+    "testCounts": {
+      "tests": 5984,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 726
+    },
+    "testSuites": 1054,
+    "modules": {
+      "ipss.plugin.core": {
+        "tests": 292,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 5
+      },
+      "ipss.plugin.ecf": {
+        "tests": 19,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "ipss.test.plugin.core": {
+        "tests": 5673,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 721
+      }
+    }
+  },
+  "finalSourceFocusedRegression": {
+    "reason": "Recompile the reviewed adapter source and verify legacy radius-normalization order after the full reactor run.",
+    "testCounts": {
+      "tests": 129,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 27
+    },
+    "suites": {
+      "CimDistributionExtensionsTest": {
+        "tests": 36,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "CimDistributionNumericalTest": {
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "OpenDssGeometryCoreBoundaryTest": {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "OpenDSSInlineMatrixRegressionTest": {
+        "tests": 16,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "OpenDssPVSystemMetadataTest": {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "OpenDSSQstsAdapterTest": {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "OpenDssParserPowerFlowComparisonTest": {
+        "tests": 58,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 27
+      },
+      "ThreePhaseArtifactOwnershipTest": {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    }
+  },
+  "testVersions": {
+    "coreAndPlugin": "1.6.3-ownership-SNAPSHOT",
+    "optimization": "0.7.1-ownership-SNAPSHOT"
+  },
+  "baseCommit": "7b783cd751d4496b25654e831249cb2320896d89",
+  "relatedCommits": {
+    "core": "7390ea006",
+    "optimization": "14a84518"
+  },
+  "newExclusionsOrToleranceChanges": false,
+  "emptyCompatibilityJarVerified": true,
+  "relocatedFixtureContentsUnchanged": true,
+  "distributionOpfContractsRemovedFromPlugin": 18,
+  "credentialWorkflowGuard": "passed",
+  "credentialWorkflowRegressionTests": 23,
+  "mavenReleaseRegressionTests": 13,
+  "testIdentityAuditRegressionTests": 4,
+  "neutralLanguageGuard": "passed"
+}

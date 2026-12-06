@@ -1,5 +1,6 @@
 package org.interpss.threePhase.dataParser.opendss.timeseries;
 
+import com.interpss.core.threephase.qsts.PvPowerCalculator;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -204,19 +205,10 @@ public class OpenDSSTimeSeriesData {
 	}
 
 	private double availablePvPowerKw(OpenDSSGeneratorModel model, double irradiance, double temperature) {
-		if(model.getPmpp() <= 0.0) {
-			return Double.NaN;
-		}
-		double panelPowerKw = model.getPmpp() * irradiance * model.getPctPmpp() / 100.0
-				* curveValue(model.getPvsTCurveId(), temperature, 1.0);
-		double puPower = model.getKva() > 0.0 ? panelPowerKw / model.getKva() : panelPowerKw / model.getPmpp();
-		return panelPowerKw * curveValue(model.getEfficiencyCurveId(), puPower, 1.0);
-	}
-
-	private double curveValue(String curveId, double x, double defaultValue) {
-		QstsControlCurve curve = getControlCurve(curveId);
-		return curve == null ? defaultValue : curve.evaluate(x);
-	}
+        return PvPowerCalculator.availableActivePowerKw(model.getPmpp(), irradiance, model.getPctPmpp(),
+                temperature, model.getKva(), getControlCurve(model.getEfficiencyCurveId()),
+                getControlCurve(model.getPvsTCurveId()));
+    }
 
 	private static String normalize(String id) {
 		return id == null ? "" : id.trim().toLowerCase(Locale.ROOT);

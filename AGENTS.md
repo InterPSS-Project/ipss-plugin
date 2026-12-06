@@ -60,9 +60,10 @@ ieee-odm (external) ─────┘
 Package names remain unchanged after consolidation. See `docs/three-phase-module-consolidation.md`.
 
 - `org.interpss.threePhase.dataParser.opendss` — OpenDSS file parser: `OpenDSSDataParser` as entry point, device-specific parsers (`OpenDSSLineParser`, `OpenDSSTransformerParser`, `OpenDSSLoadParser`, `OpenDSSRegulatorParser`, `OpenDSSCapacitorParser`)
-- `org.interpss.threePhase.opf.dist` — Transitional distribution OPF options, result data and snapshot DTOs. Formulation/execution belongs to `ipss.optimization.algo`; network integration and `DistOpfObjectFactory` belong to `ipss.optimization.plugin`. Distribution OPF uses HiGHS exclusively.
+- `org.interpss.threePhase.opf.dist` — Distribution OPF API, options, snapshots and result DTOs now provided by `ipss.optimization.algo`, alongside formulation/execution. Network integration and `DistOpfObjectFactory` belong to `ipss.optimization.plugin`. Plugin does not provide these classes or depend on Optimization. Distribution OPF uses HiGHS exclusively.
 - `org.interpss.threePhase.powerflow` — Retained output integration; physical PF algorithms and controls now belong to Core `com.interpss.core.threephase.powerflow`.
 - `com.interpss.core.threephase` / `com.interpss.dstab.threephase` (Core) — Static phase contracts and dynamic phase objects/models. Shared static/dynamic multi-network operations belong to `com.interpss.core.multinet`.
+- Core also owns overhead-line constants, neutral reduction, transformer terminal-admittance products and shared PV power/capability calculations. Format adapters delegate to those APIs and retain parsing/default/identifier policy.
 
 ### Key Design Patterns
 

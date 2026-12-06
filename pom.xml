@@ -7,8 +7,8 @@
 
     <properties>
         <maven.source.skip>true</maven.source.skip>
-        <revision>1.6.2</revision>
-        <ipss.core.version>1.6.2</ipss.core.version>
+        <revision>1.6.3-SNAPSHOT</revision>
+        <ipss.core.version>1.6.3-SNAPSHOT</ipss.core.version>
         <maven.compiler.source>21</maven.compiler.source>
         <maven.compiler.target>21</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -125,6 +125,13 @@
     </profiles>
 
   <repositories>
+    <repository>
+      <id>codeartifact-snapshots</id>
+      <name>ipss-maven-snapshot</name>
+      <url>https://ipss-078183419290.d.codeartifact.us-east-1.amazonaws.com/maven/maven-snapshot/</url>
+      <releases><enabled>false</enabled></releases>
+      <snapshots><enabled>true</enabled></snapshots>
+    </repository>
     <repository>
       <id>codeartifact</id>
       <name>ipss-maven-release</name>
