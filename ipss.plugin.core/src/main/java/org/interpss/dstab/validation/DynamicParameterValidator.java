@@ -120,7 +120,7 @@ public final class DynamicParameterValidator {
                     boolean st1=isSt1(controller);
                     int count=st1 ? st1Substeps.applyAsInt(m) : 1;
                     if(count<1||count>128)throw new IllegalArgumentException("Local validation substeps must be between 1 and 128");
-                    var model=controller instanceof Ieee1981St1Models.Controller?IEEE1981ST1Exciter.class.getSimpleName():controller instanceof TcdrModels.Controller?IeeeSteamTCDRGovernor.class.getSimpleName():controller instanceof IeesgoModels.Controller?PsseIEESGOSteamTurGovernor.class.getSimpleName():controller instanceof Tgov1Models.Controller?PsseTGov1SteamTurGovernor.class.getSimpleName():controller instanceof WesgovdModels.Controller?PsseWesgovdGovernor.class.getSimpleName():controller instanceof Hygov2dModels.Controller?PsseHygov2dGovernor.class.getSimpleName():controller instanceof com.interpss.dstab.controller.gov.gast.GastModels.Controller?com.interpss.dstab.controller.gov.gast.PsseGASTGasTurGovernor.class.getSimpleName():controller instanceof com.interpss.dstab.controller.gov.hygov.HygovModels.Controller?PsseHygovGovernor.class.getSimpleName():controller.getClass().getSimpleName();
+                    var model=controller instanceof Ieee1981St1Models.Controller?IEEE1981ST1Exciter.class.getSimpleName():controller instanceof TcdrModels.Controller?IeeeSteamTCDRGovernor.class.getSimpleName():controller instanceof IeesgoModels.Controller?PsseIEESGOSteamTurGovernor.class.getSimpleName():controller instanceof Tgov1Models.Controller?PsseTGov1SteamTurGovernor.class.getSimpleName():controller instanceof WesgovdModels.Controller?PsseWesgovdGovernor.class.getSimpleName():controller instanceof Hygov2dModels.Controller?PsseHygov2dGovernor.class.getSimpleName():controller instanceof com.interpss.dstab.controller.gov.gast.GastModels.Controller?com.interpss.dstab.controller.gov.gast.PsseGASTGasTurGovernor.class.getSimpleName():controller instanceof com.interpss.dstab.controller.gov.hygov.HygovModels.Controller?PsseHygovGovernor.class.getSimpleName():controller instanceof com.interpss.dstab.controller.gov.weccurgs3t.Urgs3tModels.Controller?com.interpss.dstab.controller.gov.weccurgs3t.Urgs3tGovernor.class.getSimpleName():controller.getClass().getSimpleName();
                     var c=new Check(issues,m.getId(),model,networkStep/count,minimumTimeStepMultiple,active&&controller.isActive());
                     boolean supported=c.controller(controller);
                     (supported?checked:uncovered).merge(c.model,1,Integer::sum);
@@ -413,10 +413,10 @@ public final class DynamicParameterValidator {
                 add(Severity.INFO,"initialization policy",h,"WSIEG1 prepares lag bypasses and Iblock-dependent bounds before either integrator; other bounds are retained and initial valve/turbine residuals remain observable. The rate-limited servo time is not bypassed or floored");
                 return true;
             }
-            if(controller instanceof com.interpss.dstab.controller.gov.weccurgs3t.Urgs3tGovernor c) {
-                double[] d=c.getConstants();
+            if(controller instanceof com.interpss.dstab.controller.gov.weccurgs3t.Urgs3tGovernor || controller instanceof com.interpss.dstab.controller.gov.weccurgs3t.Urgs3tModels.Controller) {
+                double[] d=controller instanceof com.interpss.dstab.controller.gov.weccurgs3t.Urgs3tGovernor c?c.getConstants():((com.interpss.dstab.controller.gov.weccurgs3t.Urgs3tModels.Controller)controller).getConstants();
                 time("T1",d[1],false);time("B*T2",d[15]*d[2],false);time("Tltr",d[12],false);
-                if(c.getRuntimeConvention()==com.interpss.dstab.controller.gov.weccurgs3t.Urgs3tGovernor.RuntimeConvention.PUBLISHED_DIAGRAM)
+                if(controller instanceof com.interpss.dstab.controller.gov.weccurgs3t.Urgs3tGovernor c?c.getRuntimeConvention()==com.interpss.dstab.controller.gov.weccurgs3t.Urgs3tGovernor.RuntimeConvention.PUBLISHED_DIAGRAM:((com.interpss.dstab.controller.gov.weccurgs3t.Urgs3tModels.Controller)controller).getRuntimeConvention()==com.interpss.dstab.controller.gov.weccurgs3t.Urgs3tEquations.Convention.PUBLISHED_DIAGRAM)
                     time("T3",d[3],false);
                 if(d[29]>0)time("T5",d[31],false);
                 add(Severity.INFO,"preparation policy",h,"URGS3T prepares immutable lead-lag coefficients without changing entered constants or integration intervals; a source-record exhaust coordinate is held and the disabled governor lead-lag has no active pole");
