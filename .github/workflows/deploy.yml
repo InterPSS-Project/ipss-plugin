@@ -21,10 +21,10 @@ jobs:
     outputs:
       release_bundle_id: ${{ steps.release-upload.outputs.artifact-id }}
     steps:
-    - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       with:
         persist-credentials: false
-    - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
       with:
         python-version: '3.12'
     - name: Check credential logging safety
@@ -34,7 +34,7 @@ jobs:
         python -B tools/check_codeartifact_workflows.py
         python -B -m unittest discover -s tools -p 'test_codeartifact_workflows.py'
         python -B -m unittest discover -s tools -p 'test_maven_release.py'
-    - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+    - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
       with:
         distribution: temurin
         java-version: '21'
@@ -91,7 +91,7 @@ jobs:
     - name: Retain verified Maven release
       id: release-upload
       if: startsWith(github.ref, 'refs/tags/v')
-      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
       with:
         name: maven-release-${{ github.run_id }}-${{ github.run_attempt }}
         path: target/release-bundle/
@@ -106,10 +106,10 @@ jobs:
       contents: read
       id-token: write
     steps:
-    - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       with:
         persist-credentials: false
-    - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
       with:
         python-version: '3.12'
     - name: Check credential logging safety
@@ -119,12 +119,12 @@ jobs:
         python -B tools/check_codeartifact_workflows.py
         python -B -m unittest discover -s tools -p 'test_codeartifact_workflows.py'
         python -B -m unittest discover -s tools -p 'test_maven_release.py'
-    - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+    - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
       with:
         distribution: temurin
         java-version: '21'
     - name: Download this run verified artifacts
-      uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
       with:
         artifact-ids: ${{ needs.verify.outputs.release_bundle_id }}
         path: ${{ runner.temp }}/verified-release
