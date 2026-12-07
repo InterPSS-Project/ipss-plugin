@@ -39,7 +39,7 @@ jobs:
         distribution: temurin
         java-version: '21'
     - name: Configure verify credentials
-      uses: aws-actions/configure-aws-credentials@61815dcd50bd041e203e49132bacad1fd04d2708
+      uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e
       with:
         role-to-assume: arn:aws:iam::078183419290:role/ipss-plugin-verify
         aws-region: us-east-1
@@ -134,7 +134,7 @@ jobs:
       run: python -B tools/maven_release.py validate --bundle "$RUNNER_TEMP/verified-release" --tag "$GITHUB_REF_NAME"
         --commit "$GITHUB_SHA"
     - name: Configure publish credentials
-      uses: aws-actions/configure-aws-credentials@61815dcd50bd041e203e49132bacad1fd04d2708
+      uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e
       with:
         role-to-assume: arn:aws:iam::078183419290:role/ipss-plugin-publish
         aws-region: us-east-1
