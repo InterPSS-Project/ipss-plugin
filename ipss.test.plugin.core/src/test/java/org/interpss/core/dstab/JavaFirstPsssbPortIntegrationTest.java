@@ -87,5 +87,15 @@ class JavaFirstPsssbPortIntegrationTest {
     @Test void nativeReaderStillRejectsTypedPsssbWithoutReplacingTheFamily()throws Exception{
         for(boolean strict:new boolean[]{false,true}){var context=load();var net=context.getDStabilityNet();new DStabNetworkBuilder(net).addPsssb("Bus1","1",data(0));var c=replace(net.getMachine("Bus1-mach1"));var file=temporary.resolve("typed-"+strict+".dyr");Files.writeString(file,"1 'PSSSB' '1' 1 0 3 0 5 1 10 10 10 0 0 10 1.47 1 .5 .1 2.4 .16 .02 .16 .02 .1 -.1 1 .05 .2 .01 .005 .2 /\n");var parser=new PSSEDStabDirectParser(new DStabNetworkBuilder(net)).setStrictImport(strict);if(strict)assertThrows(com.interpss.common.exp.InterpssException.class,()->parser.parseDynFile(file.toString()));else parser.parseDynFile(file.toString());assertFalse(parser.getLastImportReport().isStrictlyComplete());assertSame(c,net.getMachine("Bus1-mach1").getStabilizer());}
     }
+    private static Map<String,Double> manuallyObserveOptionalWashout(boolean family,int mask)throws Exception{
+        var context=load();var net=context.getDStabilityNet();var d=data(0);if((mask&1)!=0)d.setTw2(0);if((mask&2)!=0)d.setTw4(0);
+        new DStabNetworkBuilder(net).addPsssb("Bus1","1",d);var m=net.getMachine("Bus1-mach1");if(family)replace(m);
+        assertTrue(context.getDynSimuAlgorithm().getAclfAlgorithm().loadflow());assertTrue(m.getStabilizer().initStates(m.getDStabBus(),m));
+        var c=m.getStabilizer();c.getClass().getField("input1Signal").setDouble(c,.75);c.getClass().getField("input2Signal").setDouble(c,.25);
+        c.getOutput(m);var values=new LinkedHashMap<>(sample(m));for(String name:new String[]{"getInput1Washout1Output","getInput1Washout2Output","getInput2Washout1Output","getInput2Washout2Output"})values.put(name,(Double)c.getClass().getMethod(name).invoke(c));return values;
+    }
+    @Test void optionalSecondWashoutsRefreshManualConsumerObservations()throws Exception{
+        for(int mask=0;mask<4;mask++)assertEquals(manuallyObserveOptionalWashout(false,mask),manuallyObserveOptionalWashout(true,mask));
+    }
     @Test void staggeredConsumerAccessRemainsExplicitlyRejected()throws Exception{var context=load();var net=context.getDStabilityNet();new DStabNetworkBuilder(net).addPsssb("Bus1","1",data(0));var c=replace(net.getMachine("Bus1-mach1"));assertThrows(UnsupportedOperationException.class,c::staggeredStateCount);}
 }
