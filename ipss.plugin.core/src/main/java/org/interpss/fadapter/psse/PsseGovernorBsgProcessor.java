@@ -155,6 +155,8 @@ public final class PsseGovernorBsgProcessor {
                     var g=(Ieee1981Type3HydroGovernor)owner;position=g.getGatePosition();old=g.pmax;setter=g::applyInitialUpperTravelLimit;
                 } else if(owner.getClass()==WshygpGovernor.class) {
                     var g=(WshygpGovernor)owner;position=g.getGatePosition();old=g.getEffectiveMaximum();setter=g::applyInitialUpperTravelLimit;
+                } else if(owner instanceof com.interpss.dstab.controller.gov.weccwshygp.WshygpModels.Controller g) {
+                    position=g.getGatePosition();old=g.getEffectiveMaximum();setter=g::applyInitialUpperTravelLimit;
                 } else if(shared!=null) {
                     position=shared.getValvePosition();old=shared.getEffectiveMaximum();setter=shared::applyInitialUpperTravelLimit;
                 } else {report.add(row.outcome(Status.UNSUPPORTED_MODEL,model,null,null,null,"Governor family not qualified for this policy"));continue;}
