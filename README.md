@@ -12,7 +12,7 @@ Starting from 2025/03, InterPSS development is based on Maven. ipss-plugin repo 
 ```
     ipss.plugin.core
     ipss.plugin.ecf       # experimental equivalent-circuit power flow
-    ipss.plugin.3phase
+    ipss.plugin.3phase    # compatibility dependency on ipss.plugin.core
     ipss.test.plugin.core
     ipss.sample
 ```
@@ -28,6 +28,13 @@ Test run settings belong in JSON resources or Java fixtures. See
 [test configuration](docs/test-configuration.md) for configuration files, benchmark
 examples, and the required sibling core APIs. A repository-wide test checks that
 test sources do not read or change JVM system properties.
+
+Three-phase adapters and study integration are in `ipss.plugin.core`; their tests
+and fixtures are in `ipss.test.plugin.core`. Existing Java packages and the
+`ipss.plugin.3phase` Maven coordinate remain available. See
+[three-phase module consolidation](docs/three-phase-module-consolidation.md).
+Study guides, historical plans and figures are indexed in
+[three-phase documentation](docs/three-phase/README.md).
 
 For dynamic simulation, see [solver selection](docs/dynamic-solver-selection.md)
 for the core-factory default, the solver supplied by the import loader, and

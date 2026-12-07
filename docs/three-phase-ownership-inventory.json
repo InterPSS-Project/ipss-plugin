@@ -1,0 +1,396 @@
+{
+  "baselinePluginCommit": "7b783cd751d4496b25654e831249cb2320896d89",
+  "productionClassesBefore": 60,
+  "pluginAdaptersAfter": 42,
+  "optimizationContractsAfter": 18,
+  "javaNamesPreserved": true,
+  "unchangedRelocatedFixtures": {
+    "src/test/resources": 225,
+    "src/test/python": 8,
+    "testData": 169
+  },
+  "classMoves": [
+    {
+      "source": "ipss.plugin.3phase/src/main/java/org/interpss/threePhase/basic/IEEEFeederLineCode.java",
+      "owner": "plugin",
+      "destination": "ipss.plugin.core/src/main/java/org/interpss/threePhase/basic/IEEEFeederLineCode.java",
+      "originalGitBlob": "1f1122bb12483a6b5b07b423032cb888f25350be"
+    },
+    {
+      "source": "ipss.plugin.3phase/src/main/java/org/interpss/threePhase/dataParser/BaseDataParser.java",
+      "owner": "plugin",
+      "destination": "ipss.plugin.core/src/main/java/org/interpss/threePhase/dataParser/BaseDataParser.java",
+      "originalGitBlob": "c069bc21b6765fe97c46a2464bc5fbb798e1f200"
+    },
+    {
+      "source": "ipss.plugin.3phase/src/main/java/org/interpss/threePhase/dataParser/cim/CimDistributionDataParser.java",
+      "owner": "plugin",
+      "destination": "ipss.plugin.core/src/main/java/org/interpss/threePhase/dataParser/cim/CimDistributionDataParser.java",
+      "originalGitBlob": "b3e1240983ede61863fb16e1c8ca63a3cfdda030"
+    },
+    {
+      "source": "ipss.plugin.3phase/src/main/java/org/interpss/threePhase/dataParser/cim/CimDistributionMapper.java",
+      "owner": "plugin",
+      "destination": "ipss.plugin.core/src/main/java/org/interpss/threePhase/dataParser/cim/CimDistributionMapper.java",
+      "originalGitBlob": "dc5b301e4c73e8e0a2253949acc800e06eb51f14"
+    },
+    {
+      "source": "ipss.plugin.3phase/src/main/java/org/interpss/threePhase/dataParser/cim/CimDistributionModel.java",
+      "owner": "plugin",
+      "destination": "ipss.plugin.core/src/main/java/org/interpss/threePhase/dataParser/cim/CimDistributionModel.java",
+      "originalGitBlob": "8df91384ef846cb29323bdc5c81649444f726b0d"
+    },
+    {
+      "source": "ipss.plugin.3phase/src/main/java/org/interpss/threePhase/dataParser/opendss/OpenDSSCapacitorParser.java",
+      "owner": "plugin",
+      "destination": "ipss.plugin.core/src/main/java/org/interpss/threePhase/dataParser/opendss/OpenDSSCapacitorParser.java",
+      "originalGitBlob": "cfdbc4a2a39c7441c5dd1d1561152506193ab4b8"
+    },
+    {
+      "source": "ipss.plugin.3phase/src/main/java/org/interpss/threePhase/dataParser/opendss/OpenDSSDataParser.java",
+      "owner": "plugin",
+      "destination": "ipss.plugin.core/src/main/java/org/interpss/threePhase/dataParser/opendss/OpenDSSDataParser.java",
+      "originalGitBlob": "04f1963c1865649a6ba3686f3734ac93cb63bacd"
+    },
+    {
+      "source": "ipss.plugin.3phase/src/main/java/org/interpss/threePhase/dataParser/opendss/OpenDSSDynamicDataParser.java",
+      "owner": "plugin",
+      "destination": "ipss.plugin.core/src/main/java/org/interpss/threePhase/dataParser/opendss/OpenDSSDynamicDataParser.java",
+      "originalGitBlob": "bcc71fa082afceed51935904f5f98225b058313e"
+    },
+    {
+      "source": "ipss.plugin.3phase/src/main/java/org/interpss/threePhase/dataParser/opendss/OpenDSSGeneratorParser.java",
+      "owner": "plugin",
+      "destination": "ipss.plugin.core/src/main/java/org/interpss/threePhase/dataParser/opendss/OpenDSSGeneratorParser.java",
+      "originalGitBlob": "83a6f89cf3a64e3738152dde05a8e1f5bd28f7e5"
+    },
+    {
+      "source": "ipss.plugin.3phase/src/main/java/org/interpss/threePhase/dataParser/opendss/OpenDSSInvControlParser.java",
+      "owner": "plugin",
+      "destination": "ipss.plugin.core/src/main/java/org/interpss/threePhase/dataParser/opendss/OpenDSSInvControlParser.java",
+      "originalGitBlob": "9a939bbf14525b0c3f7fef49621bd781d5c0bf2f"
+    },
+    {
+      "source": "ipss.plugin.3phase/src/main/java/org/interpss/threePhase/dataParser/opendss/OpenDSSLineCodeParser.java",
+      "owner": "plugin",
+      "destination": "ipss.plugin.core/src/main/java/org/interpss/threePhase/dataParser/opendss/OpenDSSLineCodeParser.java",
+      "originalGitBlob": "6154168ca043dd7b5a5ecd14c01592a74686027e"
+    },
+    {
+      "source": "ipss.plugin.3phase/src/main/java/org/interpss/threePhase/dataParser/opendss/OpenDSSLineGeometryParser.java",
+      "owner": "plugin",
+      "destination": "ipss.plugin.core/src/main/java/org/interpss/threePhase/dataParser/opendss/OpenDSSLineGeometryParser.java",
+      "originalGitBlob": "6070225122cf297002b5cfe410cadea96cd1deed"
+    },
+    {
+      "source": "ipss.plugin.3phase/src/main/java/org/interpss/threePhase/dataParser/opendss/OpenDSSLineParser.java",
+      "owner": "plugin",
+      "destination": "ipss.plugin.core/src/main/java/org/interpss/threePhase/dataParser/opendss/OpenDSSLineParser.java",
+      "originalGitBlob": "347749f48313d0cbb132862f4a33485efeff625f"
+    },
+    {
+      "source": "ipss.plugin.3phase/src/main/java/org/interpss/threePhase/dataParser/opendss/OpenDSSLoadParser.java",
+      "owner": "plugin",
+      "destination": "ipss.plugin.core/src/main/java/org/interpss/threePhase/dataParser/opendss/OpenDSSLoadParser.java",
+      "originalGitBlob": "6fa6cb9e18ee4c555819ad1cb83f389fe9c39987"
+    },
+    {
+      "source": "ipss.plugin.3phase/src/main/java/org/interpss/threePhase/dataParser/opendss/OpenDSSPVSystemParser.java",
+      "owner": "plugin",
+      "destination": "ipss.plugin.core/src/main/java/org/interpss/threePhase/dataParser/opendss/OpenDSSPVSystemParser.java",
+      "originalGitBlob": "c95aa2eae2ad0d25f8e46efd6aec3b6cdd88c7b0"
+    },
+    {
+      "source": "ipss.plugin.3phase/src/main/java/org/interpss/threePhase/dataParser/opendss/OpenDSSRegulatorParser.java",
+      "owner": "plugin",
+      "destination": "ipss.plugin.core/src/main/java/org/interpss/threePhase/dataParser/opendss/OpenDSSRegulatorParser.java",
+      "originalGitBlob": "5a519e4dc40041984f987a6ec31812089e58ecbe"
+    },
+    {
+      "source": "ipss.plugin.3phase/src/main/java/org/interpss/threePhase/dataParser/opendss/OpenDSSStaticDataParser.java",
+      "owner": "plugin",
+      "destination": "ipss.plugin.core/src/main/java/org/interpss/threePhase/dataParser/opendss/OpenDSSStaticDataParser.java",
+      "originalGitBlob": "f0404d0b6710d9863747e97329a9aef3894017ba"
+    },
+    {
+      "source": "ipss.plugin.3phase/src/main/java/org/interpss/threePhase/dataParser/opendss/OpenDSSStaticGenerator.java",
+      "owner": "plugin",
+      "destination": "ipss.plugin.core/src/main/java/org/interpss/threePhase/dataParser/opendss/OpenDSSStaticGenerator.java",
+      "originalGitBlob": "779508f9617d288df88cfe2eaa15f8a1947c93ac"
+    },
+    {
+      "source": "ipss.plugin.3phase/src/main/java/org/interpss/threePhase/dataParser/opendss/OpenDSSStorageParser.java",
+      "owner": "plugin",
+      "destination": "ipss.plugin.core/src/main/java/org/interpss/threePhase/dataParser/opendss/OpenDSSStorageParser.java",
+      "originalGitBlob": "b349e8e144886f2132cd57220ccc1772a330c476"
+    },
+    {
+      "source": "ipss.plugin.3phase/src/main/java/org/interpss/threePhase/dataParser/opendss/OpenDSSTransformerParser.java",
+      "owner": "plugin",
+      "destination": "ipss.plugin.core/src/main/java/org/interpss/threePhase/dataParser/opendss/OpenDSSTransformerParser.java",
+      "originalGitBlob": "e282205dffe3da98455145cb646d71b3e7394942"
+    },
+    {
+      "source": "ipss.plugin.3phase/src/main/java/org/interpss/threePhase/dataParser/opendss/OpenDSSUnitConverter.java",
+      "owner": "plugin",
+      "destination": "ipss.plugin.core/src/main/java/org/interpss/threePhase/dataParser/opendss/OpenDSSUnitConverter.java",
+      "originalGitBlob": "edb9e3c5da466c3564f05f70c7bce901c26bcb1a"
+    },
+    {
+      "source": "ipss.plugin.3phase/src/main/java/org/interpss/threePhase/dataParser/opendss/OpenDSSWireData.java",
+      "owner": "plugin",
+      "destination": "ipss.plugin.core/src/main/java/org/interpss/threePhase/dataParser/opendss/OpenDSSWireData.java",
+      "originalGitBlob": "f74dcc4f9bf390387358c70d8c39aca849d28b55"
+    },
+    {
+      "source": "ipss.plugin.3phase/src/main/java/org/interpss/threePhase/dataParser/opendss/OpenDSSWireDataParser.java",
+      "owner": "plugin",
+      "destination": "ipss.plugin.core/src/main/java/org/interpss/threePhase/dataParser/opendss/OpenDSSWireDataParser.java",
+      "originalGitBlob": "620bc0f065dea73d90c61075943618761d12fece"
+    },
+    {
+      "source": "ipss.plugin.3phase/src/main/java/org/interpss/threePhase/dataParser/opendss/OpenDSSXYCurveParser.java",
+      "owner": "plugin",
+      "destination": "ipss.plugin.core/src/main/java/org/interpss/threePhase/dataParser/opendss/OpenDSSXYCurveParser.java",
+      "originalGitBlob": "b7b7c1a7aaf53568b17fbe422ec337f3360e5625"
+    },
+    {
+      "source": "ipss.plugin.3phase/src/main/java/org/interpss/threePhase/dataParser/opendss/timeseries/OpenDSSGeneratorModel.java",
+      "owner": "plugin",
+      "destination": "ipss.plugin.core/src/main/java/org/interpss/threePhase/dataParser/opendss/timeseries/OpenDSSGeneratorModel.java",
+      "originalGitBlob": "eb4e507747d79181e5be024c791530d64cd46575"
+    },
+    {
+      "source": "ipss.plugin.3phase/src/main/java/org/interpss/threePhase/dataParser/opendss/timeseries/OpenDSSGlobalTimeSeriesOptions.java",
+      "owner": "plugin",
+      "destination": "ipss.plugin.core/src/main/java/org/interpss/threePhase/dataParser/opendss/timeseries/OpenDSSGlobalTimeSeriesOptions.java",
+      "originalGitBlob": "1ce69125114e2ef16206df305b1ae29b90470f21"
+    },
+    {
+      "source": "ipss.plugin.3phase/src/main/java/org/interpss/threePhase/dataParser/opendss/timeseries/OpenDSSLoadShape.java",
+      "owner": "plugin",
+      "destination": "ipss.plugin.core/src/main/java/org/interpss/threePhase/dataParser/opendss/timeseries/OpenDSSLoadShape.java",
+      "originalGitBlob": "1c932e48d8bc4b154d289afe3e92b9d21b2f678a"
+    },
+    {
+      "source": "ipss.plugin.3phase/src/main/java/org/interpss/threePhase/dataParser/opendss/timeseries/OpenDSSLoadShapeParser.java",
+      "owner": "plugin",
+      "destination": "ipss.plugin.core/src/main/java/org/interpss/threePhase/dataParser/opendss/timeseries/OpenDSSLoadShapeParser.java",
+      "originalGitBlob": "c197dbce13476f1efe9a8b4fb626deb020d3590c"
+    },
+    {
+      "source": "ipss.plugin.3phase/src/main/java/org/interpss/threePhase/dataParser/opendss/timeseries/OpenDSSParserDiagnostic.java",
+      "owner": "plugin",
+      "destination": "ipss.plugin.core/src/main/java/org/interpss/threePhase/dataParser/opendss/timeseries/OpenDSSParserDiagnostic.java",
+      "originalGitBlob": "54a9fbd5ebc36eedaa79b3b10e3f009ff3dc46cb"
+    },
+    {
+      "source": "ipss.plugin.3phase/src/main/java/org/interpss/threePhase/dataParser/opendss/timeseries/OpenDSSProfileBinding.java",
+      "owner": "plugin",
+      "destination": "ipss.plugin.core/src/main/java/org/interpss/threePhase/dataParser/opendss/timeseries/OpenDSSProfileBinding.java",
+      "originalGitBlob": "8c3153f1736a1dd8a247a8e9f9f5b06b1c6b89db"
+    },
+    {
+      "source": "ipss.plugin.3phase/src/main/java/org/interpss/threePhase/dataParser/opendss/timeseries/OpenDSSProfileType.java",
+      "owner": "plugin",
+      "destination": "ipss.plugin.core/src/main/java/org/interpss/threePhase/dataParser/opendss/timeseries/OpenDSSProfileType.java",
+      "originalGitBlob": "16b282830e8e4b4fcd9f8a48a01bbabff99fbd67"
+    },
+    {
+      "source": "ipss.plugin.3phase/src/main/java/org/interpss/threePhase/dataParser/opendss/timeseries/OpenDSSShapeRegistry.java",
+      "owner": "plugin",
+      "destination": "ipss.plugin.core/src/main/java/org/interpss/threePhase/dataParser/opendss/timeseries/OpenDSSShapeRegistry.java",
+      "originalGitBlob": "a983da6c4b8b03b806491486ec06445ff5d4e6c5"
+    },
+    {
+      "source": "ipss.plugin.3phase/src/main/java/org/interpss/threePhase/dataParser/opendss/timeseries/OpenDSSTemperatureShape.java",
+      "owner": "plugin",
+      "destination": "ipss.plugin.core/src/main/java/org/interpss/threePhase/dataParser/opendss/timeseries/OpenDSSTemperatureShape.java",
+      "originalGitBlob": "15ea24e5a497148869a43117b0a66e5fb7ef856d"
+    },
+    {
+      "source": "ipss.plugin.3phase/src/main/java/org/interpss/threePhase/dataParser/opendss/timeseries/OpenDSSTemperatureShapeParser.java",
+      "owner": "plugin",
+      "destination": "ipss.plugin.core/src/main/java/org/interpss/threePhase/dataParser/opendss/timeseries/OpenDSSTemperatureShapeParser.java",
+      "originalGitBlob": "59529bd60bc4f7ace82e78e04aca0ba1c67037f9"
+    },
+    {
+      "source": "ipss.plugin.3phase/src/main/java/org/interpss/threePhase/dataParser/opendss/timeseries/OpenDSSTimeSeriesData.java",
+      "owner": "plugin",
+      "destination": "ipss.plugin.core/src/main/java/org/interpss/threePhase/dataParser/opendss/timeseries/OpenDSSTimeSeriesData.java",
+      "originalGitBlob": "647e9dec0b2c238c78745daaa7d57a1ad094301e"
+    },
+    {
+      "source": "ipss.plugin.3phase/src/main/java/org/interpss/threePhase/dataParser/psse/PSSE3PhaseMultiFileLoader.java",
+      "owner": "plugin",
+      "destination": "ipss.plugin.core/src/main/java/org/interpss/threePhase/dataParser/psse/PSSE3PhaseMultiFileLoader.java",
+      "originalGitBlob": "1656318d3f2fb935d5388f12fc2c954d587a129c"
+    },
+    {
+      "source": "ipss.plugin.3phase/src/main/java/org/interpss/threePhase/opf/dist/DistOpfAlgorithm.java",
+      "owner": "optimization",
+      "destination": "ipss.optimization.algo/src/main/java/org/interpss/threePhase/opf/dist/DistOpfAlgorithm.java",
+      "originalGitBlob": "8a7232493cb6edbcd157fbed66423b852ae9995c"
+    },
+    {
+      "source": "ipss.plugin.3phase/src/main/java/org/interpss/threePhase/opf/dist/DistOpfControlMode.java",
+      "owner": "optimization",
+      "destination": "ipss.optimization.algo/src/main/java/org/interpss/threePhase/opf/dist/DistOpfControlMode.java",
+      "originalGitBlob": "4a7ecd6a076f55970cdbe125ebe1035fb42c5ab7"
+    },
+    {
+      "source": "ipss.plugin.3phase/src/main/java/org/interpss/threePhase/opf/dist/DistOpfObjective.java",
+      "owner": "optimization",
+      "destination": "ipss.optimization.algo/src/main/java/org/interpss/threePhase/opf/dist/DistOpfObjective.java",
+      "originalGitBlob": "9f36238e92e22569a37ce368171933ed85ca285c"
+    },
+    {
+      "source": "ipss.plugin.3phase/src/main/java/org/interpss/threePhase/opf/dist/DistOpfOptions.java",
+      "owner": "optimization",
+      "destination": "ipss.optimization.algo/src/main/java/org/interpss/threePhase/opf/dist/DistOpfOptions.java",
+      "originalGitBlob": "fd8ba79a65b4a907b1c7eff8ed4b4b118f6cb918"
+    },
+    {
+      "source": "ipss.plugin.3phase/src/main/java/org/interpss/threePhase/opf/dist/DistOpfResult.java",
+      "owner": "optimization",
+      "destination": "ipss.optimization.algo/src/main/java/org/interpss/threePhase/opf/dist/DistOpfResult.java",
+      "originalGitBlob": "7b18347e222ecd43a1827629281d91871e7008e9"
+    },
+    {
+      "source": "ipss.plugin.3phase/src/main/java/org/interpss/threePhase/opf/dist/DistOpfSchedulePeriod.java",
+      "owner": "optimization",
+      "destination": "ipss.optimization.algo/src/main/java/org/interpss/threePhase/opf/dist/DistOpfSchedulePeriod.java",
+      "originalGitBlob": "f371cd50af63a2eebe780b534f82c6a736723ae0"
+    },
+    {
+      "source": "ipss.plugin.3phase/src/main/java/org/interpss/threePhase/opf/dist/DistOpfScheduleResult.java",
+      "owner": "optimization",
+      "destination": "ipss.optimization.algo/src/main/java/org/interpss/threePhase/opf/dist/DistOpfScheduleResult.java",
+      "originalGitBlob": "83a12141f9430ce2f4a2b3b295e3a7944d5d05db"
+    },
+    {
+      "source": "ipss.plugin.3phase/src/main/java/org/interpss/threePhase/opf/dist/DistOpfSolverType.java",
+      "owner": "optimization",
+      "destination": "ipss.optimization.algo/src/main/java/org/interpss/threePhase/opf/dist/DistOpfSolverType.java",
+      "originalGitBlob": "65fcc02921570cfedcd7ceb4495b1544bd2f4560"
+    },
+    {
+      "source": "ipss.plugin.3phase/src/main/java/org/interpss/threePhase/opf/dist/DistOpfStatus.java",
+      "owner": "optimization",
+      "destination": "ipss.optimization.algo/src/main/java/org/interpss/threePhase/opf/dist/DistOpfStatus.java",
+      "originalGitBlob": "c86eb3f18e5cb5f5e995449a5a4827224658ad48"
+    },
+    {
+      "source": "ipss.plugin.3phase/src/main/java/org/interpss/threePhase/opf/dist/DistOpfVoltageModel.java",
+      "owner": "optimization",
+      "destination": "ipss.optimization.algo/src/main/java/org/interpss/threePhase/opf/dist/DistOpfVoltageModel.java",
+      "originalGitBlob": "fd55b18a0766372a03ae04f8e244cdbdadfc0b78"
+    },
+    {
+      "source": "ipss.plugin.3phase/src/main/java/org/interpss/threePhase/opf/dist/model/DistOpfBatteryData.java",
+      "owner": "optimization",
+      "destination": "ipss.optimization.algo/src/main/java/org/interpss/threePhase/opf/dist/model/DistOpfBatteryData.java",
+      "originalGitBlob": "9b423ea08bc8e580119814194524c248a1662be8"
+    },
+    {
+      "source": "ipss.plugin.3phase/src/main/java/org/interpss/threePhase/opf/dist/model/DistOpfBranchData.java",
+      "owner": "optimization",
+      "destination": "ipss.optimization.algo/src/main/java/org/interpss/threePhase/opf/dist/model/DistOpfBranchData.java",
+      "originalGitBlob": "577c44e7dbe1711ae294dc338b5b75cf1b473ee4"
+    },
+    {
+      "source": "ipss.plugin.3phase/src/main/java/org/interpss/threePhase/opf/dist/model/DistOpfBusData.java",
+      "owner": "optimization",
+      "destination": "ipss.optimization.algo/src/main/java/org/interpss/threePhase/opf/dist/model/DistOpfBusData.java",
+      "originalGitBlob": "0c8b3ce308a2836617362095c46c78eaa3bd59ee"
+    },
+    {
+      "source": "ipss.plugin.3phase/src/main/java/org/interpss/threePhase/opf/dist/model/DistOpfCapacitorData.java",
+      "owner": "optimization",
+      "destination": "ipss.optimization.algo/src/main/java/org/interpss/threePhase/opf/dist/model/DistOpfCapacitorData.java",
+      "originalGitBlob": "c9c325fac61d13831aab6dfedaf56adab63d2cae"
+    },
+    {
+      "source": "ipss.plugin.3phase/src/main/java/org/interpss/threePhase/opf/dist/model/DistOpfDerData.java",
+      "owner": "optimization",
+      "destination": "ipss.optimization.algo/src/main/java/org/interpss/threePhase/opf/dist/model/DistOpfDerData.java",
+      "originalGitBlob": "1c6bc8316d18e5077a2f03f5b08dbf6328c91dd8"
+    },
+    {
+      "source": "ipss.plugin.3phase/src/main/java/org/interpss/threePhase/opf/dist/model/DistOpfModelData.java",
+      "owner": "optimization",
+      "destination": "ipss.optimization.algo/src/main/java/org/interpss/threePhase/opf/dist/model/DistOpfModelData.java",
+      "originalGitBlob": "435292d3a3ecef0a106f7459c90d34f29ba44866"
+    },
+    {
+      "source": "ipss.plugin.3phase/src/main/java/org/interpss/threePhase/opf/dist/model/DistOpfRegulatorData.java",
+      "owner": "optimization",
+      "destination": "ipss.optimization.algo/src/main/java/org/interpss/threePhase/opf/dist/model/DistOpfRegulatorData.java",
+      "originalGitBlob": "052e231d409854a0c0ffd081bb4f5aaa3309afcf"
+    },
+    {
+      "source": "ipss.plugin.3phase/src/main/java/org/interpss/threePhase/opf/dist/solver/DistOpfSolverResult.java",
+      "owner": "optimization",
+      "destination": "ipss.optimization.algo/src/main/java/org/interpss/threePhase/opf/dist/solver/DistOpfSolverResult.java",
+      "originalGitBlob": "75f03cda5c51343f8f6e699ef87a707b957fcc03"
+    },
+    {
+      "source": "ipss.plugin.3phase/src/main/java/org/interpss/threePhase/powerflow/impl/DistPowerFlowOutFunc.java",
+      "owner": "plugin",
+      "destination": "ipss.plugin.core/src/main/java/org/interpss/threePhase/powerflow/impl/DistPowerFlowOutFunc.java",
+      "originalGitBlob": "6e34c535ad912b769206813e53f1fe7aad86b878"
+    },
+    {
+      "source": "ipss.plugin.3phase/src/main/java/org/interpss/threePhase/qsts/QstsCsvExporter.java",
+      "owner": "plugin",
+      "destination": "ipss.plugin.core/src/main/java/org/interpss/threePhase/qsts/QstsCsvExporter.java",
+      "originalGitBlob": "2095633632f4f653cfd91f45045b733ccbe5364e"
+    },
+    {
+      "source": "ipss.plugin.3phase/src/main/java/org/interpss/threePhase/qsts/opendss/OpenDSSLoadProfileAdapter.java",
+      "owner": "plugin",
+      "destination": "ipss.plugin.core/src/main/java/org/interpss/threePhase/qsts/opendss/OpenDSSLoadProfileAdapter.java",
+      "originalGitBlob": "622dca9c6fdbcf13977450345af8395366b61436"
+    },
+    {
+      "source": "ipss.plugin.3phase/src/main/java/org/interpss/threePhase/qsts/opendss/OpenDSSQstsStudyFactory.java",
+      "owner": "plugin",
+      "destination": "ipss.plugin.core/src/main/java/org/interpss/threePhase/qsts/opendss/OpenDSSQstsStudyFactory.java",
+      "originalGitBlob": "3c3a41200dee3331847ea0a1912f484678d7449c"
+    },
+    {
+      "source": "ipss.plugin.3phase/src/main/java/org/interpss/threePhase/util/ThreePhaseAclfOutFunc.java",
+      "owner": "plugin",
+      "destination": "ipss.plugin.core/src/main/java/org/interpss/threePhase/util/ThreePhaseAclfOutFunc.java",
+      "originalGitBlob": "7a7894a8a1609c5f803d71a403efbf69cd917270"
+    },
+    {
+      "source": "ipss.plugin.3phase/src/main/java/org/interpss/threePhase/util/ThreePhaseObjectFactory.java",
+      "owner": "plugin",
+      "destination": "ipss.plugin.core/src/main/java/org/interpss/threePhase/util/ThreePhaseObjectFactory.java",
+      "originalGitBlob": "79d1e8d270dbf0df5a03894ac3722d0dfe8e1de4"
+    }
+  ],
+  "coreExtractions": [
+    {
+      "adapter": "dataParser/opendss/OpenDSSLineGeometryParser.java",
+      "coreApi": "com.interpss.core.threephase.line.OverheadLineConstants"
+    },
+    {
+      "adapter": "dataParser/opendss/OpenDSSLineParser.java",
+      "coreApi": "com.interpss.core.threephase.line.PhaseLineMatrixReduction"
+    },
+    {
+      "adapter": "dataParser/opendss/OpenDSSTransformerParser.java",
+      "coreApi": "com.interpss.core.threephase.util.ThreeWindingTransformerAdmittance"
+    },
+    {
+      "adapter": "dataParser/opendss/OpenDSSPVSystemParser.java",
+      "coreApi": "com.interpss.core.threephase.qsts.PvPowerCalculator"
+    },
+    {
+      "adapter": "dataParser/opendss/timeseries/OpenDSSTimeSeriesData.java",
+      "coreApi": "com.interpss.core.threephase.qsts.PvPowerCalculator"
+    }
+  ]
+}

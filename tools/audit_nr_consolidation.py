@@ -8,6 +8,7 @@ import re
 import xml.etree.ElementTree as ET
 
 MODULES = ("ipss.core.test", "ipss.plugin.core", "ipss.plugin.3phase", "ipss.test.plugin.core")
+COMPATIBILITY_MODULE = "ipss.plugin.3phase"
 
 
 def collect(root, status):
@@ -17,7 +18,7 @@ def collect(root, status):
     tests, reports, totals = {}, [], Counter()
     for module in MODULES:
         files = sorted((root / module / "surefire-reports").glob("TEST-*.xml"))
-        if not files:
+        if not files and module != COMPATIBILITY_MODULE:
             raise RuntimeError("Missing executed module: " + module)
         occurrences = Counter()
         for file in files:
@@ -46,8 +47,20 @@ def collect(root, status):
                 process_status=process, run_root=str(root.resolve()))
 
 
+def canonical_tests(tests):
+    """Match retained test identities across the three-phase module move."""
+    result = {}
+    for identity, record in tests.items():
+        if identity.startswith(COMPATIBILITY_MODULE + ":"):
+            identity = "ipss.test.plugin.core:" + identity.split(":", 1)[1]
+        if identity in result:
+            raise RuntimeError("Duplicate relocated test identity: " + identity)
+        result[identity] = record
+    return result
+
+
 def compare(current, baseline):
-    previous, present = baseline["tests"], current["tests"]
+    previous, present = canonical_tests(baseline["tests"]), canonical_tests(current["tests"])
     result = dict(missing=[], new_failures=[], new_skips=[], changed_failures=[], added=[])
     for identity, old in previous.items():
         new = present.get(identity)
