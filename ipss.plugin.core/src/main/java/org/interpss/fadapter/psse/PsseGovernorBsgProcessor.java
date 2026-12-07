@@ -131,8 +131,9 @@ public final class PsseGovernorBsgProcessor {
             if(!(device instanceof Machine machine)||machine.getGovernor()==null){
                 report.add(row.outcome(Status.UNSUPPORTED_MODEL,"",null,null,null,"No synchronous machine/governor host"));continue;}
             var governor=machine.getGovernor();var shared=Wsieg1Governor.sharedOwner(governor);
-            var owner=shared==null?governor:shared;
-            String model=shared==null?governor.getName():"WSIEG1";
+            var family=com.interpss.dstab.controller.gov.weccwsieg1.Wsieg1Models.sharedOwner(governor);
+            var owner=shared!=null?shared:family!=null?family:governor;
+            String model=shared==null&&family==null?governor.getName():"WSIEG1";
             if(!machine.isActive()||!governor.isActive()||!owner.isActive()
                     ||owner.getMachine()==null||!owner.getMachine().isActive()
                     ||!owner.getMachine().getDStabBus().isActive()||!owner.getMachine().getParentGen().isActive()) {
@@ -159,6 +160,8 @@ public final class PsseGovernorBsgProcessor {
                     position=g.getGatePosition();old=g.getEffectiveMaximum();setter=g::applyInitialUpperTravelLimit;
                 } else if(shared!=null) {
                     position=shared.getValvePosition();old=shared.getEffectiveMaximum();setter=shared::applyInitialUpperTravelLimit;
+                } else if(family!=null) {
+                    position=family.getValvePosition();old=family.getEffectiveMaximum();setter=family::applyInitialUpperTravelLimit;
                 } else {report.add(row.outcome(Status.UNSUPPORTED_MODEL,model,null,null,null,"Governor family not qualified for this policy"));continue;}
                 if(!seen.add(owner)){report.add(row.outcome(Status.DUPLICATE_OWNER,model,position,old,null,"Shared/repeated owner already handled; no second update"));continue;}
                 double cap=position;
@@ -170,7 +173,7 @@ public final class PsseGovernorBsgProcessor {
                 }
                 setter.accept(cap);
                 report.add(row.outcome(Status.APPLIED,model,position,old,cap,
-                        shared==null?"Initialized travel; no artificial margin; states/history retained":"Projected initialized valve; no expansion of clipping or entered constants"));
+                        shared==null&&family==null?"Initialized travel; no artificial margin; states/history retained":"Projected initialized valve; no expansion of clipping or entered constants"));
             } catch(RuntimeException failure) {
                 report.add(row.outcome(Status.ERROR,model,position,old,null,failure.getMessage()));
             }
