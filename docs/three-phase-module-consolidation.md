@@ -22,10 +22,10 @@ Existing imports under `org.interpss.threePhase` continue to work.
   setpoint application remain in `ipss.optimization.plugin`.
   Plugin does not acquire a dependency on Optimization.
 
-`ipss.plugin.3phase` remains in the reactor as an empty compatibility JAR with a
+`ipss.plugin.3phase` remains in the reactor as a compatibility JAR with a
 dependency on `ipss.plugin.core` at the same version. Consumers using its Maven
-coordinate receive the adapter classes transitively. The compatibility JAR contains no
-duplicate classes or logging configuration. New consumers can depend directly
+coordinate receive the adapter classes transitively. The compatibility JAR keeps only
+a marker class (`CompatibilityArtifact`)—no duplicate adapters or logging configuration. New consumers can depend directly
 on `ipss.plugin.core`. No Java packages or Maven coordinates are renamed.
 Run Maven `clean` before packaging after switching to this layout, so existing
 build directories cannot retain classes from the old module.
