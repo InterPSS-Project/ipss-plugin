@@ -3619,7 +3619,7 @@ public class PSSEDStabDirectParser {
             return false;
         }
         int o = 10;
-        return builder.addGewtecu1(busId, genId, new Gewtecu1Data(
+        return builder.addGewtecu1Source(busId, genId, new Gewtecu1Data(
                 getInt(f,o,0),getInt(f,o+1,0),getInt(f,o+2,0),getInt(f,o+3,0),
                 getInt(f,o+4,0),getInt(f,o+5,0),getInt(f,o+6,0),f[o+7],getInt(f,o+8,0),
                 getDouble(f,o+9,0),getDouble(f,o+10,0),getDouble(f,o+11,0),

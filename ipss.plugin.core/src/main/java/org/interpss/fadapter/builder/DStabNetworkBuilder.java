@@ -518,6 +518,19 @@ public class DStabNetworkBuilder {
         return model;
     }
 
+    /** Select canonical GEWTECU1 explicitly; the typed native entry above remains unchanged. */
+    public com.interpss.dstab.wind.Gewtecu1Control addGewtecu1Source(String busId,String genId,Gewtecu1Data data) {
+        var selector=com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty();
+        if(!selector.family("GEWTECU1"))return addGewtecu1(busId,genId,data);
+        BaseDStabBus<?, ?> bus = network.getDStabBus(busId);
+        DStabGen gen = bus == null ? null : (DStabGen) bus.getContributeGen(genId);
+        if (gen == null || !(gen.getDynamicGenDevice() instanceof Gewtgcu1Model host)) {
+            log.warn("GEWTGCU1 not found for GEWTECU1: bus={}, gen={}", busId, genId);
+            return null;
+        }
+        return com.interpss.dstab.wind.family.Gewtecu1Models.install(selector,network,host,data);
+    }
+
     /** Attach the GE two-mass shaft to its converter host. */
     public Gewt2mu1Model addGewt2mu1(String busId, String genId, Gewt2mu1Data data) {
         BaseDStabBus<?, ?> bus = network.getDStabBus(busId);
