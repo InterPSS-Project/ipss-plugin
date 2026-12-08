@@ -494,6 +494,13 @@ public class DStabNetworkBuilder {
         return new Wt3g1Model(gen, bus, genId, data);
     }
 
+    /** Attach the chosen IEEL characteristic to an already resolved physical load target. */
+    public com.interpss.dstab.dynLoad.IeelLoadCharacteristic addIeelLoadSource(String sourceName,
+            BaseDStabBus<?,?> bus,com.interpss.core.aclf.AclfLoad parent,com.interpss.dstab.dynLoad.IeelLoadData data) {
+        return com.interpss.dstab.dynLoad.family.IeelLoadModels.create(
+                com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty(),network,sourceName,bus,parent,data);
+    }
+
     /** Attach the published GE three-state wind generator/converter. */
     public Gewtgcu1Model addGewtgcu1(String busId, String genId, Gewtgcu1Data data) {
         BaseDStabBus<?, ?> bus = network.getDStabBus(busId);

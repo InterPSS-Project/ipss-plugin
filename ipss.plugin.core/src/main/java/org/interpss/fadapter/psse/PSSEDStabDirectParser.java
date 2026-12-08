@@ -18,7 +18,7 @@ import com.interpss.dstab.dynLoad.impl.LD1PACImpl;
 import org.interpss.dstab.dynLoad.Perc1Data;
 import com.interpss.dstab.dynLoad.Cmldznu2Data;
 import com.interpss.dstab.dynLoad.IeelLoadData;
-import com.interpss.dstab.dynLoad.impl.IeelLoadModel;
+import com.interpss.dstab.dynLoad.IeelLoadCharacteristic;
 import org.interpss.dstab.dynLoad.impl.Perc1Model;
 import com.interpss.dstab.dynLoad.impl.Cmldznu2Model;
 import org.interpss.fadapter.builder.DStabNetworkBuilder;
@@ -4526,10 +4526,10 @@ public class PSSEDStabDirectParser {
         if(type.equals("IEELBL"))for(var target:targets)if(hasSpecificLoadCharacteristic(target))
             throw new IllegalArgumentException("Duplicate explicit characteristic at "+target.bus().getId()+"/"+target.load().getId());
         for (LoadTarget target : targets) {
-            if(target.bus().getDynLoadModelList().stream().anyMatch(d->d instanceof IeelLoadModel existing
+            if(target.bus().getDynLoadModelList().stream().anyMatch(d->d instanceof IeelLoadCharacteristic existing
                     &&existing.getSourceModelName().equals(type)&&existing.getParentLoad()==target.load()))
                 throw new IllegalArgumentException("Duplicate overlapping "+type+" load assignment at "+target.bus().getId()+"/"+target.load().getId());
-            new IeelLoadModel(type, target.bus(), target.load(), data);
+            builder.addIeelLoadSource(type, target.bus(), target.load(), data);
         }
         return !matched.isEmpty();
     }
@@ -4539,7 +4539,7 @@ public class PSSEDStabDirectParser {
         if(bus.getInfoOnlyDynModel() instanceof com.interpss.dstab.dynLoad.impl.Cmldznu2Model composite
                 &&composite.getSourceModels().stream().anyMatch(m->m.getTargetLoadIds().contains(id)))return true;
         return bus.getDynLoadModelList().stream().anyMatch(d->d.isActive()&&d.getId().equals(id)
-                &&(!(d instanceof IeelLoadModel existing)||!existing.getSourceModelName().equals("IEELAR")));
+                &&(!(d instanceof IeelLoadCharacteristic existing)||!existing.getSourceModelName().equals("IEELAR")));
     }
 
     private boolean procCmldblu1(PsseDyrRecord record) {

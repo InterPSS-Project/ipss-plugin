@@ -64,7 +64,7 @@ public class PsseStaggeredEulerSolver extends StaggeredEulerSolverBase implement
 
     @Override
     protected boolean supportedLoad(Object model) {
-        return model != null && (model.getClass() == com.interpss.dstab.dynLoad.impl.IeelLoadModel.class
+        return model != null && (model instanceof com.interpss.dstab.dynLoad.IeelLoadCharacteristic
                 || model.getClass() == InductionMotorImpl.class
                 || model.getClass() == LD1PACImpl.class || Cmldznu2Model.isAlgebraicComponent(model)
                 || Cmldznu2Model.isTapControl(model));

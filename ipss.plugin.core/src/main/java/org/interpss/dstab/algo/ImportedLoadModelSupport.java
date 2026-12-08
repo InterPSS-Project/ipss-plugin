@@ -5,7 +5,7 @@ import java.util.List;
 
 import com.interpss.dstab.dynLoad.impl.Cmldblu1Model;
 import com.interpss.dstab.dynLoad.impl.Cmldznu2Model;
-import com.interpss.dstab.dynLoad.impl.IeelLoadModel;
+import com.interpss.dstab.dynLoad.IeelLoadCharacteristic;
 import com.interpss.dstab.dynLoad.impl.InductionMotorImpl;
 import org.interpss.fadapter.psse.PsseDStabSolver.LoadModelAssignment;
 import com.interpss.dstab.dynLoad.LoadModelThresholds;
@@ -68,7 +68,7 @@ public final class ImportedLoadModelSupport {
                 } else if (bus.getDynLoadModelList() != null) {
                     for (var model : bus.getDynLoadModelList())
                         if (model.isActive() && model.getId().equals(source.loadId())) {
-                            candidate = model instanceof IeelLoadModel ieel
+                            candidate = model instanceof IeelLoadCharacteristic ieel
                                     ? ieel.getSourceModelName() : model.getClass().getSimpleName();
                             applied = candidate; status = "DYNAMIC"; break;
                         }
