@@ -3701,7 +3701,7 @@ public class PSSEDStabDirectParser {
             log.warn("Invalid WT3E1 record at bus {}: expected 40 fields, found {}", busId, f.length);
             return false;
         }
-        return builder.addWt3e1(busId, genId, new Wt3e1Data(
+        return builder.addWt3e1Source(busId, genId, new Wt3e1Data(
                 getInt(f,3,0), getInt(f,4,0), getInt(f,5,0), getInt(f,6,0), getInt(f,7,0), getInt(f,8,0),
                 getDouble(f,9,0), getDouble(f,10,0), getDouble(f,11,0), getDouble(f,12,0),
                 getDouble(f,13,0), getDouble(f,14,0), getDouble(f,15,0), getDouble(f,16,0), getDouble(f,17,0),

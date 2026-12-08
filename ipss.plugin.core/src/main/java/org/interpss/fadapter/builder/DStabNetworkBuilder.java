@@ -718,17 +718,25 @@ public class DStabNetworkBuilder {
         return com.interpss.dstab.wind.family.Wt4e1Models.install(selector,network,host,data);
     }
 
-    /** Attach WT3E1 to its WT3G1 converter host. */
+    /** Native typed entry remains native regardless of importer selection. */
     public Wt3e1Model addWt3e1(String busId, String genId, Wt3e1Data data) {
+        return (Wt3e1Model)addWt3e1Source(busId,genId,data,com.interpss.dstab.controller.equation.DynModelSelector.legacy());
+    }
+
+    /** Explicit canonical WT3E1 source selection; shaft/pitch tuples keep their existing attachment epoch. */
+    public com.interpss.dstab.wind.Wt3ElectricalControl addWt3e1Source(String busId,String genId,Wt3e1Data data) {
+        return addWt3e1Source(busId,genId,data,com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty());
+    }
+
+    private com.interpss.dstab.wind.Wt3ElectricalControl addWt3e1Source(String busId,String genId,Wt3e1Data data,
+            com.interpss.dstab.controller.equation.DynModelSelector selector) {
         BaseDStabBus<?, ?> bus = network.getDStabBus(busId);
         DStabGen gen = bus == null ? null : (DStabGen) bus.getContributeGen(genId);
         if (gen == null || !(gen.getDynamicGenDevice() instanceof Wt3GeneratorModel wt3Generator)) {
             log.warn("WT3 generator not found for WT3E1: bus={}, gen={}", busId, genId);
             return null;
         }
-        Wt3e1Model model = new Wt3e1Model(data, wt3Generator);
-        wt3Generator.setElectricalController(model);
-        return model;
+        return com.interpss.dstab.wind.family.Wt3e1Models.install(selector,network,wt3Generator,data);
     }
 
     /** Attach WT3T1 to either published Type-3 converter host. */
@@ -754,7 +762,7 @@ public class DStabNetworkBuilder {
             return null;
         }
         Wt3p1Model model = new Wt3p1Model(data);
-        host.getShaftModel().setPitchControl(model, host.getElectricalController());
+        host.getShaftModel().setPitchSources(model, host.getElectricalSource());
         return model;
     }
 
