@@ -4218,7 +4218,7 @@ public class PSSEDStabDirectParser {
             log.warn("Invalid PLNTBU1 allocation at bus {}", busId);
             return false;
         }
-        return builder.addPlntbu1(busId, new Plntbu1Data(
+        return builder.addPlntbu1Source(busId, new Plntbu1Data(
                 getInt(f,9,0), getInt(f,10,0), getInt(f,11,0), trimQuote(f[12]),
                 getInt(f,13,0), getInt(f,14,0), getInt(f,15,0),
                 getDouble(f,16,0), getDouble(f,17,0), getDouble(f,18,0),

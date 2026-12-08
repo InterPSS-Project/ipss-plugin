@@ -306,7 +306,7 @@ public class DStabNetworkBuilder {
     private static final Logger log = LoggerFactory.getLogger(DStabNetworkBuilder.class);
 
     private final BaseDStabNetwork<?, ?> network;
-    private final Map<Integer, Plntbu1Model> plntbu1Controllers = new HashMap<>();
+    private final Map<Integer, com.interpss.dstab.wind.Plntbu1Control> plntbu1Controllers = new HashMap<>();
 
     public DStabNetworkBuilder(BaseDStabNetwork<?, ?> network) {
         this.network = network;
@@ -590,7 +590,7 @@ public class DStabNetworkBuilder {
             log.warn("Supported converter/electrical host not found for {}: bus={}, gen={}",name,busId,genId);
             return null;
         }
-        model.setPlantController(plntbu1Controllers.get(Math.abs(data.plantBus())));
+        model.setPlantSource(plntbu1Controllers.get(Math.abs(data.plantBus())));
         return model;
     }
 
@@ -599,9 +599,19 @@ public class DStabNetworkBuilder {
                 ||controller instanceof Reecc1Model||controller instanceof Reecd1Model;
     }
 
-    /** Attach one PLNTBU1 plant controller to every REAXB assigned to its plant bus. */
-    @SuppressWarnings("unchecked")
+    /** Native typed builder entry remains native regardless of explicit importer selection. */
     public Plntbu1Model addPlntbu1(String busId, Plntbu1Data data) {
+        return (Plntbu1Model)addPlntbu1Source(busId,data,com.interpss.dstab.controller.equation.DynModelSelector.legacy());
+    }
+
+    /** Explicit importer selection; attach one shared owner to every associated REAXB. */
+    public com.interpss.dstab.wind.Plntbu1Control addPlntbu1Source(String busId, Plntbu1Data data) {
+        return addPlntbu1Source(busId,data,com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty());
+    }
+
+    @SuppressWarnings("unchecked")
+    private com.interpss.dstab.wind.Plntbu1Control addPlntbu1Source(String busId, Plntbu1Data data,
+            com.interpss.dstab.controller.equation.DynModelSelector selector) {
         BaseDStabBus<?, ?> attachmentBus = network.getDStabBus(busId);
         int controlNumber = data.voltageControlBus() == 0
                 ? Integer.parseInt(busId.substring(3)) : Math.abs(data.voltageControlBus());
@@ -632,8 +642,8 @@ public class DStabNetworkBuilder {
             log.warn("Duplicate PLNTBU1 controller at {}", busId);
             return null;
         }
-        Plntbu1Model controller = new Plntbu1Model(data, attachmentBus, regulatedBus,
-                monitored, forward);
+        com.interpss.dstab.wind.Plntbu1Control controller = com.interpss.dstab.wind.family.Plntbu1Models.create(
+                selector, network, data, attachmentBus, regulatedBus, monitored, forward);
         plntbu1Controllers.put(plantBus, controller);
         for (Object busObject : network.getBusList()) {
             BaseDStabBus<?, ?> bus = (BaseDStabBus<?, ?>) busObject;
@@ -642,17 +652,17 @@ public class DStabNetworkBuilder {
                 if (gen.getDynamicGenDevice() instanceof Gewtgcu1Model host
                         && host.getAuxiliarySource() != null
                         && Math.abs(host.getAuxiliarySource().getData().plantBus()) == plantBus) {
-                    host.getAuxiliarySource().setPlantController(controller);
+                    host.getAuxiliarySource().setPlantSource(controller);
                 } else if(gen.getDynamicGenDevice() instanceof Regca1Model converter
                         &&converter.getActiveElectricalController()!=null) {
                     var auxiliary=converter.getActiveElectricalController().getAuxiliarySource();
                     if(auxiliary!=null&&Math.abs(auxiliary.getData().plantBus())==plantBus)
-                        auxiliary.setPlantController(controller);
+                        auxiliary.setPlantSource(controller);
                 } else if(gen.getDynamicGenDevice() instanceof Regcb1Model converter
                         &&converter.getActiveElectricalController()!=null) {
                     var auxiliary=converter.getActiveElectricalController().getAuxiliarySource();
                     if(auxiliary!=null&&Math.abs(auxiliary.getData().plantBus())==plantBus)
-                        auxiliary.setPlantController(controller);
+                        auxiliary.setPlantSource(controller);
                 }
             }
         }
