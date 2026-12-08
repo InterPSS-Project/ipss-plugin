@@ -725,12 +725,12 @@ public class DStabNetworkBuilder {
         BaseDStabBus<?, ?> bus = network.getDStabBus(busId);
         DStabGen gen = bus == null ? null : (DStabGen) bus.getContributeGen(genId);
         if (gen == null || !(gen.getDynamicGenDevice() instanceof Wt3GeneratorModel host)
-                || host.getDriveTrain() == null) {
+                || host.getShaftModel() == null) {
             log.warn("WT3T1 not found for WT3P1: bus={}, gen={}", busId, genId);
             return null;
         }
         Wt3p1Model model = new Wt3p1Model(data);
-        host.getDriveTrain().setPitchController(model, host.getElectricalController());
+        host.getShaftModel().setPitchControl(model, host.getElectricalController());
         return model;
     }
 
