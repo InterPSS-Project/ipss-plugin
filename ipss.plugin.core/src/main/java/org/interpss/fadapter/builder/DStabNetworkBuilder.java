@@ -749,11 +749,11 @@ public class DStabNetworkBuilder {
         return model;
     }
 
-    private Wt12t1Model inductionDriveTrain(Machine machine) {
-        return machine instanceof Wt1g1Machine host ? host.getDriveTrain()
-                : machine instanceof com.interpss.dstab.mach.family.FamilyWt1g1Machine host ? host.getDriveTrain()
-                : machine instanceof Wt2g1Machine host ? host.getDriveTrain()
-                : machine instanceof com.interpss.dstab.mach.family.FamilyWt2g1Machine host ? host.getDriveTrain() : null;
+    private com.interpss.dstab.wind.Wt12ShaftModel inductionDriveTrain(Machine machine) {
+        return machine instanceof Wt1g1Machine host ? host.getShaftModel()
+                : machine instanceof com.interpss.dstab.mach.family.FamilyWt1g1Machine host ? host.getShaftModel()
+                : machine instanceof Wt2g1Machine host ? host.getShaftModel()
+                : machine instanceof com.interpss.dstab.mach.family.FamilyWt2g1Machine host ? host.getShaftModel() : null;
     }
 
     public Wt12a1Model addWt12a1(String busId, String genId, Wt12a1Data data) {
