@@ -732,18 +732,20 @@ public class DStabNetworkBuilder {
     /** Attach the PSS/E WT12T1 mechanical model to a WT1G1 generator. */
     public Wt12t1Model addWt12t1(String busId, String genId, Wt12t1Data data) {
         Machine machine = network.getMachine(busId + "-mach" + genId);
-        if (!(machine instanceof Wt1g1Machine) && !(machine instanceof Wt2g1Machine)) {
+        if (!(machine instanceof Wt1g1Machine) && !(machine instanceof com.interpss.dstab.mach.family.FamilyWt1g1Machine) && !(machine instanceof Wt2g1Machine)) {
             log.warn("WT1G1/WT2G1 not found for WT12T1: bus={}, gen={}", busId, genId);
             return null;
         }
         Wt12t1Model model = new Wt12t1Model(data);
         if (machine instanceof Wt1g1Machine host) host.setDriveTrain(model);
+        else if (machine instanceof com.interpss.dstab.mach.family.FamilyWt1g1Machine host) host.setDriveTrain(model);
         else ((Wt2g1Machine) machine).setDriveTrain(model);
         return model;
     }
 
     private Wt12t1Model inductionDriveTrain(Machine machine) {
         return machine instanceof Wt1g1Machine host ? host.getDriveTrain()
+                : machine instanceof com.interpss.dstab.mach.family.FamilyWt1g1Machine host ? host.getDriveTrain()
                 : machine instanceof Wt2g1Machine host ? host.getDriveTrain() : null;
     }
 
