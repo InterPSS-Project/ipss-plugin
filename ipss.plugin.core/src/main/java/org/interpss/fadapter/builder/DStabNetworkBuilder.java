@@ -505,6 +505,16 @@ public class DStabNetworkBuilder {
         return new Gewtgcu1Model(gen, bus, genId, data);
     }
 
+    /** Select the canonical converter; typed addGewtgcu1 remains the native construction entry. */
+    public com.interpss.dstab.wind.Gewtgcu1Converter addGewtgcu1Source(String busId,String genId,Gewtgcu1Data data) {
+        var selector=com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty();
+        if(!selector.family("GEWTGCU1"))return addGewtgcu1(busId,genId,data);
+        BaseDStabBus<?,?> bus=network.getDStabBus(busId);
+        DStabGen gen=bus==null?null:(DStabGen)bus.getContributeGen(genId);
+        if(gen==null){log.warn("Generator not found for GEWTGCU1: bus={}, gen={}",busId,genId);return null;}
+        return com.interpss.dstab.wind.family.Gewtgcu1Models.create(selector,network,gen,bus,genId,data);
+    }
+
     /** Attach GEWTECU1 to its GEWTGCU1 converter host. */
     public Gewtecu1Model addGewtecu1(String busId, String genId, Gewtecu1Data data) {
         BaseDStabBus<?, ?> bus = network.getDStabBus(busId);
@@ -518,16 +528,15 @@ public class DStabNetworkBuilder {
         return model;
     }
 
-    /** Select canonical GEWTECU1 explicitly; the typed native entry above remains unchanged. */
+    /** Explicit electrical selection works with either converter; the typed native entry is unchanged. */
     public com.interpss.dstab.wind.Gewtecu1Control addGewtecu1Source(String busId,String genId,Gewtecu1Data data) {
         var selector=com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty();
-        if(!selector.family("GEWTECU1"))return addGewtecu1(busId,genId,data);
-        BaseDStabBus<?, ?> bus = network.getDStabBus(busId);
-        DStabGen gen = bus == null ? null : (DStabGen) bus.getContributeGen(genId);
-        if (gen == null || !(gen.getDynamicGenDevice() instanceof Gewtgcu1Model host)) {
-            log.warn("GEWTGCU1 not found for GEWTECU1: bus={}, gen={}", busId, genId);
-            return null;
+        BaseDStabBus<?,?> bus=network.getDStabBus(busId);
+        DStabGen gen=bus==null?null:(DStabGen)bus.getContributeGen(genId);
+        if(gen==null||!(gen.getDynamicGenDevice() instanceof com.interpss.dstab.wind.Gewtgcu1Converter host)) {
+            log.warn("GEWTGCU1 not found for GEWTECU1: bus={}, gen={}",busId,genId);return null;
         }
+        if(!selector.family("GEWTECU1")&&host instanceof Gewtgcu1Model)return addGewtecu1(busId,genId,data);
         return com.interpss.dstab.wind.family.Gewtecu1Models.install(selector,network,host,data);
     }
 
@@ -581,6 +590,74 @@ public class DStabNetworkBuilder {
         Gewtptu1Model model = new Gewtptu1Model(data);
         host.setPitchController(model);
         return model;
+    }
+
+    /** Attach the chosen GEWT2MU1 source to either converter before receiving. */
+    public com.interpss.dstab.wind.Gewt2mu1Shaft addGewt2mu1Source(String busId,String genId,Gewt2mu1Data data) {
+        var selector=com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty();
+        BaseDStabBus<?,?> bus=network.getDStabBus(busId);
+        DStabGen gen=bus==null?null:(DStabGen)bus.getContributeGen(genId);
+        if(gen==null||!(gen.getDynamicGenDevice() instanceof com.interpss.dstab.wind.Gewtgcu1Converter host)) {
+            log.warn("GEWTGCU1 not found for GEWT2MU1: bus={}, gen={}",busId,genId);return null;
+        }
+        if(!selector.family("GEWT2MU1")&&host instanceof Gewtgcu1Model)return addGewt2mu1(busId,genId,data);
+        return com.interpss.dstab.wind.family.Gewt2mu1Models.install(selector,network,host,data);
+    }
+
+    /** Attach the chosen GEWTARU1 source to either converter before receiving. */
+    public com.interpss.dstab.wind.Gewtaru1Source addGewtaru1Source(String busId,String genId,Gewtaru1Data data) {
+        var selector=com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty();
+        BaseDStabBus<?,?> bus=network.getDStabBus(busId);
+        DStabGen gen=bus==null?null:(DStabGen)bus.getContributeGen(genId);
+        if(gen==null||!(gen.getDynamicGenDevice() instanceof com.interpss.dstab.wind.Gewtgcu1Converter host)) {
+            log.warn("GEWTGCU1 not found for GEWTARU1: bus={}, gen={}",busId,genId);return null;
+        }
+        if(!selector.family("GEWTARU1")&&host instanceof Gewtgcu1Model)return addGewtaru1(busId,genId,data);
+        return com.interpss.dstab.wind.family.Gewtaru1Models.install(selector,network,host,data);
+    }
+
+    /** Attach the chosen GEWTGDU1 source to either converter before receiving. */
+    public com.interpss.dstab.wind.Gewtgdu1Source addGewtgdu1Source(String busId,String genId,Gewtgdu1Data data) {
+        var selector=com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty();
+        BaseDStabBus<?,?> bus=network.getDStabBus(busId);
+        DStabGen gen=bus==null?null:(DStabGen)bus.getContributeGen(genId);
+        if(gen==null||!(gen.getDynamicGenDevice() instanceof com.interpss.dstab.wind.Gewtgcu1Converter host)) {
+            log.warn("GEWTGCU1 not found for GEWTGDU1: bus={}, gen={}",busId,genId);return null;
+        }
+        if(!selector.family("GEWTGDU1")&&host instanceof Gewtgcu1Model)return addGewtgdu1(busId,genId,data);
+        return com.interpss.dstab.wind.family.Gewtgdu1Models.install(selector,network,host,data);
+    }
+
+    /** Attach the chosen GEWTPTU1 source to either converter before receiving. */
+    public com.interpss.dstab.wind.Gewtptu1Pitch addGewtptu1Source(String busId,String genId,Gewtptu1Data data) {
+        var selector=com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty();
+        BaseDStabBus<?,?> bus=network.getDStabBus(busId);
+        DStabGen gen=bus==null?null:(DStabGen)bus.getContributeGen(genId);
+        if(gen==null||!(gen.getDynamicGenDevice() instanceof com.interpss.dstab.wind.Gewtgcu1Converter host)) {
+            log.warn("GEWTGCU1 not found for GEWTPTU1: bus={}, gen={}",busId,genId);return null;
+        }
+        if(!selector.family("GEWTPTU1")&&host instanceof Gewtgcu1Model)return addGewtptu1(busId,genId,data);
+        return com.interpss.dstab.wind.family.Gewtptu1Models.install(selector,network,host,data);
+    }
+
+    /** Select auxiliary ownership on a GE converter; other host routes retain their typed behavior. */
+    public com.interpss.dstab.wind.Reaxbu1Control addReax3bu1Source(String busId,String genId,Reaxbu1Data data) {
+        return addReaxbu1Source(busId,genId,data,"REAX3BU1");
+    }
+    /** Type-4 name metadata uses the same common GE attachment boundary. */
+    public com.interpss.dstab.wind.Reaxbu1Control addReax4bu1Source(String busId,String genId,Reaxbu1Data data) {
+        return addReaxbu1Source(busId,genId,data,"REAX4BU1");
+    }
+    private com.interpss.dstab.wind.Reaxbu1Control addReaxbu1Source(String busId,String genId,Reaxbu1Data data,String name) {
+        var selector=com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty();
+        BaseDStabBus<?,?> bus=network.getDStabBus(busId);
+        DStabGen gen=bus==null?null:(DStabGen)bus.getContributeGen(genId);
+        if(gen==null||!(gen.getDynamicGenDevice() instanceof com.interpss.dstab.wind.Gewtgcu1Converter host))
+            return addReaxbu1(busId,genId,data,name);
+        if(!selector.family("REAXBU1")&&!selector.family(name)&&host instanceof Gewtgcu1Model)
+            return addReaxbu1(busId,genId,data,name);
+        var source=com.interpss.dstab.wind.family.Reaxbu1Models.install(selector,network,host,name,data);
+        source.setPlantSource(plntbu1Controllers.get(Math.abs(data.plantBus())));return source;
     }
 
     /** Attach a Type-3 REAXB auxiliary controller to its converter host. */
@@ -668,7 +745,7 @@ public class DStabNetworkBuilder {
             BaseDStabBus<?, ?> bus = (BaseDStabBus<?, ?>) busObject;
             for (Object genObject : bus.getContributeGenList()) {
                 DStabGen gen = (DStabGen) genObject;
-                if (gen.getDynamicGenDevice() instanceof Gewtgcu1Model host
+                if (gen.getDynamicGenDevice() instanceof com.interpss.dstab.wind.Gewtgcu1Converter host
                         && host.getAuxiliarySource() != null
                         && Math.abs(host.getAuxiliarySource().getData().plantBus()) == plantBus) {
                     host.getAuxiliarySource().setPlantSource(controller);

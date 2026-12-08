@@ -183,9 +183,10 @@ class JavaFirstGewtecu1PortIntegrationTest {
         } finally { if(prior==null) System.clearProperty(DynModelSelector.PROPERTY); else System.setProperty(DynModelSelector.PROPERTY,prior); }
     }
     @Test void unrelatedAndNearNameSelectionsKeepNativeImportWhileAllUsesCanonicalSelection() throws Exception {
-        for(String key:List.of("GEWTGCU1","GEWTGDU1","GEWT2MU1","GEWTARU1","GEWTPTU1","GEWTECU1U","GEWTECU"))
+        for(String key:List.of("GEWTGDU1","GEWT2MU1","GEWTARU1","GEWTPTU1","GEWTECU1U","GEWTECU"))
             assertInstanceOf(Gewtecu1Model.class,load(key,2,0,0,0).model.getElectricalSource());
-        assertInstanceOf(FamilyGewtecu1.class,load("ALL",2,0,0,0).model.getElectricalSource());
+        assertInstanceOf(Gewtecu1Model.class,JavaFirstGewtgcu1PortIntegrationTest.canonicalHost("GEWTGCU1").getElectricalSource());
+        assertInstanceOf(FamilyGewtecu1.class,JavaFirstGewtgcu1PortIntegrationTest.canonicalHost("ALL").getElectricalSource());
     }
     @Test void selectedNetworksAndNativeOrSelectedReimportsRetainExplicitOwnerIsolation() throws Exception {
         var a=load("GEWTECU1",2,0,0,0); var b=load("GEWTECU1",2,0,0,0);

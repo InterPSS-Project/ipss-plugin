@@ -3596,7 +3596,7 @@ public class PSSEDStabDirectParser {
             return false;
         }
         int o = 10;
-        return builder.addGewtgcu1(busId, genId, new Gewtgcu1Data(
+        return builder.addGewtgcu1Source(busId, genId, new Gewtgcu1Data(
                 getInt(f, o, 0), getInt(f, o + 1, -1),
                 getDouble(f, o + 2, 0.0), getDouble(f, o + 3, 0.0),
                 getDouble(f, o + 4, 0.0), getDouble(f, o + 5, 0.0),
@@ -4128,7 +4128,7 @@ public class PSSEDStabDirectParser {
             log.warn("Invalid GEWT2MU1 allocation at bus {}", busId);
             return false;
         }
-        return builder.addGewt2mu1(busId, genId, new Gewt2mu1Data(
+        return builder.addGewt2mu1Source(busId, genId, new Gewt2mu1Data(
                 getDouble(f, 11, 0.0), getDouble(f, 12, 0.0),
                 getDouble(f, 13, 0.0), getDouble(f, 14, 0.0),
                 getDouble(f, 15, 0.0))) != null;
@@ -4144,7 +4144,7 @@ public class PSSEDStabDirectParser {
             log.warn("Invalid GEWTARU1 allocation at bus {}", busId);
             return false;
         }
-        return builder.addGewtaru1(busId, genId, new Gewtaru1Data(
+        return builder.addGewtaru1Source(busId, genId, new Gewtaru1Data(
                 getDouble(f,11,0), getDouble(f,12,0), getDouble(f,13,0),
                 getDouble(f,14,0), getDouble(f,15,0), getDouble(f,16,0),
                 getDouble(f,17,0), getDouble(f,18,0), getDouble(f,19,0))) != null;
@@ -4160,7 +4160,7 @@ public class PSSEDStabDirectParser {
             log.warn("Invalid GEWTGDU1 allocation at bus {}", busId);
             return false;
         }
-        return builder.addGewtgdu1(busId, genId, new Gewtgdu1Data(
+        return builder.addGewtgdu1Source(busId, genId, new Gewtgdu1Data(
                 getDouble(f,11,0), getDouble(f,12,0), getDouble(f,13,0),
                 getDouble(f,14,0), getDouble(f,15,0), getDouble(f,16,0))) != null;
     }
@@ -4175,7 +4175,7 @@ public class PSSEDStabDirectParser {
             log.warn("Invalid GEWTPTU1 allocation at bus {}", busId);
             return false;
         }
-        return builder.addGewtptu1(busId, genId, new Gewtptu1Data(
+        return builder.addGewtptu1Source(busId, genId, new Gewtptu1Data(
                 getDouble(f,12,0), getDouble(f,13,0), getDouble(f,14,0),
                 getDouble(f,15,0), getDouble(f,16,0), getDouble(f,17,0),
                 getDouble(f,18,0), getDouble(f,19,0), getDouble(f,20,0),
@@ -4190,7 +4190,7 @@ public class PSSEDStabDirectParser {
                 || getInt(f,8,-1)!=2 || getInt(f,9,-1)!=4) {
             log.warn("Invalid REAX3BU1 allocation at bus {}", busId); return false;
         }
-        return builder.addReax3bu1(busId,genId,new Reaxbu1Data(getInt(f,10,0),
+        return builder.addReax3bu1Source(busId,genId,new Reaxbu1Data(getInt(f,10,0),
                 getDouble(f,11,0),getDouble(f,12,0),getDouble(f,13,0),
                 getDouble(f,14,0),getDouble(f,15,0),getDouble(f,16,0),
                 getDouble(f,17,0)))!=null;
@@ -4203,7 +4203,7 @@ public class PSSEDStabDirectParser {
                 || getInt(f,8,-1)!=2 || getInt(f,9,-1)!=4) {
             log.warn("Invalid REAX4BU1 allocation at bus {}", busId); return false;
         }
-        return builder.addReax4bu1(busId,genId,new Reaxbu1Data(getInt(f,10,0),
+        return builder.addReax4bu1Source(busId,genId,new Reaxbu1Data(getInt(f,10,0),
                 getDouble(f,11,0),getDouble(f,12,0),getDouble(f,13,0),
                 getDouble(f,14,0),getDouble(f,15,0),getDouble(f,16,0),
                 getDouble(f,17,0)))!=null;
