@@ -3654,7 +3654,7 @@ public class PSSEDStabDirectParser {
                     busId, f.length);
             return false;
         }
-        return builder.addWt3g2(busId, genId, new Wt3g2Data(
+        return builder.addWt3g2Source(busId, genId, new Wt3g2Data(
                 getInt(f, 3, 0), getDouble(f, 4, 0.0), getDouble(f, 5, 0.0),
                 getDouble(f, 6, 0.0), getDouble(f, 7, 0.0), getDouble(f, 8, 0.0),
                 getDouble(f, 9, 0.0), getDouble(f, 10, 0.0), getDouble(f, 11, 0.0),
@@ -3719,7 +3719,7 @@ public class PSSEDStabDirectParser {
                     busId, f.length);
             return false;
         }
-        return builder.addWt3t1(busId, genId, new Wt3t1Data(
+        return builder.addWt3t1Source(busId, genId, new Wt3t1Data(
                 getDouble(f, 3, 0.0), getDouble(f, 4, 0.0),
                 getDouble(f, 5, 0.0), getDouble(f, 6, 0.0),
                 getDouble(f, 7, 0.0), getDouble(f, 8, 0.0),
@@ -3733,7 +3733,7 @@ public class PSSEDStabDirectParser {
                     busId, f.length);
             return false;
         }
-        return builder.addWt3p1(busId, genId, new Wt3p1Data(
+        return builder.addWt3p1Source(busId, genId, new Wt3p1Data(
                 getDouble(f, 3, 0.0), getDouble(f, 4, 0.0),
                 getDouble(f, 5, 0.0), getDouble(f, 6, 0.0),
                 getDouble(f, 7, 0.0), getDouble(f, 8, 0.0),

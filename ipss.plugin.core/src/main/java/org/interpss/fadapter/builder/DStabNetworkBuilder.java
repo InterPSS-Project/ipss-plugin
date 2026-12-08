@@ -686,6 +686,16 @@ public class DStabNetworkBuilder {
         return new Wt3g2Model(gen, bus, genId, data);
     }
 
+    /** Canonical WT3G2 importer selection; the typed addWt3g2 entry remains native. */
+    public com.interpss.dstab.device.DynamicGenDevice addWt3g2Source(String busId,String genId,Wt3g2Data data) {
+        var selector=com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty();
+        if(!selector.family("WT3G2"))return addWt3g2(busId,genId,data);
+        BaseDStabBus<?, ?> bus=network.getDStabBus(busId);
+        DStabGen gen=bus==null?null:(DStabGen)bus.getContributeGen(genId);
+        if(gen==null){log.warn("Generator not found for WT3G2: bus={}, gen={}",busId,genId);return null;}
+        return com.interpss.dstab.wind.family.Wt3g2Models.create(selector,network,gen,bus,genId,data);
+    }
+
     /** Attach the published WT4G1 current-source generator. */
     public Wt4g1Model addWt4g1(String busId, String genId, Wt4g1Data data) {
         BaseDStabBus<?, ?> bus = network.getDStabBus(busId);
@@ -762,6 +772,18 @@ public class DStabNetworkBuilder {
         return model;
     }
 
+    /** Explicit WT3T1 importer selection; the native typed builder does not consult selection. */
+    public com.interpss.dstab.wind.Wt3ShaftModel addWt3t1Source(String busId,String genId,Wt3t1Data data) {
+        var selector=com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty();
+        if(!selector.family("WT3T1"))return addWt3t1(busId,genId,data);
+        BaseDStabBus<?, ?> bus=network.getDStabBus(busId);
+        DStabGen gen=bus==null?null:(DStabGen)bus.getContributeGen(genId);
+        if(gen==null||!(gen.getDynamicGenDevice() instanceof Wt3GeneratorModel host)){
+            log.warn("WT3 generator not found for WT3T1: bus={}, gen={}",busId,genId);return null;
+        }
+        return com.interpss.dstab.wind.family.Wt3t1Models.install(selector,network,host,data);
+    }
+
     /** Attach WT3P1 to the Type-3 mechanical and electrical controls. */
     public Wt3p1Model addWt3p1(String busId, String genId, Wt3p1Data data) {
         BaseDStabBus<?, ?> bus = network.getDStabBus(busId);
@@ -774,6 +796,20 @@ public class DStabNetworkBuilder {
         Wt3p1Model model = new Wt3p1Model(data);
         host.getShaftModel().setPitchSources(model, host.getElectricalSource());
         return model;
+    }
+
+    /** Explicit WT3P1 selection at the current shaft/electrical source boundary. */
+    public com.interpss.dstab.wind.Wt3PitchController addWt3p1Source(String busId,String genId,Wt3p1Data data) {
+        var selector=com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty();
+        if(!selector.family("WT3P1"))return addWt3p1(busId,genId,data);
+        BaseDStabBus<?, ?> bus=network.getDStabBus(busId);
+        DStabGen gen=bus==null?null:(DStabGen)bus.getContributeGen(genId);
+        if(gen==null||!(gen.getDynamicGenDevice() instanceof Wt3GeneratorModel host)||host.getShaftModel()==null){
+            log.warn("WT3T1 not found for WT3P1: bus={}, gen={}",busId,genId);return null;
+        }
+        var pitch=com.interpss.dstab.wind.family.Wt3p1Models.create(selector,network,data);
+        host.getShaftModel().setPitchSources(pitch,host.getElectricalSource());
+        return pitch;
     }
 
     /** Attach the PSS/E WT12T1 mechanical model to a WT1G1 generator. */
