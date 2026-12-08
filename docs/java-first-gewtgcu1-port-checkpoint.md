@@ -62,14 +62,17 @@ All **39 distinct selected methods** qualify:
 - Thirteen existing electrical model methods and the directly affected
   electrical-selector method.
 
-The new tests compare **228 complete native/family network pairs**, each at
+The new tests compare **234 complete native/family network pairs**, each at
 receiving and 24 exact step endpoints. They cover both converter modes, all
 three existing runtimes, flat/fault behavior, zero/EPS sensors, partial stacks,
 and all **64 actually imported child-selection masks** in each runtime. Mixed
 graphs receive nonzero auxiliary signal/reference changes. Four additional
 plant-linked cases within that total cover before/after attachment, both
 auxiliary aliases and selected plant ownership, including complete plant
-state/derivative/output comparisons during execution.
+state/derivative/output comparisons during execution. Six ALL-selector fault
+cases also qualify the complete imported graph across all three runtimes
+and both converter modes. The companion infinite-bus machine follows its
+retained typed builder path; this is not a selected-machine claim.
 
 Two separate just-above-EPS converter pairs compare 200 prescribed-input
 stages each at `1e-15 s`; these local tests make no tiny-step full-network claim.
@@ -86,9 +89,10 @@ plant named states, derivative snapshots and published commands. Partial stacks
 retain the native zero-wind receiving and uninitialized-wind preparation
 rejections; those are rejection gates rather than successful event trajectories.
 
-The original 39-method run passed. The plant-link method was then strengthened
-from initialization to complete execution with plant observations; only that
-method reran. The other 38 results remain source-bound and unchanged. No broad
+The original 39-method run passed. The plant-link method was strengthened
+from initialization to complete execution with plant observations, and the ALL
+selector method gained six complete network comparisons. Only those methods
+reran. The other 37 results remain source-bound and unchanged. No broad
 Core/Plugin suite or acceptance threshold was changed or repeated.
 
 ## Runtime binding and receipts
@@ -103,7 +107,7 @@ All accepted Plugin runs verify exact 1.6.2 runtime dependency bytes:
 
 Local source/runtime/report receipts are retained in the Core workspace under
 `.verification-build/java-first-gewtgcu1-selection-artifacts-v1`,
-`java-first-gewtgcu1-plugin-edit-v1` and `java-first-gewtgcu1-plugin-v1/v2`.
+`java-first-gewtgcu1-plugin-edit-v1` and `java-first-gewtgcu1-plugin-v1/v2/v3`.
 Functional work used the verified modeling CPU partition and bounded owned
 processes; it makes no comparative performance claim.
 

@@ -149,6 +149,7 @@ class JavaFirstGewtgcu1PortIntegrationTest {
     @Test void unrelatedAndNearNamesKeepNativeConverterWhileAllUsesCanonicalSelection() throws Exception {
         for(String key:List.of("GEWTGCU","GEWTGCU1U","GEWTECU1","GEWTGDU1","GEWT2MU1","GEWTARU1","GEWTPTU1"))assertInstanceOf(Gewtgcu1Model.class,load(key,0,0,31,true).model);
         var all=load("ALL",0,0,31,true);assertInstanceOf(FamilyGewtgcu1Model.class,all.model);assertInstanceOf(FamilyGewtecu1.class,all.model.getElectricalSource());assertInstanceOf(FamilyGewtgdu1.class,all.model.getWindSource());
+        for(int runtime=0;runtime<3;runtime++)for(int full=0;full<2;full++)run(load(null,0,full,31,true),load("ALL",0,full,31,true),runtime,true);
     }
     @Test void networkIsolationAndConverterReimportDoNotCopyChildrenOrSharePhysicalHistory() throws Exception {
         var a=load("GEWTGCU1",0,0,31,true);var b=load("GEWTGCU1",0,0,31,true);var x=(FamilyGewtgcu1Model)a.model;var y=(FamilyGewtgcu1Model)b.model;
