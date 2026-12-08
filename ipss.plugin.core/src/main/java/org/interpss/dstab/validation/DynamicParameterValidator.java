@@ -111,7 +111,7 @@ public final class DynamicParameterValidator {
                     uncovered.merge(device.getClass().getSimpleName(),1,Integer::sum);continue;
                 }
                 boolean active=bus.isActive()&&gen.isActive()&&m.isActive();
-                var machineCheck=new Check(issues,m.getId(),m instanceof com.interpss.dstab.mach.family.FamilyGenqecMachine?com.interpss.dstab.mach.model.GenqecMachine.class.getSimpleName():m instanceof com.interpss.dstab.mach.family.FamilyGensaeMachine?com.interpss.dstab.mach.model.GensaeMachine.class.getSimpleName():m instanceof com.interpss.dstab.mach.family.FamilyIeeeVcGenrouMachine?com.interpss.dstab.mach.ieeevc.IeeeVcRoundRotorMachine.class.getSimpleName():m instanceof com.interpss.dstab.mach.family.FamilyIeeeVcSalientMachine?com.interpss.dstab.mach.ieeevc.IeeeVcSalientPoleMachine.class.getSimpleName():m instanceof com.interpss.dstab.mach.family.FamilySalientPoleMachine?com.interpss.dstab.mach.impl.SalientPoleMachineImpl.class.getSimpleName():m instanceof com.interpss.dstab.mach.family.FamilyIeeeVcGenclsMachine?com.interpss.dstab.mach.ieeevc.IeeeVcEConstMachine.class.getSimpleName():m instanceof com.interpss.dstab.mach.family.FamilyGentraMachine?com.interpss.dstab.mach.model.GentraMachine.class.getSimpleName():m.getClass().getSimpleName(),networkStep,minimumTimeStepMultiple,active);
+                var machineCheck=new Check(issues,m.getId(),m instanceof com.interpss.dstab.mach.family.FamilyGenqejMachine?com.interpss.dstab.mach.model.GenqejMachine.class.getSimpleName():m instanceof com.interpss.dstab.mach.family.FamilyGenqecMachine?com.interpss.dstab.mach.model.GenqecMachine.class.getSimpleName():m instanceof com.interpss.dstab.mach.family.FamilyGensaeMachine?com.interpss.dstab.mach.model.GensaeMachine.class.getSimpleName():m instanceof com.interpss.dstab.mach.family.FamilyIeeeVcGenrouMachine?com.interpss.dstab.mach.ieeevc.IeeeVcRoundRotorMachine.class.getSimpleName():m instanceof com.interpss.dstab.mach.family.FamilyIeeeVcSalientMachine?com.interpss.dstab.mach.ieeevc.IeeeVcSalientPoleMachine.class.getSimpleName():m instanceof com.interpss.dstab.mach.family.FamilySalientPoleMachine?com.interpss.dstab.mach.impl.SalientPoleMachineImpl.class.getSimpleName():m instanceof com.interpss.dstab.mach.family.FamilyIeeeVcGenclsMachine?com.interpss.dstab.mach.ieeevc.IeeeVcEConstMachine.class.getSimpleName():m instanceof com.interpss.dstab.mach.family.FamilyGentraMachine?com.interpss.dstab.mach.model.GentraMachine.class.getSimpleName():m.getClass().getSimpleName(),networkStep,minimumTimeStepMultiple,active);
                 if(m instanceof SalientPoleMachine || m instanceof EConstMachine) {
                     checked.merge(machineCheck.model,1,Integer::sum);
                     machineCheck.machine(m);
@@ -263,7 +263,7 @@ public final class DynamicParameterValidator {
                     // its legacy compatibility view is not authoritative data.
                     com.interpss.dstab.mach.model.GenqecData compoundData =
                             q instanceof com.interpss.dstab.mach.model.GenqecMachine compound ? compound.getGenqecData() :
-                            q instanceof com.interpss.dstab.mach.family.FamilyGenqecMachine compound ? compound.getGenqecData() : null;
+                            q instanceof com.interpss.dstab.mach.family.FamilyGenqeMachine<?> compound ? compound.getGenqecData() : null;
                     boolean retainedCompoundOrder=compoundData!=null
                             &&compoundData.xqpp()>compoundData.xqp()
                             &&q.getXq11()==compoundData.xqpp()&&q.getXq1()==compoundData.xqp();
@@ -278,7 +278,7 @@ public final class DynamicParameterValidator {
                     else order("Xq'' <= Xq'",q.getXq11(),q.getXq1(),false);
                     order("Xq' <= Xq",q.getXq1(),q.getXq(),false);
                     // The documented salient branch removes the q-axis transient state.
-                    boolean removedQTransient=(q instanceof com.interpss.dstab.mach.family.FamilyGenqecMachine
+                    boolean removedQTransient=(q instanceof com.interpss.dstab.mach.family.FamilyGenqeMachine<?>
                             || q instanceof com.interpss.dstab.mach.model.GenqecMachine
                             || q instanceof com.interpss.dstab.mach.model.Gentpj1Machine)
                             && q.getTq01()==0. && q.getXq1()==q.getXq();
