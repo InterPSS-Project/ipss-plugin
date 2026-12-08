@@ -640,17 +640,17 @@ public class DStabNetworkBuilder {
             for (Object genObject : bus.getContributeGenList()) {
                 DStabGen gen = (DStabGen) genObject;
                 if (gen.getDynamicGenDevice() instanceof Gewtgcu1Model host
-                        && host.getAuxiliaryController() != null
-                        && Math.abs(host.getAuxiliaryController().getData().plantBus()) == plantBus) {
-                    host.getAuxiliaryController().setPlantController(controller);
+                        && host.getAuxiliarySource() != null
+                        && Math.abs(host.getAuxiliarySource().getData().plantBus()) == plantBus) {
+                    host.getAuxiliarySource().setPlantController(controller);
                 } else if(gen.getDynamicGenDevice() instanceof Regca1Model converter
                         &&converter.getActiveElectricalController()!=null) {
-                    var auxiliary=converter.getActiveElectricalController().getAuxiliaryController();
+                    var auxiliary=converter.getActiveElectricalController().getAuxiliarySource();
                     if(auxiliary!=null&&Math.abs(auxiliary.getData().plantBus())==plantBus)
                         auxiliary.setPlantController(controller);
                 } else if(gen.getDynamicGenDevice() instanceof Regcb1Model converter
                         &&converter.getActiveElectricalController()!=null) {
-                    var auxiliary=converter.getActiveElectricalController().getAuxiliaryController();
+                    var auxiliary=converter.getActiveElectricalController().getAuxiliarySource();
                     if(auxiliary!=null&&Math.abs(auxiliary.getData().plantBus())==plantBus)
                         auxiliary.setPlantController(controller);
                 }
