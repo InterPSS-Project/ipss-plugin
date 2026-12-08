@@ -3567,7 +3567,7 @@ public class PSSEDStabDirectParser {
                     busId, f.length);
             return false;
         }
-        return builder.addWt2e1(busId, genId, new Wt2e1Data(
+        return builder.addWt2e1Source(busId, genId, new Wt2e1Data(
                 getDouble(f, 3, 0.0), getDouble(f, 4, 0.0),
                 getDouble(f, 5, 0.0), getDouble(f, 6, 0.0),
                 getDouble(f, 7, 0.0), getDouble(f, 8, 0.0))) != null;

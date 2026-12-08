@@ -460,21 +460,27 @@ public class DStabNetworkBuilder {
         return mach;
     }
 
-    /** Attach the WT2E1 rotor-resistance controller to a WT2G1 generator. */
+    /** Native typed builder entry remains native regardless of importer selection. */
     public Wt2e1Model addWt2e1(String busId, String genId, Wt2e1Data data) {
+        return (Wt2e1Model)addWt2e1Source(busId,genId,data,com.interpss.dstab.controller.equation.DynModelSelector.legacy());
+    }
+
+    /** Explicit rotor ownership on the two supported WT2G1 implementations; select before receiving. */
+    public com.interpss.dstab.wind.Wt2e1Control addWt2e1Source(String busId,String genId,Wt2e1Data data) {
+        return addWt2e1Source(busId,genId,data,com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty());
+    }
+
+    private com.interpss.dstab.wind.Wt2e1Control addWt2e1Source(String busId,String genId,Wt2e1Data data,
+            com.interpss.dstab.controller.equation.DynModelSelector selector) {
         Machine machine = network.getMachine(busId + "-mach" + genId);
         if (machine instanceof com.interpss.dstab.mach.family.FamilyWt2g1Machine host) {
-            Wt2e1Model model = new Wt2e1Model(data, host.getWt2g1Data());
-            host.setRotorResistanceController(model);
-            return model;
+            return com.interpss.dstab.wind.family.Wt2e1Models.install(selector,network,host,data);
         }
         if (!(machine instanceof Wt2g1Machine wt2g1)) {
             log.warn("WT2G1 not found for WT2E1: bus={}, gen={}", busId, genId);
             return null;
         }
-        Wt2e1Model model = new Wt2e1Model(data, wt2g1.getWt2g1Data());
-        wt2g1.setRotorResistanceController(model);
-        return model;
+        return com.interpss.dstab.wind.family.Wt2e1Models.install(selector,network,wt2g1,data);
     }
 
     /** Attach the native WT3G1 converter generator to an existing generator record. */
