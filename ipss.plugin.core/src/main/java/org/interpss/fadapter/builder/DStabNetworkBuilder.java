@@ -697,17 +697,25 @@ public class DStabNetworkBuilder {
         return new Wt4g1Model(gen, bus, genId, data);
     }
 
-    /** Attach WT4E1 to its WT4G1 converter host. */
+    /** Native typed entry remains native regardless of explicit importer selection. */
     public Wt4e1Model addWt4e1(String busId, String genId, Wt4e1Data data) {
+        return (Wt4e1Model)addWt4e1Source(busId,genId,data,com.interpss.dstab.controller.equation.DynModelSelector.legacy());
+    }
+
+    /** Select only canonical WT4E1 for this imported WT4G1 attachment. */
+    public com.interpss.dstab.wind.Wt4e1Control addWt4e1Source(String busId,String genId,Wt4e1Data data) {
+        return addWt4e1Source(busId,genId,data,com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty());
+    }
+
+    private com.interpss.dstab.wind.Wt4e1Control addWt4e1Source(String busId,String genId,Wt4e1Data data,
+            com.interpss.dstab.controller.equation.DynModelSelector selector) {
         BaseDStabBus<?, ?> bus = network.getDStabBus(busId);
         DStabGen gen = bus == null ? null : (DStabGen) bus.getContributeGen(genId);
         if (gen == null || !(gen.getDynamicGenDevice() instanceof Wt4g1Model host)) {
             log.warn("WT4G1 not found for WT4E1: bus={}, gen={}", busId, genId);
             return null;
         }
-        Wt4e1Model model = new Wt4e1Model(data, host);
-        host.setElectricalController(model);
-        return model;
+        return com.interpss.dstab.wind.family.Wt4e1Models.install(selector,network,host,data);
     }
 
     /** Attach WT3E1 to its WT3G1 converter host. */
