@@ -463,6 +463,11 @@ public class DStabNetworkBuilder {
     /** Attach the WT2E1 rotor-resistance controller to a WT2G1 generator. */
     public Wt2e1Model addWt2e1(String busId, String genId, Wt2e1Data data) {
         Machine machine = network.getMachine(busId + "-mach" + genId);
+        if (machine instanceof com.interpss.dstab.mach.family.FamilyWt2g1Machine host) {
+            Wt2e1Model model = new Wt2e1Model(data, host.getWt2g1Data());
+            host.setRotorResistanceController(model);
+            return model;
+        }
         if (!(machine instanceof Wt2g1Machine wt2g1)) {
             log.warn("WT2G1 not found for WT2E1: bus={}, gen={}", busId, genId);
             return null;
@@ -732,13 +737,14 @@ public class DStabNetworkBuilder {
     /** Attach the PSS/E WT12T1 mechanical model to a WT1G1 generator. */
     public Wt12t1Model addWt12t1(String busId, String genId, Wt12t1Data data) {
         Machine machine = network.getMachine(busId + "-mach" + genId);
-        if (!(machine instanceof Wt1g1Machine) && !(machine instanceof com.interpss.dstab.mach.family.FamilyWt1g1Machine) && !(machine instanceof Wt2g1Machine)) {
+        if (!(machine instanceof Wt1g1Machine) && !(machine instanceof com.interpss.dstab.mach.family.FamilyWt1g1Machine) && !(machine instanceof Wt2g1Machine) && !(machine instanceof com.interpss.dstab.mach.family.FamilyWt2g1Machine)) {
             log.warn("WT1G1/WT2G1 not found for WT12T1: bus={}, gen={}", busId, genId);
             return null;
         }
         Wt12t1Model model = new Wt12t1Model(data);
         if (machine instanceof Wt1g1Machine host) host.setDriveTrain(model);
         else if (machine instanceof com.interpss.dstab.mach.family.FamilyWt1g1Machine host) host.setDriveTrain(model);
+        else if (machine instanceof com.interpss.dstab.mach.family.FamilyWt2g1Machine host) host.setDriveTrain(model);
         else ((Wt2g1Machine) machine).setDriveTrain(model);
         return model;
     }
@@ -746,7 +752,8 @@ public class DStabNetworkBuilder {
     private Wt12t1Model inductionDriveTrain(Machine machine) {
         return machine instanceof Wt1g1Machine host ? host.getDriveTrain()
                 : machine instanceof com.interpss.dstab.mach.family.FamilyWt1g1Machine host ? host.getDriveTrain()
-                : machine instanceof Wt2g1Machine host ? host.getDriveTrain() : null;
+                : machine instanceof Wt2g1Machine host ? host.getDriveTrain()
+                : machine instanceof com.interpss.dstab.mach.family.FamilyWt2g1Machine host ? host.getDriveTrain() : null;
     }
 
     public Wt12a1Model addWt12a1(String busId, String genId, Wt12a1Data data) {
