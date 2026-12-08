@@ -697,6 +697,16 @@ public class DStabNetworkBuilder {
         return new Wt4g1Model(gen, bus, genId, data);
     }
 
+    /** Canonical converter selection; the native typed builder keeps its original construction path. */
+    public com.interpss.dstab.device.DynamicGenDevice addWt4g1Source(String busId,String genId,Wt4g1Data data) {
+        var selector=com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty();
+        if(!selector.family("WT4G1"))return addWt4g1(busId,genId,data);
+        BaseDStabBus<?, ?> bus=network.getDStabBus(busId);
+        DStabGen gen=bus==null?null:(DStabGen)bus.getContributeGen(genId);
+        if(gen==null){log.warn("Generator not found for WT4G1: bus={}, gen={}",busId,genId);return null;}
+        return com.interpss.dstab.wind.family.Wt4g1Models.create(selector,network,gen,bus,genId,data);
+    }
+
     /** Native typed entry remains native regardless of explicit importer selection. */
     public Wt4e1Model addWt4e1(String busId, String genId, Wt4e1Data data) {
         return (Wt4e1Model)addWt4e1Source(busId,genId,data,com.interpss.dstab.controller.equation.DynModelSelector.legacy());
@@ -711,7 +721,7 @@ public class DStabNetworkBuilder {
             com.interpss.dstab.controller.equation.DynModelSelector selector) {
         BaseDStabBus<?, ?> bus = network.getDStabBus(busId);
         DStabGen gen = bus == null ? null : (DStabGen) bus.getContributeGen(genId);
-        if (gen == null || !(gen.getDynamicGenDevice() instanceof Wt4g1Model host)) {
+        if (gen == null || !(gen.getDynamicGenDevice() instanceof com.interpss.dstab.wind.Wt4e1Host host)) {
             log.warn("WT4G1 not found for WT4E1: bus={}, gen={}", busId, genId);
             return null;
         }
