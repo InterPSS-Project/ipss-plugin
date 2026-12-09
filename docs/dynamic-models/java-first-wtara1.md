@@ -15,9 +15,9 @@ open qualification boundaries. The family has no integrated states.
 
 Focused qualification executes three new integration methods and four
 existing algebraic conformance methods, without a full suite. The new tests
-cover 24 paired networks: three disturbance profiles, both retained runtimes
-and four mixed converter/controller selections, with 800 endpoints per pair
-plus receiving (19,224 observations). Each compares raw pitch/power/speed/
+cover six distinct paired networks: three disturbance profiles and both retained
+runtimes on asserted retained converter/controller hosts, with 800 endpoints
+per pair plus receiving (4,806 observations). Each compares raw pitch/power/speed/
 reference and three complex bus voltages. Alias routing, typed getter identity,
 network-local family ownership, replacement, explicit builder selection and
 missing-target allocation are checked separately.
@@ -32,3 +32,9 @@ Plugin library dependency matches the focused-tested installed Maven artifact.
 Core's generated inventory is 145/173 ports. Wider new-engine, staggered,
 serialization, allocation/performance and release gates remain open; Plugin-only
 controllers remain deferred. Local build evidence remains outside commits.
+
+The initial 24 executions repeated these six configurations under four property
+strings. Native host builders ignore REGCA1/REECA1 family flags. Those receipts
+remain historical executions, not mixed-host qualification. The amended method
+removes repetitions and asserts actual host/selected child classes; only that
+method reran in the host-scope correction. Native family host binding stays open.

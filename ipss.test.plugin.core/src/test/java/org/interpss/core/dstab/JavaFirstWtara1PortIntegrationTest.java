@@ -72,12 +72,15 @@ class JavaFirstWtara1PortIntegrationTest extends org.interpss.CorePluginTestSetu
         }
     }
 
-    @Test void strictAliasAndMixedConverterControllerSelectionsPreserveBothRuntimeTrajectories() throws Exception {
+    @Test void strictAliasAndRetainedHostsPreserveBothRuntimeTrajectories() throws Exception {
         var profiles = WtaraNativeReference.profiles();
         for (String name : new String[] {"fault-coarse", "nonzero-coarse", "negative-coarse"}) {
             var p = profiles.stream().filter(x -> x.name().equals(name)).findFirst().orElseThrow();
-            for (int runtime = 0; runtime < 2; runtime++) for (String upstream : new String[] {"", "REGCA1", "REECA1", "REGCA1,REECA1"}) {
+            for (int runtime = 0; runtime < 2; runtime++) {
+                String upstream = "";
                 var a = load(p, upstream, false); var b = load(p, upstream + ",WTARA1", true);
+                assertEquals(Regca1Model.class, device(b).getClass());
+                assertEquals(Reeca1Model.class, ((Regca1Model)device(b)).getActiveElectricalController().getClass());
                 var f = assertInstanceOf(FamilyWtara1.class, stack(b).getAerodynamics());
                 assertEquals(p.data(), f.getData());
                 assertSame(f.getFamily(), FamilyRegistry.of(b.getDStabilityNet()).families().get("WTARA1"));

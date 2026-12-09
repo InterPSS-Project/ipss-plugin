@@ -77,12 +77,14 @@ class JavaFirstWtdta1PortIntegrationTest extends org.interpss.CorePluginTestSetu
             assertTrue(a.getDynSimuAlgorithm().solveDEqnStep(true));assertTrue(b.getDynSimuAlgorithm().solveDEqnStep(true));same(a,b);
         }
     }
-    @Test void bothAliasesAndMassBranchesRetainBothRuntimeAndMixedUpstreamTrajectories() throws Exception {
+    @Test void bothAliasesAndMassBranchesRetainBothRuntimeTrajectories() throws Exception {
         for(String name:new String[]{"fault-coarse","nonzero-coarse"}) {
             var p=WtaraNativeReference.profiles().stream().filter(x->x.name().equals(name)).findFirst().orElseThrow();
-            for(boolean single:new boolean[]{false,true})for(int runtime=0;runtime<2;runtime++)
-            for(String upstream:new String[]{"","REGCA1,REECA1"}) {
+            for(boolean single:new boolean[]{false,true})for(int runtime=0;runtime<2;runtime++) {
+                String upstream="";
                 var a=load(p,upstream,false,single,false,false,100);var b=load(p,upstream,true,single,false,false,100);
+                assertEquals(Regca1Model.class,JavaFirstWtara1PortIntegrationTest.device(b).getClass());
+                assertEquals(Reeca1Model.class,((Regca1Model)JavaFirstWtara1PortIntegrationTest.device(b)).getActiveElectricalController().getClass());
                 var owner=assertInstanceOf(FamilyNativeWtdta1.class,stack(b).getDriveTrain());
                 assertSame(owner.getFamily(),FamilyRegistry.of(b.getDStabilityNet()).families().get("WTDTA1"));
                 runPair(a,b,runtime);assertEquals(4,owner.getNativeStates().length);

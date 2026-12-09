@@ -23,10 +23,10 @@ on the family implementation. Known whole-stack coupled differences remain
 reported explicitly; this is not complete coupled acceptance or new simulator
 evidence.
 
-Twenty paired networks cover 16 native combinations (both aliases, mass branches,
-retained runtimes and mixed upstream selections) and four converted DYD/base/
-runtime combinations. Receiving plus 800 disturbed endpoints per pair yield
-16,020 observations of physical values, actual derivative snapshots, complete
+Twelve distinct paired networks cover eight native combinations (both aliases,
+mass branches and retained runtimes on asserted retained hosts), plus four
+converted DYD/base/runtime combinations. Receiving plus 800 endpoints yield
+9,612 observations of physical values, actual derivative snapshots, complete
 converter named outputs and three complex bus voltages. Converted tests cover
 50/200 MVA and source-speed/base semantics. Explicit construction, native/typed
 schema separation and duplicate/missing-target allocation guards are checked.
@@ -38,3 +38,10 @@ reactor repeated. Inventory 147/173 records this port. Complete owner/wrapper
 restart and serialization, new-engine/staggered-network, independent coupled
 acceptance, allocation/performance and release gates remain open. Plugin-only
 controllers stay deferred. Local runtime/source/XML receipts stay outside Git.
+
+The initial 20 executions included each of the eight native configurations twice
+under different host property strings. Those flags did not select family hosts;
+the retained REGCA1/REECA1 builders ignore them. The corrected native method
+removes those repeats and asserts actual hosts/selected child; it passes eight
+pairs without rerunning unrelated gates. Existing DYD/reference evidence remains.
+Native-record family host binding and wind-stack composition stay open.
