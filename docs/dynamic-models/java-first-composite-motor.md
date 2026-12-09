@@ -71,3 +71,29 @@ qualification, with no default or performance claim. Independent reference
 trajectories, direct common-engine source publication, staggered execution,
 derivative-monitor/native snapshots and parent composite port credit remain open.
 The overall inventory stays 144/173; Plugin-only controllers remain deferred.
+
+
+## Derivative observation qualification
+
+The subsequent Core observation slice publishes exact retained derivative epochs
+from canonical row coordinates and reusable buffers. Staged observations retain
+stage-start electrical evaluation coordinates and the post-electrical slip rate;
+local motors publish endpoint evaluations. Initialization resets observation and
+local-count metadata. Zero intervals sample without advancing state or timers.
+Ordinary full-trip reconnection now uses the held published source for both
+stage current and Norton injection, and earlier ordinary factories also read
+canonical row coordinates.
+
+The nine focused Plugin cases now compare derivative snapshots and local-count
+metadata for all three motors at every endpoint, retaining all 58 complete pairs
+and 5,320 accepted endpoints. Core passes 25 focused methods, ten compiled assertion
+faults and eight zero-allocation primitive point-rate profiles with escape
+analysis disabled. The allocation claim excludes facade and snapshot-map
+objects; there is no end-to-end speed claim. No full reactor or broad Plugin
+suite is repeated. Receipt prefix: java-first-composite-motor-observation- and
+java-first-composite-motor-plugin-observation-v1. Block/epoch/unit map:
+docs/dynamic-models/java-first-composite-motor-observation.md in paired Core.
+
+This closes the supported modified-Euler observation-map gate. Native
+serialization, rollback of observation metadata, staggered execution, independent
+reference trajectories and direct common-engine publication remain open.
