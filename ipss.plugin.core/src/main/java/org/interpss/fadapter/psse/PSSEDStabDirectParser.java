@@ -14,7 +14,7 @@ import java.util.Set;
 import org.apache.commons.math3.complex.Complex;
 
 import com.interpss.dstab.dynLoad.LD1PAC;
-import com.interpss.dstab.dynLoad.impl.LD1PACImpl;
+import com.interpss.dstab.dynLoad.CompressorLoad;
 import org.interpss.dstab.dynLoad.Perc1Data;
 import com.interpss.dstab.dynLoad.Cmldznu2Data;
 import com.interpss.dstab.dynLoad.IeelLoadData;
@@ -1254,12 +1254,13 @@ public class PSSEDStabDirectParser {
         }
         if (!(totalP > 0)) return false;
         for (var target : targets) {
-            var acMotor = new LD1PACImpl(target.bus(), target.load().getId());
+            var acMotor = com.interpss.dstab.dynLoad.family.Ld1pacModels.createAcmtblu1(
+                    com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty(),target.bus(),target.load().getId());
             acMotor.setParentLoad(target.load());
-            acMotor.setCharacteristicPolicy(LD1PACImpl.CharacteristicPolicy.LEGACY_COMPOSITE);
-            acMotor.setAcceptedTimerPrecision(LD1PACImpl.AcceptedTimerPrecision.BINARY32);
-            acMotor.setFrequencyInputMode(LD1PACImpl.FrequencyInputMode.TERMINAL_PHASE_BINARY32);
-            acMotor.setElectricalInputMode(LD1PACImpl.ElectricalInputMode.ACCEPTED_ENDPOINT);
+            acMotor.setCharacteristic(CompressorLoad.Characteristic.LEGACY_COMPOSITE);
+            acMotor.configureAcceptedTimerPrecision(CompressorLoad.TimerPrecision.BINARY32);
+            acMotor.configureFrequencyInput(CompressorLoad.FrequencyInput.TERMINAL_PHASE_BINARY32);
+            acMotor.configureElectricalInput(CompressorLoad.ElectricalInput.ACCEPTED_ENDPOINT);
             acMotor.setLoadPercent(100 * target.load().getLoad(bus.getVoltageMag()).getReal() / totalP);
             acMotor.setTstall(c[0]);
             acMotor.setTrst(c[1]);
