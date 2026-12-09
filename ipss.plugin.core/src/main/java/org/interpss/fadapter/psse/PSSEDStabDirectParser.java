@@ -4424,7 +4424,7 @@ public class PSSEDStabDirectParser {
                 getDouble(f, 5, 0.1), getDouble(f, 6, 0), getDouble(f, 7, 0),
                 getDouble(f, 8, .3), getDouble(f, 9, 30), getDouble(f, 10, 0),
                 getDouble(f, 11, 5), getDouble(f, 12, -5));
-        return builder.addWtpta1(busId, genId, data) != null;
+        return builder.addWtpta1Source(busId, genId, data) != null;
     }
 
     // PSS/E order starts with TFLAG, followed by Kpp, Kip, Tp, and Twref.

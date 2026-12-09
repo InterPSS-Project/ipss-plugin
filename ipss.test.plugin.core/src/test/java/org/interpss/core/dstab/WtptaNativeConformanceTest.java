@@ -17,6 +17,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 /** Native pitch inputs and three-state reuse witnesses, not whole-stack acceptance. */
 public class WtptaNativeConformanceTest extends CorePluginTestSetup {
+    protected Wtpta1Model createModel(Wtpta1Data data) { return Wtpta1Model.fromNativeRecord(data); }
     @Test void revisionBOutputClippingIsNotAnEquivalentRevisionAImplementation()throws Exception {
         int witnesses=0;
         for(var p:WtptaNativeReference.profiles()) {
@@ -65,7 +66,7 @@ public class WtptaNativeConformanceTest extends CorePluginTestSetup {
         }
     }
 
-    private static com.interpss.simu.SimuContext imported(WtptaNativeReference.Profile p,Path directory)throws Exception {
+    private com.interpss.simu.SimuContext imported(WtptaNativeReference.Profile p,Path directory)throws Exception {
         Files.createDirectories(directory);Files.writeString(directory.resolve("network.raw"),p.network());Files.writeString(directory.resolve("dynamic.dyr"),p.input());
         var context=new PSSEMultiFileLoader().loadDStab(directory.resolve("network.raw").toString());var network=context.getDStabilityNet();network.setBypassDataCheck(true);network.setAllowGenWithoutMach(true);
         var parser=new PSSEDStabDirectParser(new DStabNetworkBuilder(network)).setStrictImport(true);parser.parseDynFile(directory.resolve("dynamic.dyr").toString());assertTrue(parser.getLastImportReport().isStrictlyComplete());assertEquals(7,parser.getLastImportReport().totalRecordCount());
@@ -191,10 +192,10 @@ public class WtptaNativeConformanceTest extends CorePluginTestSetup {
         throw new IllegalArgumentException("Native time outside actual trajectory");
     }
 
-    private static double[] replay(WtptaNativeReference.Profile p,boolean candidate)throws Exception {
+    private double[] replay(WtptaNativeReference.Profile p,boolean candidate)throws Exception {
         var rows=HplntdSwitchingNativeSmibTest.rows(p.body());assertEquals(p.samples(),rows.size());var first=rows.getFirst();var d=p.data();
         var shared=new Wtptb1Model(new Wtptb1Data(d.kiw(),d.kpw(),d.kic(),d.kpc(),d.kcc(),d.tp(),d.thetaMax(),d.thetaMin(),d.dThetaMax(),d.dThetaMin(),d.thetaMax(),d.thetaMin(),d.thetaMax(),d.thetaMin()));
-        shared.initialize(p.initialPitch());var model=Wtpta1Model.fromNativeRecord(d);model.initialize(p.initialPitch(),first.get("WREF"));
+        shared.initialize(p.initialPitch());var model=createModel(d);model.initialize(p.initialPitch(),first.get("WREF"));
         var previous=first;double[] maximum=new double[3],at=new double[3];var trace=new StringBuilder("time_s,ipss_pitch,native_pitch,ipss_speed_integral,native_speed_integral,ipss_compensation_integral,native_compensation_integral\n");
         for(var row:rows) {
             if(row.get("time_s")>previous.get("time_s")) {

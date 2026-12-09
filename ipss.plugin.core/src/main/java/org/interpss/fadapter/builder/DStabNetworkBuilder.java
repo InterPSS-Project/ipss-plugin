@@ -4286,6 +4286,16 @@ public class DStabNetworkBuilder {
     }
 
     public Wtpta1Model addWtpta1(String busId, String genId, Wtpta1Data data) {
+        return addWtpta1Source(busId,genId,data,com.interpss.dstab.controller.equation.DynModelSelector.legacy());
+    }
+
+    /** Selected native import; attachment checks precede family allocation. */
+    public Wtpta1Model addWtpta1Source(String busId,String genId,Wtpta1Data data) {
+        return addWtpta1Source(busId,genId,data,com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty());
+    }
+
+    private Wtpta1Model addWtpta1Source(String busId,String genId,Wtpta1Data data,
+            com.interpss.dstab.controller.equation.DynModelSelector selector) {
         RenewableElectricalController controller = findWindController(busId, genId);
         if (controller == null) {
             log.warn("REECA1 not found for WTPTA1: bus={}, gen={}", busId, genId);
@@ -4293,7 +4303,8 @@ public class DStabNetworkBuilder {
         }
         WindControlStack stack=windStack(controller);
         if(stack.getPitchController()!=null || stack.getPitchControllerB()!=null)return null;
-        Wtpta1Model model = Wtpta1Model.fromNativeRecord(data);
+        Wtpta1Model model = com.interpss.dstab.renewable.family.RenewableModels.createWtpta1(
+                selector,network.getDStabBus(busId),data,true);
         stack.setPitchController(model);
         return model;
     }
