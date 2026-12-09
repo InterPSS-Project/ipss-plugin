@@ -4342,7 +4342,7 @@ public class PSSEDStabDirectParser {
                 getDouble(f, 3, 3.0), getDouble(f, 4, 0.0),
                 getDouble(f, 5, 0.5), getDouble(f, 6, 1.0),
                 getDouble(f, 7, 1.0));
-        return builder.addWtdta1(busId, genId, data) != null;
+        return builder.addWtdta1Source(busId, genId, data) != null;
     }
 
     private boolean procWtdtb1(String busId, String genId, PsseDyrRecord record) {

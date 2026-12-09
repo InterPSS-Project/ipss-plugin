@@ -53,7 +53,7 @@ public final class PowerWorldDydWtgtAImporter {
                 continue;
             }
             try {
-                Wtdta1Model attached = builder.addWtgtA(key.busId(), key.generatorId(),
+                Wtdta1Model attached = builder.addWtgtASource(key.busId(), key.generatorId(),
                         record.data());
                 entries.add(new Entry(record,
                         attached == null ? Status.REJECTED : Status.ATTACHED,

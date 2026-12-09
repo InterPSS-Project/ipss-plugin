@@ -4193,6 +4193,18 @@ public class DStabNetworkBuilder {
     }
 
     public Wtdta1Model addWtdta1(String busId, String genId, Wtdta1Data data) {
+        return addWtdta1Source(busId, genId, data,
+                com.interpss.dstab.controller.equation.DynModelSelector.legacy());
+    }
+
+    /** Selected source import; the explicit builder retains its original realization. */
+    public Wtdta1Model addWtdta1Source(String busId, String genId, Wtdta1Data data) {
+        return addWtdta1Source(busId, genId, data,
+                com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty());
+    }
+
+    private Wtdta1Model addWtdta1Source(String busId, String genId, Wtdta1Data data,
+            com.interpss.dstab.controller.equation.DynModelSelector selector) {
         RenewableElectricalController controller = findWindController(busId, genId);
         if (controller == null) {
             log.warn("REECA1 not found for WTDTA1: bus={}, gen={}", busId, genId);
@@ -4203,7 +4215,8 @@ public class DStabNetworkBuilder {
             log.warn("Drive train already exists for WTDTA1: bus={}, gen={}", busId, genId);
             return null;
         }
-        Wtdta1Model model = Wtdta1Model.fromNativeRecord(data,network.getFrequency());
+        Wtdta1Model model = com.interpss.dstab.renewable.family.RenewableModels.createWtdta1(
+                selector, network.getDStabBus(busId), data, network.getFrequency());
         stack.setDriveTrain(model);
         return model;
     }
@@ -4240,6 +4253,18 @@ public class DStabNetworkBuilder {
 
     /** Attach a PowerWorld WTGT_A record without replacing an existing drive train. */
     public Wtdta1Model addWtgtA(String busId, String genId, WtgtAData data) {
+        return addWtgtASource(busId, genId, data,
+                com.interpss.dstab.controller.equation.DynModelSelector.legacy());
+    }
+
+    /** Selected source import; the explicit builder retains its original realization. */
+    public Wtdta1Model addWtgtASource(String busId, String genId, WtgtAData data) {
+        return addWtgtASource(busId, genId, data,
+                com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty());
+    }
+
+    private Wtdta1Model addWtgtASource(String busId, String genId, WtgtAData data,
+            com.interpss.dstab.controller.equation.DynModelSelector selector) {
         RenewableElectricalController controller = findWindController(busId, genId);
         if (controller == null) {
             log.warn("REECA1 not found for WTGT_A: bus={}, gen={}", busId, genId);
@@ -4254,7 +4279,8 @@ public class DStabNetworkBuilder {
         DStabGen gen = (DStabGen) bus.getContributeGen(genId);
         double machineBaseMva = gen.getMvaBase() > 1.0e-9
                 ? gen.getMvaBase() : network.getBaseMva();
-        Wtdta1Model model = new Wtdta1Model(data, machineBaseMva);
+        Wtdta1Model model = com.interpss.dstab.renewable.family.RenewableModels.createWtgtA(
+                selector, bus, data, machineBaseMva);
         stack.setDriveTrain(model);
         return model;
     }

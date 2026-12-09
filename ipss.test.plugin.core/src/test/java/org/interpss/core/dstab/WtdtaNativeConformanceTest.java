@@ -80,10 +80,15 @@ public class WtdtaNativeConformanceTest extends CorePluginTestSetup {
         }
     }
 
+    /** Construction seam keeps selected-family replay on the identical recorded-input gates. */
+    protected Wtdta1Model createMechanicalModel(Wtdta1Data data,double nominalHz) {
+        return Wtdta1Model.fromNativeRecord(data,nominalHz);
+    }
+
     @Test void freshNativeMatrixReplaysEveryPublishedMechanicalState()throws Exception {
         for(var p:WtdtaNativeReference.profiles()) {
             var rows=HplntdSwitchingNativeSmibTest.rows(p.body());assertEquals(p.samples(),rows.size());var old=rows.getFirst();
-            var model=Wtdta1Model.fromNativeRecord(p.data(),p.nominalHz());model.initialize(old.get("P_PU"),1+old.get("SPEED_DEV"));
+            var model=createMechanicalModel(p.data(),p.nominalHz());model.initialize(old.get("P_PU"),1+old.get("SPEED_DEV"));
             assertEquals(old.get("MECH_VAR0"),model.getInitialInputPower(),2e-7);double previous=old.get("time_s");double[] maximum=new double[4],at=new double[4];
             var trace=new StringBuilder("time_s,ipss_angle,native_angle,ipss_wt,native_wt,ipss_wg,native_wg,ipss_rotor_angle,native_rotor_angle\n");
             for(var row:rows) {
