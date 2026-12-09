@@ -8,11 +8,12 @@ import org.interpss.core.dstab.reference.Wtptb1NativeReference.Profile;
 import org.junit.jupiter.api.Test;
 
 public class Wtptb1NativeExtendedConformanceTest {
+    protected com.interpss.dstab.renewable.Wtptb1Model createModel(com.interpss.dstab.renewable.Wtptb1Data data) { return new com.interpss.dstab.renewable.Wtptb1Model(data); }
     @Test void zeroTimeMovingReferenceAndActiveLimitsHaveTwoStepRecordedInputChecks() {
         int checked=0;
         for(Profile profile:Wtptb1NativeExtendedReference.profiles()) {
             if(profile.name().startsWith("fault"))continue;
-            Wtptb1NativePartialConformanceTest.replay(profile,bounds(profile));checked++;
+            Wtptb1NativePartialConformanceTest.replay(profile,bounds(profile),this::createModel);checked++;
         }
         assertEquals(8,checked);
     }

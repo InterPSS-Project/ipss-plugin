@@ -4380,7 +4380,7 @@ public class PSSEDStabDirectParser {
                     || !record.sourceModelName().equals("WTPTB1") || record.parameterCount()!=14)return false;
             con=0;
         }
-        return builder.addWtptb1(busId,genId,new Wtptb1Data(record.doubleParameter(con),record.doubleParameter(con+1),
+        return builder.addWtptb1Source(busId,genId,new Wtptb1Data(record.doubleParameter(con),record.doubleParameter(con+1),
                 record.doubleParameter(con+2),record.doubleParameter(con+3),record.doubleParameter(con+4),
                 record.doubleParameter(con+5),record.doubleParameter(con+6),record.doubleParameter(con+7),
                 record.doubleParameter(con+8),record.doubleParameter(con+9),record.doubleParameter(con+10),

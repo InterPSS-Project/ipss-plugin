@@ -11,8 +11,8 @@ import org.junit.jupiter.api.Test;
 public class Wtptb1NativePartialConformanceTest {
     @Test void baselinePlaybackChecksAllStatesAndBothEventSidesAtTwoSteps() {
         var profiles=Wtptb1NativeReference.profiles();
-        double[] coarse=replay(profiles.get(0),new double[]{2e-5,1.5e-5,3e-6});
-        double[] fine=replay(profiles.get(1),new double[]{6e-6,1.8e-5,8e-7});
+        double[] coarse=replaySelected(profiles.get(0),new double[]{2e-5,1.5e-5,3e-6});
+        double[] fine=replaySelected(profiles.get(1),new double[]{6e-6,1.8e-5,8e-7});
         assertTrue(fine[0]<.6*coarse[0],"Pitch trajectory must improve under step halving");
         assertTrue(fine[2]<.5*coarse[2],"Compensation trajectory must improve under step halving");
         // Small float-state speed-integral differences are not monotonically
@@ -23,7 +23,7 @@ public class Wtptb1NativePartialConformanceTest {
         Profile profile=Wtptb1NativeReference.profiles().get(2);
         assertTrue(profile.states().lines().map(Wtptb1NativePartialConformanceTest::numbers)
                 .anyMatch(row->Math.abs(row[2]-profile.parameters().thetaMax())<1e-7));
-        replay(profile,new double[]{8e-5,2.5e-5,7e-5});
+        replaySelected(profile,new double[]{8e-5,2.5e-5,7e-5});
     }
 
     @Test void recordedBodiesAndIndependentIdentityBundleRejectMutation() {
@@ -41,13 +41,18 @@ public class Wtptb1NativePartialConformanceTest {
                 Wtptb1NativeReference.digest(bundle.toString()));
     }
 
-    static double[] replay(Profile profile,double[] bounds) {
+    protected Wtptb1Model createModel(com.interpss.dstab.renewable.Wtptb1Data data) { return new Wtptb1Model(data); }
+    protected double[] replaySelected(Profile profile,double[] bounds) { return replay(profile,bounds,this::createModel); }
+
+    static double[] replay(Profile profile,double[] bounds) { return replay(profile,bounds,Wtptb1Model::new); }
+    static double[] replay(Profile profile,double[] bounds,
+            java.util.function.Function<com.interpss.dstab.renewable.Wtptb1Data,Wtptb1Model> factory) {
         profile.verify();
         var inputs=profile.inputs().lines().map(Wtptb1NativePartialConformanceTest::numbers).toList();
         var checkpoints=profile.states().lines().map(Wtptb1NativePartialConformanceTest::numbers).toList();
         assertEquals(profile.samples(),inputs.size());
         assertEquals(profile.checkpoints(),checkpoints.size());
-        var model=new Wtptb1Model(profile.parameters());
+        var model=factory.apply(profile.parameters());
         model.initialize(profile.initialPitch());
         double[] maximum=new double[3],at=new double[3],previous=null;
         int next=0,posts=0;

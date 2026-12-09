@@ -4300,13 +4300,26 @@ public class DStabNetworkBuilder {
 
     /** Attach native WTPTB1 only to its supported complete mechanical stack. */
     public Wtptb1Model addWtptb1(String busId,String genId,Wtptb1Data data) {
+        return addWtptb1Source(busId,genId,data,
+                com.interpss.dstab.controller.equation.DynModelSelector.legacy());
+    }
+
+    /** Selected import path retains all prerequisite/duplicate checks before allocation. */
+    public Wtptb1Model addWtptb1Source(String busId,String genId,Wtptb1Data data) {
+        return addWtptb1Source(busId,genId,data,
+                com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty());
+    }
+
+    private Wtptb1Model addWtptb1Source(String busId,String genId,Wtptb1Data data,
+            com.interpss.dstab.controller.equation.DynModelSelector selector) {
         RenewableElectricalController controller=findWindController(busId,genId);
         if(controller==null)return null;
         WindControlStack stack=windStack(controller);
         if(stack.getPitchController()!=null || stack.getPitchControllerB()!=null
                 || stack.getAerodynamics()==null || stack.getTorqueController()==null
                 || stack.getDriveTrain()==null && stack.getTorsionalEmulation()==null)return null;
-        Wtptb1Model model=new Wtptb1Model(data);
+        Wtptb1Model model=com.interpss.dstab.renewable.family.RenewableModels.createWtptb1(
+                selector,network.getDStabBus(busId),data);
         stack.setPitchControllerB(model);
         return model;
     }
