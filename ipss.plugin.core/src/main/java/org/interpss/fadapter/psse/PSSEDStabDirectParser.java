@@ -4566,7 +4566,9 @@ public class PSSEDStabDirectParser {
             for(var owner:first.getSourceModels())if(!java.util.Collections.disjoint(owner.getTargetLoadIds(),ids))
                 throw new IllegalArgumentException("Duplicate explicit composite source at "+bus.getId()+"/"+ids);
         var model=new com.interpss.dstab.dynLoad.impl.Cmldblu1Model("CMLDBLU1_"+record.deviceId(),bus,ids,power,constants);
-            model.setAlgebraicLoadSelector(com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty());
+            var selector=com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty();
+            model.setAlgebraicLoadSelector(selector);
+            model.setTapControlSelector(selector);
         if(previous instanceof Cmldznu2Model first){first.addSourceModel(model);bus.setInfoOnlyDynModel(first);}
         return true;
     }
@@ -4606,7 +4608,9 @@ public class PSSEDStabDirectParser {
             // never has to shed an unrelated load from an aggregate.
             var previous=target.bus().getInfoOnlyDynModel();
             var model=new Cmldznu2Model(id, target.bus(), target.loadIds(), target.power(), data);
-            model.setAlgebraicLoadSelector(com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty());
+            var selector=com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty();
+            model.setAlgebraicLoadSelector(selector);
+            model.setTapControlSelector(selector);
             if(previous instanceof Cmldznu2Model first) {
                 first.addSourceModel(model);
                 target.bus().setInfoOnlyDynModel(first);
