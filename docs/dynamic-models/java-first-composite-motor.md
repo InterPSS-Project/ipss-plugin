@@ -97,3 +97,33 @@ docs/dynamic-models/java-first-composite-motor-observation.md in paired Core.
 This closes the supported modified-Euler observation-map gate. Native
 serialization, rollback of observation metadata, staggered execution, independent
 reference trajectories and direct common-engine publication remain open.
+
+
+## Physical trial rollback qualification
+
+The Core family motor now participates in the existing PhysicalStepTrial
+registration loop. Its row-scoped checkpoint restores numerical/stage history
+without rewinding neighboring motors, and the owner restores published sources,
+current/power/load caches, protection publication, output-table contents and
+derivative observations. Prepared configuration and external network state are
+held outside this local trial.
+
+Ten focused Plugin cases pass. The existing 58 complete network pairs and
+5,320 endpoints remain exact with automatic trials enabled. Eight additional
+predictor/corrector rejection scenarios, covering both roots and staged/local
+policies, verify that a real candidate row precedes failure, all three motor
+owners and output caches restore, trials clear, and retry succeeds. This does
+not establish whole-network rollback or whole-network retry equivalence.
+
+Core passes sixteen focused cases, twelve compiled assertion faults and eight
+zero-allocation numerical-row checkpoint profiles with escape analysis disabled.
+A fresh-owner control detects equally corrupted retries; only its strengthened
+method reran after the related gate. Receipt prefixes:
+java-first-composite-motor-rollback- and
+java-first-composite-motor-plugin-rollback-v1. Ownership/phase/field map:
+docs/dynamic-models/java-first-composite-motor-rollback.md in paired Core.
+
+Model-local physical trial rollback is qualified on these modified-Euler paths.
+Native serialization, whole-network rollback, staggered execution, independent
+references, direct common-engine publication and parent composite credit remain
+open. No full reactor, broad Plugin suite or performance claim is added.

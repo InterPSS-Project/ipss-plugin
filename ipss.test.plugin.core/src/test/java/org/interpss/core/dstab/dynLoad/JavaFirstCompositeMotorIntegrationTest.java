@@ -82,4 +82,25 @@ class JavaFirstCompositeMotorIntegrationTest extends CorePluginTestSetup {
             var f=network("COMPOSITE_MOTOR",legacy,false);var failure=assertThrows(IllegalArgumentException.class,()->JavaFirstCompositeDistributionPortIntegrationTest.initialize(f,runtime,false,true));assertTrue(failure.getMessage().contains("Unsupported dynamic bus device"));assertEquals(0,f.context().getDynSimuAlgorithm().getSimuTime());for(var m:motors(f))assertInstanceOf(FamilyInductionMotor.class,m);
         }
     }
+    static java.util.List<Long> rowValues(FamilyInductionMotor m){
+        var f=m.getFamily();var store=f.store();int r=m.getRow();var result=new java.util.ArrayList<Long>();for(var group:new double[][][]{store.p,store.u,store.x,store.x0,store.f0,store.f,store.y,store.lo,store.hi,store.start,store.d,store.u0,store.uPred})if(group!=null)for(var column:group)if(column!=null)result.add(Double.doubleToRawLongBits(column[r]));result.add(Double.doubleToRawLongBits(store.t[r]));result.add((long)store.substeps[r]);result.add(f.stepPending(r)?1L:0L);if(store.u0Valid!=null)result.add(store.u0Valid[r]?1L:0L);return result;
+    }
+    static Map<String,Object> owned(FamilyInductionMotor m){
+        var values=new LinkedHashMap<String,Object>();values.put("row",rowValues(m));values.put("state",m.getIntegrationStates());values.put("history",m.getIntegrationHistories());values.put("observation",m.getStateDerivativeSnapshot());values.put("localSteps",m.getLastLocalIntegrationSteps());values.put("ep",m.getEp());values.put("epp",m.getEpp());values.put("current",m.getIMotor());values.put("norton",m.getNortonCurInj());values.put("power",m.getMotorPower());values.put("load",m.getLoadPQ());values.put("te",m.getTe());values.put("tm",m.getTm());values.put("slip",m.getSlip());values.put("speed",m.getW());return values;
+    }
+    static class RejectingMotorSolver extends org.interpss.dstab.algo.DefaultDynamicSimulationSolver {
+        final String rejectedStage;boolean armed=true,injected,changed;List<FamilyInductionMotor> attached;List<List<Long>> before;
+        RejectingMotorSolver(com.interpss.dstab.algo.DynamicSimuAlgorithm algorithm,String stage){super(algorithm);rejectedStage=stage;}
+        @Override protected void requireNetworkSolution(double start,double end,String stage)throws com.interpss.dstab.common.DStabSimuException{
+            super.requireNetworkSolution(start,end,stage);if(armed&&rejectedStage.equals(stage)){for(int k=0;k<attached.size();k++)changed|=!before.get(k).equals(rowValues(attached.get(k)));armed=false;injected=true;throw new com.interpss.dstab.common.DStabSimuException("deliberate motor trial rejection "+stage);}
+        }
+    }
+    @Test void registeredMotorTrialsRestoreOwnedStateAfterPredictorAndCorrectorNetworkFailures()throws Exception{
+        for(boolean legacy:new boolean[]{false,true})for(boolean local:new boolean[]{false,true})for(String stage:List.of("PREDICTOR","CORRECTOR")){
+            var f=network("COMPOSITE_MOTOR",legacy,false);if(local)for(var m:motors(f))((FamilyInductionMotor)m).setLocalIntegrationMaximumStepSec(.00025);var a=f.context().getDynSimuAlgorithm();assertTrue(a.getAclfAlgorithm().loadflow());a.setSimuStepSec(.001);a.setTotalSimuTimeSec(.1);a.setSimuOutputHandler(new com.interpss.dstab.cache.StateMonitor());var solver=new RejectingMotorSolver(a,stage);solver.setStepSensitiveModelSubstepsEnabled(!local);a.setSolver(solver);assertTrue(a.initialization());solver.attached=motors(f).stream().map(m->(FamilyInductionMotor)m).toList();solver.before=solver.attached.stream().map(JavaFirstCompositeMotorIntegrationTest::rowValues).toList();var baseline=solver.attached.stream().map(JavaFirstCompositeMotorIntegrationTest::owned).toList();var caches=solver.attached.stream().map(m->m.getStates(null)).toList();var savedCaches=caches.stream().map(HashMap::new).toList();
+            var failure=assertThrows(com.interpss.dstab.common.DStabSimuException.class,()->solver.nextStep(0,.001,com.interpss.dstab.algo.DynamicSimuMethod.MODIFIED_EULER));assertTrue(failure.getMessage().contains("deliberate motor trial rejection"));assertTrue(solver.injected);assertTrue(solver.changed,"A real candidate row must precede the rejection");for(int k=0;k<solver.attached.size();k++){var m=solver.attached.get(k);assertEquals(baseline.get(k),owned(m));assertEquals(savedCaches.get(k),caches.get(k));assertThrows(IllegalStateException.class,m::validatePhysicalStepAcceptance);}
+            assertDoesNotThrow(()->solver.nextStep(0,.001,com.interpss.dstab.algo.DynamicSimuMethod.MODIFIED_EULER));for(var m:solver.attached){assertThrows(IllegalStateException.class,m::validatePhysicalStepAcceptance);assertFalse(m.getFamily().stepPending(m.getRow()));}
+        }
+    }
+
 }
