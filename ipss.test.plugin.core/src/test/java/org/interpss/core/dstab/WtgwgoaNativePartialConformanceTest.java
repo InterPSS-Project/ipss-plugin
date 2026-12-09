@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 
 /** Hybrid timing/overlap evidence, explicitly not pointwise acceptance of callback handoffs. */
 public class WtgwgoaNativePartialConformanceTest {
+    protected WtgwgoaModel createModel(Profile p,boolean nativeConvention) {return nativeConvention?WtgwgoaModel.forNativePsse367(p.parameters()):new WtgwgoaModel(p.parameters());}
     private record Observed(double time,double[] state,double[] vars,String mode){}
     @Test void nativeProfilesRetainAllInputsAndCheckFilteredVoltageAndHybridPhaseTiming(){
         for(Profile p:WtgwgoaNativeReference.profiles())replay(p,true);
@@ -37,10 +38,10 @@ public class WtgwgoaNativePartialConformanceTest {
         assertEquals(10,WtgwgoaNativeReference.profiles().size());
         assertEquals("b64d4bf29365f705fa92e9bac53a5b42b7586b0fd20d4b08a9f1a4e52770c235",WtgwgoaNativeReference.digest(bundle.toString()));
     }
-    private static List<Transition> replay(Profile p,boolean nativeConvention){
+    private List<Transition> replay(Profile p,boolean nativeConvention){
         p.verify();var inputs=p.inputs().lines().map(WtgwgoaNativePartialConformanceTest::numbers).toList();
         assertEquals(p.samples(),inputs.size());
-        var model=nativeConvention?WtgwgoaModel.forNativePsse367(p.parameters()):new WtgwgoaModel(p.parameters());
+        var model=createModel(p,nativeConvention);
         model.initialize(p.initialVoltage(),p.initialReference());
         var observed=new ArrayList<Observed>();var transitions=new ArrayList<Transition>();String previousMode="";
         for(int row=0;row<inputs.size();row++){

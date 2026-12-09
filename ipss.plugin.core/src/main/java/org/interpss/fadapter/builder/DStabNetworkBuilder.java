@@ -4136,6 +4136,16 @@ public class DStabNetworkBuilder {
 
     /** Native weak-grid option; an optional REPCA is not a prerequisite. */
     public WtgwgoaModel addWtgwgoa(String busId, String genId, WtgwgoaData data) {
+        return addWtgwgoaSource(busId,genId,data,com.interpss.dstab.controller.equation.DynModelSelector.legacy());
+    }
+
+    /** Selected import retains supported-host and duplicate checks before allocation. */
+    public WtgwgoaModel addWtgwgoaSource(String busId,String genId,WtgwgoaData data) {
+        return addWtgwgoaSource(busId,genId,data,com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty());
+    }
+
+    private WtgwgoaModel addWtgwgoaSource(String busId,String genId,WtgwgoaData data,
+            com.interpss.dstab.controller.equation.DynModelSelector selector) {
         Regca1Model currentSource = findRegca1(busId, genId);
         Regcb1Model voltageSource = findRegcb1(busId, genId);
         RenewableElectricalController controller = currentSource != null
@@ -4144,7 +4154,8 @@ public class DStabNetworkBuilder {
         if (controller == null || controller.getWeakGridController() != null
                 || !(controller instanceof Reeca1Model || controller instanceof Reecb1Model
                     || controller instanceof Reecc1Model || controller instanceof Reecd1Model)) return null;
-        WtgwgoaModel model = WtgwgoaModel.forNativePsse367(data);
+        WtgwgoaModel model = com.interpss.dstab.renewable.family.RenewableModels.createWtgwgoa(
+                selector,network.getDStabBus(busId),data,WtgwgoaModel.EquationConvention.PSSE_36_7);
         controller.setWeakGridController(model);
         return model;
     }

@@ -4400,7 +4400,7 @@ public class PSSEDStabDirectParser {
                     || !record.sourceModelName().equals("WTGWGOA") || record.parameterCount() != 8) return false;
             con = 0;
         }
-        return builder.addWtgwgoa(busId, genId, new WtgwgoaData(record.doubleParameter(con),
+        return builder.addWtgwgoaSource(busId, genId, new WtgwgoaData(record.doubleParameter(con),
                 record.doubleParameter(con+1), record.doubleParameter(con+2), record.doubleParameter(con+3),
                 record.doubleParameter(con+4), record.doubleParameter(con+5), record.doubleParameter(con+6),
                 record.doubleParameter(con+7))) != null;
