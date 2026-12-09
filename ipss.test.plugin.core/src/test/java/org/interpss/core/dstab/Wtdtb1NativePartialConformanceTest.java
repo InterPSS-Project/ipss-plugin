@@ -45,13 +45,18 @@ public class Wtdtb1NativePartialConformanceTest {
                 Wtdtb1NativeReference.digest(bundle.toString()));
     }
 
-    private static void replay(Profile profile, boolean nonUnit) {
+    /** Factory seam lets the selected family run the exact retained reference gates. */
+    protected Wtdtb1Model createModel(Profile profile) {
+        return Wtdtb1Model.forNativePsse367(profile.parameters(), 60);
+    }
+
+    private void replay(Profile profile, boolean nonUnit) {
         profile.verify();
         var inputs = profile.inputs().lines().map(Wtdtb1NativePartialConformanceTest::numbers).toList();
         var checkpoints = profile.states().lines().map(Wtdtb1NativePartialConformanceTest::numbers).toList();
         assertEquals(profile.samples(), inputs.size());
         assertEquals(profile.checkpoints(), checkpoints.size());
-        var model = Wtdtb1Model.forNativePsse367(profile.parameters(), 60);
+        var model = createModel(profile);
         model.setAerodynamicPresent(profile.aerodynamic());
         model.initialize(profile.initialElectricalPower(), profile.initialSpeed());
         double[] initial = model.getNativeStates();

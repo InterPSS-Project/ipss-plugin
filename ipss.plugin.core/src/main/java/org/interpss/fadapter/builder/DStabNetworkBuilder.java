@@ -4210,6 +4210,18 @@ public class DStabNetworkBuilder {
 
     /** Attach the exact native six-CON WTDTB1/legacy WTDTBU1 convention. */
     public Wtdtb1Model addWtdtb1(String busId, String genId, Wtdtb1Data data) {
+        return addWtdtb1Source(busId, genId, data,
+                com.interpss.dstab.controller.equation.DynModelSelector.legacy());
+    }
+
+    /** Select the mechanical family only for the explicit import/source path. */
+    public Wtdtb1Model addWtdtb1Source(String busId, String genId, Wtdtb1Data data) {
+        return addWtdtb1Source(busId, genId, data,
+                com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty());
+    }
+
+    private Wtdtb1Model addWtdtb1Source(String busId, String genId, Wtdtb1Data data,
+            com.interpss.dstab.controller.equation.DynModelSelector selector) {
         RenewableElectricalController controller = findWindController(busId, genId);
         if (controller == null) {
             log.warn("REECA1 not found for WTDTB1: bus={}, gen={}", busId, genId);
@@ -4220,7 +4232,8 @@ public class DStabNetworkBuilder {
             log.warn("Drive train already exists for WTDTB1: bus={}, gen={}", busId, genId);
             return null;
         }
-        Wtdtb1Model model = Wtdtb1Model.forNativePsse367(data, network.getFrequency());
+        Wtdtb1Model model = com.interpss.dstab.renewable.family.RenewableModels.createWtdtb1(
+                selector, network.getDStabBus(busId), data, network.getFrequency());
         stack.setTorsionalEmulation(model);
         return model;
     }

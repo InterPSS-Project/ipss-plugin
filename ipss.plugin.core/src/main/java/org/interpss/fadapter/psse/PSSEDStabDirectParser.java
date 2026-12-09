@@ -4362,7 +4362,7 @@ public class PSSEDStabDirectParser {
                 return false;
             con = 0;
         }
-        return builder.addWtdtb1(busId, genId, new Wtdtb1Data(
+        return builder.addWtdtb1Source(busId, genId, new Wtdtb1Data(
                 record.doubleParameter(con), record.doubleParameter(con + 1),
                 record.doubleParameter(con + 2), record.doubleParameter(con + 3),
                 record.doubleParameter(con + 4), record.doubleParameter(con + 5))) != null;
