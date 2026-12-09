@@ -155,3 +155,34 @@ full imported-composite network serialization or complete solver checkpoints.
 Custom cold allocation providers need explicit companions; parent composite,
 staggered/reference, common-engine, release and SIMD gates remain open. The
 Core inventory remains 144/173 and no numerical threshold or speed claim changes.
+
+
+## Received-base power-record regression
+
+Paired Core commit 39765f720 fixes system-base motor P/Q records on non-100-MVA
+networks. Family receiving stores SYS_MVA in its row, while the inherited
+recorder previously read an unused private 100-MVA constructor value. Core now
+converts cached motor power directly using the received row denominator, keeping
+the existing table/keys, motor-base mode and all other records unchanged. The
+retained implementation and numerical solver paths are unchanged.
+
+The new importedSystemPowerRecordsUseTheReceivedBaseOnBothRuntimes case fails
+against the preceding Core artifact and passes with the qualified correction.
+All eleven focused Plugin cases pass. Sixteen additional paired networks cover
+both roots/runtimes, local/staged policies and 50/200-MVA bases through 320 solved
+endpoints. Including initialization, the case performs 1,008 complete per-motor
+record comparisons with raw-bit P/Q checks and unit toggles. Existing physics,
+observation and injected-failure recovery cases stay passing.
+
+Core passes 39 affected cases, including 96 receiving profiles, 32 trajectory
+profiles, frozen per-row receiving bases, reinitialization and received/value/
+cold copies. The packaged facade class matches actual Maven output, and the
+Plugin runtime consumes the exact qualified Core 1.6.2 library. Paired Core
+receipts: java-first-motor-power-record-v4, java-first-motor-power-plugin-v1,
+java-first-motor-power-plugin-counterexample-v1 and java-first-motor-power-record-proof.json
+under .verification-build. Block/unit mapping:
+docs/dynamic-models/java-first-composite-motor-power-records.md in paired Core.
+
+No full Core reactor, broad Plugin suite, tolerance change or speed claim is
+introduced. Inventory remains 144/173; broader independent-reference, parent
+composite, solver/graph, staggered, release, CML-retirement and SIMD gates remain open.

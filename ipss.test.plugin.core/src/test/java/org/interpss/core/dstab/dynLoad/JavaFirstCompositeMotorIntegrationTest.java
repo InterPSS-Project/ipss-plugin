@@ -103,4 +103,27 @@ class JavaFirstCompositeMotorIntegrationTest extends CorePluginTestSetup {
         }
     }
 
+    @Test void importedSystemPowerRecordsUseTheReceivedBaseOnBothRuntimes()throws Exception{
+        for(double base:new double[]{50,200})for(boolean legacy:new boolean[]{false,true})for(boolean local:new boolean[]{false,true})for(int runtime=0;runtime<2;runtime++){
+            var n=network(null,legacy,false);var f=network("COMPOSITE_MOTOR",legacy,false);
+            for(var fixture:List.of(n,f)){
+                fixture.context().getDStabilityNet().setBaseKva(base*1000);
+                for(var motor:motors(fixture)){motor.setOutputPowerMVABase(true);if(local)((InductionMotorImpl)motor).setLocalIntegrationMaximumStepSec(.00025);}
+                assertTrue(JavaFirstCompositeDistributionPortIntegrationTest.initialize(fixture,runtime,false,true));
+            }
+            same(n,f);powerRecords(n,f);
+            for(int step=0;step<20;step++){
+                if(step==5||step==10)for(var fixture:List.of(n,f))for(var motor:motors(fixture))motor.setOutputPowerMVABase(step==10);
+                assertTrue(n.context().getDynSimuAlgorithm().solveDEqnStep(true));assertTrue(f.context().getDynSimuAlgorithm().solveDEqnStep(true));same(n,f);powerRecords(n,f);
+            }
+        }
+    }
+    static void powerRecords(JavaFirstCompositeAlgebraicPortIntegrationTest.Fixture n,JavaFirstCompositeAlgebraicPortIntegrationTest.Fixture f){
+        for(int k=0;k<3;k++){
+            var expected=motors(n).get(k).getStates(null);var actual=motors(f).get(k).getStates(null);
+            for(String key:List.of("IndMotorP","IndMotorQ"))assertEquals(Double.doubleToRawLongBits((Double)expected.get(key)),Double.doubleToRawLongBits((Double)actual.get(key)),key);
+            assertEquals(new HashMap<>(expected),new HashMap<>(actual));
+        }
+    }
+
 }
