@@ -53,6 +53,8 @@ public class PsseDStabSolver extends DynamicSimulationSolverBase implements Para
     @Override
     protected void prepareImportedLoadModels(com.interpss.dstab.BaseDStabNetwork<?,?> network) {
         org.interpss.dstab.algo.ImportedLoadModelSupport.applyThresholds(network,loadModelThresholds);
+        if(isStepSensitiveModelSubstepsEnabled() && dstabAlgo.getSimuMethod()==com.interpss.dstab.algo.DynamicSimuMethod.MODIFIED_EULER)
+            org.interpss.dstab.algo.ImportedLoadModelSupport.prepareCompositeMotorSubstepsBeforeReceiving(network,dstabAlgo.getSimuStepSec());
     }
 
     @Override

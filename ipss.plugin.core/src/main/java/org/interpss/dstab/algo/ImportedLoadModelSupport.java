@@ -79,17 +79,30 @@ public final class ImportedLoadModelSupport {
         return List.copyOf(result);
     }
 
+    /** Capture selected performance-card motor policy before receiving; final preparation later confirms it. */
+    public static void prepareCompositeMotorSubstepsBeforeReceiving(BaseDStabNetwork<?,?> network,double outer) {
+        for(var bus:network.getBusList())if(bus.isActive()&&bus.getInfoOnlyDynModel() instanceof Cmldznu2Model root)
+            for(var source:root.getSourceModels())for(var motor:new com.interpss.dstab.dynLoad.InductionMotor[]{source.getInductionMotorA(),source.getInductionMotorB(),source.getInductionMotorC()})
+                if(motor instanceof com.interpss.dstab.dynLoad.family.FamilyInductionMotor family
+                        && motor.isTwoAxisModel() && motor.getTpp0()>0 && motor.getXpp()>0 && motor.getXpp()!=motor.getXp() && motor.getTpp0()!=motor.getTp0()) {
+                    double maximum=Math.min(.001,Math.min(.5*motor.getTp0(),.5*motor.getTpp0()));
+                    family.preparePhysicalIntegrationStep(maximum,outer);
+                }
+    }
+
     /** Two-axis induction motors integrate their electrical states on local substeps of at most 1 ms. */
     public static void prepareMotorSubsteps(DynamicBusDevice device, String busId, double outer,
             List<LocalSubstepPreparation> report) {
-        if (device.getClass() != InductionMotorImpl.class) return;
+        boolean selected=device instanceof com.interpss.dstab.dynLoad.family.FamilyInductionMotor family && family.isPhysicalIntegrationStepPrepared();
+        if (device.getClass() != InductionMotorImpl.class && !selected) return;
         var motor = (InductionMotorImpl) device;
         if (!motor.isTwoAxisModel()) return;
         double maximum = Math.min(.001, Math.min(.5 * motor.getTp0(), .5 * motor.getTpp0()));
         if (!Double.isFinite(maximum) || maximum <= 0) throw new IllegalArgumentException("Invalid motor electrical time constant");
         int count = (int) Math.ceil(outer / maximum);
         if (count > 128) throw new IllegalArgumentException("Motor requires more than 128 local intervals");
-        motor.setLocalIntegrationMaximumStepSec(maximum);
+        if(selected)((com.interpss.dstab.dynLoad.family.FamilyInductionMotor)motor).preparePhysicalIntegrationStep(maximum,outer);
+        else motor.setLocalIntegrationMaximumStepSec(maximum);
         if (count > 1) report.add(new LocalSubstepPreparation(motor.getId() + "@" + busId, motor.getClass().getName(),
                 "coupled electrical states and slip", motor.getTpp0(), outer, count, outer / count));
     }
