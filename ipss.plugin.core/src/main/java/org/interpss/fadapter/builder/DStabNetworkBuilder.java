@@ -4319,6 +4319,20 @@ public class DStabNetworkBuilder {
         return attachWttqa1(busId, genId, Wttqa1Model.fromNativeRecord(data));
     }
 
+    /** Select the exact native-record curve convention for strict imports. */
+    public Wttqa1Model addWttqa1Source(String busId, String genId, Wttqa1Data data) {
+        RenewableElectricalController controller = findWindController(busId, genId);
+        if (controller == null) {
+            log.warn("REECA1 not found for WTTQA1: bus={}, gen={}", busId, genId);
+            return null;
+        }
+        Wttqa1Model model = com.interpss.dstab.renewable.family.RenewableModels.createWttqa1(
+                com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty(),
+                network.getDStabBus(busId), data, true);
+        windStack(controller).setTorqueController(model);
+        return model;
+    }
+
     private Wttqa1Model attachWttqa1(String busId, String genId, Wttqa1Model model) {
         RenewableElectricalController controller = findWindController(busId, genId);
         if (controller == null) {

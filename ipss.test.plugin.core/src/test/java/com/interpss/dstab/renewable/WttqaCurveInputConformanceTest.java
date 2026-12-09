@@ -17,8 +17,12 @@ public class WttqaCurveInputConformanceTest extends CorePluginTestSetup {
     private static Wttqa1Data data(int selector,double tp,double twref) {
         return new Wttqa1Data(selector,2,1,tp,twref,2,0,.1,.8,.2,.9,.4,1,.8,1.1,100);
     }
+    /** Construction seams preserve all retained curve/state/reference assertions. */
+    protected Wttqa1Model createNativeModel(Wttqa1Data data) { return Wttqa1Model.fromNativeRecord(data); }
+    protected Wttqa1Model createTypedModel(Wttqa1Data data) { return new Wttqa1Model(data); }
+
     @Test void predictorAndCorrectorUseRawPowerWithoutBypassingThePowerState() {
-        var model=Wttqa1Model.fromNativeRecord(data(0,.02,.1));model.initialize(.24,.92);
+        var model=createNativeModel(data(0,.02,.1));model.initialize(.24,.92);
         model.step(.001,.4,.92,.24,false,0);
         assertEquals(.248,model.getFilteredPower(),1e-14);
         assertEquals(.9208,model.getSpeedReference(),1e-14);
@@ -30,29 +34,29 @@ public class WttqaCurveInputConformanceTest extends CorePluginTestSetup {
         assertEquals(states,model.getNamedStates());assertEquals(output,model.getCurveOutput(),0);
     }
     @Test void typedCascadeAndBothOtherIntegrationPathsRetainTheirDeclaredJunctions() {
-        var typed=new Wttqa1Model(data(0,.02,.1));typed.initialize(.24,.92);
+        var typed=createTypedModel(data(0,.02,.1));typed.initialize(.24,.92);
         typed.step(.001,.4,.92,.24,false,0);
         assertEquals(.92,typed.getSpeedReference(),1e-14);
         assertFalse(typed.isNativeRecordConvention());
-        var complete=Wttqa1Model.fromNativeRecord(data(0,.02,.1));complete.initialize(.24,.92);
+        var complete=createNativeModel(data(0,.02,.1));complete.initialize(.24,.92);
         complete.step(.001,.4,.92,.24,false);
         assertEquals(.920796,complete.getSpeedReference(),1e-14);
-        var history=Wttqa1Model.fromNativeRecord(data(0,.02,.1));history.initialize(.24,.92);
+        var history=createNativeModel(data(0,.02,.1));history.initialize(.24,.92);
         history.stepTwoStep(.001,.4,.92,.24,false);
         assertEquals(.9212,history.getSpeedReference(),1e-14);
         assertEquals(1,history.getCurveOutput(),0);
     }
     @Test void algebraicRefreshAndPowerControlStillRespectTheirOwnTimeConstants() {
-        var raw=Wttqa1Model.fromNativeRecord(data(0,.02,0));raw.initialize(.24,.92);
+        var raw=createNativeModel(data(0,.02,0));raw.initialize(.24,.92);
         raw.step(0,.4,.92,.24,false,0);
         assertEquals(.24,raw.getFilteredPower(),0);assertEquals(1,raw.getSpeedReference(),0);
         for(int selector:new int[]{1,2}) {
-            var model=Wttqa1Model.fromNativeRecord(data(selector,.02,.1));model.initialize(.24,.92);
+            var model=createNativeModel(data(selector,.02,.1));model.initialize(.24,.92);
             model.step(.001,.4,.92,.24,false,0);
             assertEquals(.248,model.getFilteredPower(),1e-14);
             assertEquals(model.getTorqueIntegral()+2*(.24-.248)/.92,model.getTorque(),1e-14);
         }
-        var a=Wttqa1Model.fromNativeRecord(data(0,.02,.1));var b=Wttqa1Model.fromNativeRecord(data(0,.04,.1));
+        var a=createNativeModel(data(0,.02,.1));var b=createNativeModel(data(0,.04,.1));
         a.initialize(.24,.92);b.initialize(.24,.92);
         for(int flag=0;flag<2;flag++){a.step(.001,.4,.92,.24,false,flag);b.step(.001,.4,.92,.24,false,flag);}
         assertEquals(a.getSpeedReference(),b.getSpeedReference(),0);
@@ -74,7 +78,7 @@ public class WttqaCurveInputConformanceTest extends CorePluginTestSetup {
         Path output=Path.of("target/wttqa-raw-curve-replay");Files.createDirectories(output);
         for(var profile:WttqaNativeReference.profiles()) {
             var rows=org.interpss.core.dstab.reference.RepcaNativeVerification.rows(profile.body());
-            var first=rows.getFirst();var previous=first;var model=Wttqa1Model.fromNativeRecord(profile.data());
+            var first=rows.getFirst();var previous=first;var model=createNativeModel(profile.data());
             model.initialize(first.get("P_PU"),1+first.get("SPEED_DEV"));
             double[] maximum=new double[4];
             var trace=new StringBuilder("time_s,ipss_power,reference_power,ipss_wref,reference_wref,ipss_integral,reference_integral,ipss_curve,reference_curve\n");
