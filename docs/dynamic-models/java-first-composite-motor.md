@@ -127,3 +127,31 @@ Model-local physical trial rollback is qualified on these modified-Euler paths.
 Native serialization, whole-network rollback, staggered execution, independent
 references, direct common-engine publication and parent composite credit remain
 open. No full reactor, broad Plugin suite or performance claim is added.
+
+
+## Configured-state constructor checkpoint
+
+Paired Core commit b909f43c7 adds a declared network-registry constructor and
+value-state support before receiving. Core's state layer preserves pending
+configuration/protection, nullable caches, initial bus demand and metadata, then
+binds the copied allocator after network attachment. Receiving creates rows
+lazily; cold owners can join restored warm registry families. The initialized
+companion also preserves shared-family row indices and active trial boundaries.
+
+The tested Core 1.6.2 artifacts were installed without repeating Core tests.
+All ten existing focused Plugin motor integration cases pass against the exact
+qualified Core library, retaining the paired physical trajectories, observation
+checks and injected-failure recovery. Core separately passes 71 affected tests
+for cold/initialized state, selector and phase-device compatibility. No full
+Core reactor or broad Plugin suite was run, and Plugin production code is unchanged.
+
+Paired Core receipts: java-first-motor-cold-final-v1,
+java-first-composite-motor-plugin-cold-v1 and java-first-motor-cold-proof.json
+under .verification-build. Block/field/allocation mapping:
+docs/dynamic-models/java-first-composite-motor-cold-state.md in paired Core.
+
+These Plugin cases qualify constructor/runtime regression; they do not establish
+full imported-composite network serialization or complete solver checkpoints.
+Custom cold allocation providers need explicit companions; parent composite,
+staggered/reference, common-engine, release and SIMD gates remain open. The
+Core inventory remains 144/173 and no numerical threshold or speed claim changes.
