@@ -78,3 +78,7 @@ the component. Inventory stays 144/173. Parent composite/base migration, the oth
 29 models, independent references, common-engine/system, performance,
 serialization/release, CML retirement and SIMD gates remain open. Plugin-only
 controllers remain deferred.
+
+The selected static-port import and physical/reference checkpoint is documented
+in [the static-port component](java-first-composite-static-port.md). Parent
+composite/base and broader migration gates remain open.

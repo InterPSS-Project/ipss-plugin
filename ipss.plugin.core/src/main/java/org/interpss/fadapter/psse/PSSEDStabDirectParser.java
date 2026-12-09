@@ -4571,6 +4571,7 @@ public class PSSEDStabDirectParser {
             model.setTapControlSelector(selector);
             model.setDistributionSelector(selector);
             model.setCapacitySelector(selector);
+            model.setStaticPortSelector(selector);
         if(previous instanceof Cmldznu2Model first){first.addSourceModel(model);bus.setInfoOnlyDynModel(first);}
         return true;
     }
@@ -4615,6 +4616,7 @@ public class PSSEDStabDirectParser {
             model.setTapControlSelector(selector);
             model.setDistributionSelector(selector);
             model.setCapacitySelector(selector);
+            model.setStaticPortSelector(selector);
             if(previous instanceof Cmldznu2Model first) {
                 first.addSourceModel(model);
                 target.bus().setInfoOnlyDynModel(first);
