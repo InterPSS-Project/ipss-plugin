@@ -4167,13 +4167,27 @@ public class DStabNetworkBuilder {
         return model;
     }
 
+    /** Explicit retained implementation, independent of the import selector. */
     public Wtara1Model addWtara1(String busId, String genId, Wtara1Data data) {
+        return addWtara1Source(busId, genId, data,
+                com.interpss.dstab.controller.equation.DynModelSelector.legacy());
+    }
+
+    /** Strict imports select the aerodynamic owner while preserving the typed stack API. */
+    public Wtara1Model addWtara1Source(String busId, String genId, Wtara1Data data) {
+        return addWtara1Source(busId, genId, data,
+                com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty());
+    }
+
+    private Wtara1Model addWtara1Source(String busId, String genId, Wtara1Data data,
+            com.interpss.dstab.controller.equation.DynModelSelector selector) {
         RenewableElectricalController controller = findWindController(busId, genId);
         if (controller == null) {
             log.warn("REECA1 not found for WTARA1: bus={}, gen={}", busId, genId);
             return null;
         }
-        Wtara1Model model = new Wtara1Model(data);
+        Wtara1Model model = com.interpss.dstab.renewable.family.RenewableModels.createWtara1(
+                selector, network.getDStabBus(busId), data);
         windStack(controller).setAerodynamics(model);
         return model;
     }

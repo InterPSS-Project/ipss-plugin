@@ -4331,7 +4331,7 @@ public class PSSEDStabDirectParser {
 
     private boolean procWtara1(String busId, String genId, String[] f) {
         if (f.length < 5) return false;
-        return builder.addWtara1(busId, genId,
+        return builder.addWtara1Source(busId, genId,
                 new Wtara1Data(getDouble(f, 3, 0), getDouble(f, 4, 0))) != null;
     }
 
