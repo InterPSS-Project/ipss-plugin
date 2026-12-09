@@ -4569,6 +4569,7 @@ public class PSSEDStabDirectParser {
             var selector=com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty();
             model.setAlgebraicLoadSelector(selector);
             model.setTapControlSelector(selector);
+            model.setDistributionSelector(selector);
         if(previous instanceof Cmldznu2Model first){first.addSourceModel(model);bus.setInfoOnlyDynModel(first);}
         return true;
     }
@@ -4611,6 +4612,7 @@ public class PSSEDStabDirectParser {
             var selector=com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty();
             model.setAlgebraicLoadSelector(selector);
             model.setTapControlSelector(selector);
+            model.setDistributionSelector(selector);
             if(previous instanceof Cmldznu2Model first) {
                 first.addSourceModel(model);
                 target.bus().setInfoOnlyDynModel(first);
