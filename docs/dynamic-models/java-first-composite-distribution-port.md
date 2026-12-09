@@ -99,3 +99,7 @@ from these functional checks.
 
 Paired Core revision: `603db43ee` (receiver plus captured-choice API),
 artifact `1.6.2-SNAPSHOT`.
+
+Capacity selection/import and retained physical-engine coupling are now recorded
+in [the capacity component checkpoint](java-first-composite-capacity-port.md).
+The parent composite and broader migration gates remain open.
