@@ -27,7 +27,10 @@ public class PsseReeceModelTest {
     }
     private static String record(){return "1 'REECE' 1 "+parameters(data())+" /\n";}
     private static PSSEDStabDirectParser parse(DStabNetworkBuilder b,Path dir,String text,boolean strict) throws Exception {
-        var p=new PSSEDStabDirectParser(b).setIgnoreMissingHosts(false).setStrictImport(strict);Path file=dir.resolve("reece.dyr");Files.writeString(file,text);p.parseDynFile(file.toString());return p;
+        var p=new PSSEDStabDirectParser(b).setIgnoreMissingHosts(false).setStrictImport(strict);Path file=dir.resolve("reece.dyr");Files.writeString(file,text);p.parseDynFile(file.toString());
+        if(com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty().family("REECE")&&controller(b) instanceof Reece1Model)
+            assertInstanceOf(FamilyReece1.class,controller(b));
+        return p;
     }
     private static DStabGen gen(DStabNetworkBuilder b){return (DStabGen)b.getDStabNetwork().getBus("Bus1").getContributeGen("1");}
     private static RenewableElectricalController controller(DStabNetworkBuilder b) {

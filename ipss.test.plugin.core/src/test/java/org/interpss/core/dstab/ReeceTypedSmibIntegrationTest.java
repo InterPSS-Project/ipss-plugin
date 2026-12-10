@@ -34,7 +34,9 @@ public class ReeceTypedSmibIntegrationTest extends CorePluginTestSetup {
         var gen=(DStabGen)net.getBus("Bus1").getContributeGen("1");var device=gen.getDynamicGenDevice();
         var electrical=device instanceof Regca1Model a?a.getActiveElectricalController():assertInstanceOf(Regcb1Model.class,device).getActiveElectricalController();
         var controller=nativeImport?assertInstanceOf(Reece1Model.class,electrical)
-                :new Reece1Model(ReeceLocalPiNativeReference.profiles().getFirst().parameters());
+                :com.interpss.dstab.renewable.family.RenewableModels.createReece(
+                        com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty(),net.getDStabBus("Bus1"),ReeceLocalPiNativeReference.profiles().getFirst().parameters());
+        if(com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty().family("REECE"))assertInstanceOf(FamilyReece1.class,controller);
         if(!nativeImport)assertInstanceOf(Regca1Model.class,device).setActiveElectricalController(controller);
         if(nativeImport&&java.nio.file.Files.readString(java.nio.file.Path.of(dyr)).contains("'REPCA1'"))assertNotNull(controller.getPlantController());
         assertEquals(ReeceLocalPiNativeReference.profiles().getFirst().parameters(),controller.getData());

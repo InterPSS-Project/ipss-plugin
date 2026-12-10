@@ -9,6 +9,16 @@ import org.junit.jupiter.api.Test;
 
 /** Native 36.7 discriminator; the printed freeze arrow differs from the executable. */
 public class ReeceRegcbNativePartialConformanceTest {
+    /** Retained oracle replay with explicit implementation selection only. */
+    private static Reece1Model model(com.interpss.dstab.renewable.Reece1Data data){
+        var net=com.interpss.dstab.DStabObjectFactory.createDStabilityNetwork();
+        var bus=com.interpss.dstab.DStabObjectFactory.createDStabBus("Bus1",net).orElseThrow();
+        var selector=com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty();
+        var result=com.interpss.dstab.renewable.family.RenewableModels.createReece(selector,bus,data);
+        if(selector.family("REECE"))assertInstanceOf(com.interpss.dstab.renewable.FamilyReece1.class,result);
+        return result;
+    }
+
     private static List<Map<String,Double>> rows(String csv) {
         var lines=csv.lines().toList();String[] names=lines.getFirst().split(",");
         List<Map<String,Double>> result=new ArrayList<>();
@@ -44,7 +54,7 @@ public class ReeceRegcbNativePartialConformanceTest {
         double coarse=Double.NaN,coarseReactive=Double.NaN;
         for(var profile:ReeceRegcbNativeBoundaryReference.profiles()) {
             var rows=rows(profile.body()).stream().filter(r->r.get("time_s")>=0).toList();var initial=rows.getFirst();
-            var model=new Reece1Model(ReeceLocalPiNativeReference.profiles().getFirst().parameters());
+            var model=model(ReeceLocalPiNativeReference.profiles().getFirst().parameters());
             model.initialize(initial.get("P_PU"),initial.get("Q_PU"),initial.get("V1"));
             double maximum=0,at=0,reactiveMaximum=0,reactiveAt=0;
             for(int i=1;i<rows.size();i++) {

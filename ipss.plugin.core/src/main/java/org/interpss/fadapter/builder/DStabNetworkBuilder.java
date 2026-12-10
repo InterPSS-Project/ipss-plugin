@@ -4040,13 +4040,19 @@ public class DStabNetworkBuilder {
         BaseDStabBus<?,?> bus=network.getDStabBus(busId);
         DStabGen gen=bus==null?null:(DStabGen)bus.getContributeGen(genId);
         if(bus==null||!bus.isActive()||gen==null||!gen.isActive())return null;
-        Reece1Model controller=new Reece1Model(data);
+        var selector=com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty();
         if(gen.getDynamicGenDevice() instanceof Regca1Model converter
-                &&converter.getActiveElectricalController()==null){converter.setActiveElectricalController(controller);return controller;}
+                &&converter.getActiveElectricalController()==null){
+            var controller=com.interpss.dstab.renewable.family.RenewableModels.createReece(selector,bus,data);
+            converter.setActiveElectricalController(controller);return controller;}
         if(gen.getDynamicGenDevice() instanceof Regcb1Model converter
-                &&converter.getActiveElectricalController()==null){converter.setActiveElectricalController(controller);return controller;}
+                &&converter.getActiveElectricalController()==null){
+            var controller=com.interpss.dstab.renewable.family.RenewableModels.createReece(selector,bus,data);
+            converter.setActiveElectricalController(controller);return controller;}
         if(gen.getDynamicGenDevice() instanceof com.interpss.dstab.renewable.RegccModel converter
-                &&converter.getActiveElectricalController()==null){converter.setActiveElectricalController(controller);return controller;}
+                &&converter.getActiveElectricalController()==null){
+            var controller=com.interpss.dstab.renewable.family.RenewableModels.createReece(selector,bus,data);
+            converter.setActiveElectricalController(controller);return controller;}
         return null;
     }
 

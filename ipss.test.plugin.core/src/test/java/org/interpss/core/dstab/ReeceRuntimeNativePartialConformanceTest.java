@@ -13,12 +13,22 @@ import org.junit.jupiter.api.Test;
 
 /** Full runtime replay for one QFLAG=2/PEFLAG=1 branch, not complete acceptance. */
 public class ReeceRuntimeNativePartialConformanceTest {
+    /** Retained oracle replay with explicit implementation selection only. */
+    private static Reece1Model model(com.interpss.dstab.renewable.Reece1Data data){
+        var net=com.interpss.dstab.DStabObjectFactory.createDStabilityNetwork();
+        var bus=com.interpss.dstab.DStabObjectFactory.createDStabBus("Bus1",net).orElseThrow();
+        var selector=com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty();
+        var result=com.interpss.dstab.renewable.family.RenewableModels.createReece(selector,bus,data);
+        if(selector.family("REECE"))assertInstanceOf(com.interpss.dstab.renewable.FamilyReece1.class,result);
+        return result;
+    }
+
     @Test void nativeVoltageCascadeAndPowerFactorLagBranchesUseTerminalInputsOnly() {
         Map<String,double[]> coarseByBranch=new HashMap<>();
         for(var profile:ReeceBranchNativeReference.profiles()) {
             var rows=profile.body().lines().map(line->Arrays.stream(line.split(",")).mapToDouble(Double::parseDouble).toArray()).toList();
             assertEquals(profile.samples(),rows.size());double[] initial=rows.getFirst();
-            var m=new Reece1Model(profile.parameters());m.initialize(initial[1],initial[2],initial[3]);
+            var m=model(profile.parameters());m.initialize(initial[1],initial[2],initial[3]);
             double[] maximum=new double[10],at=new double[10];int posts=0;
             for(int i=0;i<rows.size();i++) {
                 double[] now=rows.get(i);m.setReferenceSteps(now[4],now[5]);
@@ -107,7 +117,7 @@ public class ReeceRuntimeNativePartialConformanceTest {
             String body=read(profile.name());
             var rows=body.lines().map(line->Arrays.stream(line.split(",")).mapToDouble(Double::parseDouble).toArray()).toList();
             assertEquals(profile.samples(),rows.size());
-            var m=new Reece1Model(profile.parameters());m.initialize(profile.initialP(),profile.initialQ(),profile.initialV());
+            var m=model(profile.parameters());m.initialize(profile.initialP(),profile.initialQ(),profile.initialV());
             double[] maximum=new double[8],at=new double[8];int posts=0;
             for(int i=0;i<rows.size();i++) {
                 double[] now=rows.get(i);m.setReferenceSteps(now[4],now[5]);
