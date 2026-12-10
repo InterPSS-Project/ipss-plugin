@@ -37,3 +37,10 @@ against retained table output with R4 and typed bus output still enabled. See
 Core `docs/dynamic-models/java-first-typed-branch-output.md` for value/base and
 calculation-order mapping. Existing branch-derived arithmetic is unchanged;
 there is no branch zero-allocation or full-run performance claim.
+
+
+Typed synchronous-machine capture has an independent imported switch-back while
+typed bus/branch capture and selected traversal stay enabled. Core
+`docs/dynamic-models/java-first-typed-machine-output.md` maps the 16 audited
+owners, reference angles, machine-base Ifd, optional classical omissions and
+disconnected zeros. Custom owners keep their full table callbacks.

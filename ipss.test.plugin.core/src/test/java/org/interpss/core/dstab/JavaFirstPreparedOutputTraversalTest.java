@@ -12,12 +12,15 @@ import com.interpss.dstab.cache.StateMonitor;
 
 /** Imported retained-output qualification; no engine tolerance or speed claim. */
 class JavaFirstPreparedOutputTraversalTest {
-    private record Result(StateMonitor monitor,List<double[]> states,long endpoints,long typedBuses,long typedBranches) { }
+    private record Result(StateMonitor monitor,List<double[]> states,long endpoints,long typedBuses,long typedBranches,long typedMachines) { }
     private static Result run(boolean compiled) throws Exception { return run(compiled,true); }
     private static Result run(boolean compiled,boolean typed) throws Exception {
         return run(compiled,typed,true);
     }
     private static Result run(boolean compiled,boolean typed,boolean typedBranch) throws Exception {
+        return run(compiled,typed,typedBranch,true);
+    }
+    private static Result run(boolean compiled,boolean typed,boolean typedBranch,boolean typedMachine) throws Exception {
         IpssCorePlugin.init();
         var context=new PSSEMultiFileLoader().setDynamicRunConfigJson(
                 "{\"activeStaticLoadModel\":\"CONST_Z\",\"reactiveStaticLoadModel\":\"CONST_Z\"}")
@@ -25,7 +28,7 @@ class JavaFirstPreparedOutputTraversalTest {
         var algo=context.getDynSimuAlgorithm();var net=context.getDStabilityNet();assertTrue(algo.getAclfAlgorithm().loadflow());
         var monitor=new StateMonitor();monitor.addBusStdMonitor("Bus1");monitor.addGeneratorStdMonitor("Bus1-mach1");
         monitor.addBranchStdMonitor(net.getBranchList().get(0).getId());monitor.prepareMonitoring(true);
-        var solver=new DStabSolverImpl(algo);solver.setPreparedOutputTraversalEnabled(compiled);solver.setPreparedTypedBusOutputEnabled(typed);solver.setPreparedTypedBranchOutputEnabled(typedBranch);algo.setSolver(solver);
+        var solver=new DStabSolverImpl(algo);solver.setPreparedOutputTraversalEnabled(compiled);solver.setPreparedTypedBusOutputEnabled(typed);solver.setPreparedTypedBranchOutputEnabled(typedBranch);solver.setPreparedTypedMachineOutputEnabled(typedMachine);algo.setSolver(solver);
         algo.setSimuStepSec(.005);algo.setTotalSimuTimeSec(.2);algo.setOutputPerSteps(4);algo.setSimuOutputHandler(monitor);
         net.addDynamicEvent(com.interpss.dstab.DStabObjectFactory.createBusFaultEvent("Bus1",net,
                 com.interpss.core.acsc.fault.SimpleFaultCode.GROUND_3P,new Complex(0,.2),null,.0525,.05),"fault");
@@ -37,7 +40,7 @@ class JavaFirstPreparedOutputTraversalTest {
             assertTrue(algo.solveDEqnStep(true));
         }
         assertEquals(.2,solver.getSimuTime(),1e-12);
-        return new Result(monitor,states,solver.getPreparedOutputEndpointUses(),solver.getPreparedTypedBusSamples(),solver.getPreparedTypedBranchSamples());
+        return new Result(monitor,states,solver.getPreparedOutputEndpointUses(),solver.getPreparedTypedBusSamples(),solver.getPreparedTypedBranchSamples(),solver.getPreparedTypedMachineSamples());
     }
     @Test void importedRetainedFaultOutputUsesCompiledTraversalAndKeepsAllSelectedBits() throws Exception {
         var baseline=run(false);var compiled=run(true);assertEquals(0,baseline.endpoints());assertTrue(compiled.endpoints()>0);
@@ -53,6 +56,11 @@ class JavaFirstPreparedOutputTraversalTest {
         var baseline=run(true,true,false);var compiled=run(true,true,true);
         assertTrue(baseline.endpoints()>0);assertTrue(compiled.endpoints()>0);
         assertEquals(0,baseline.typedBranches());assertTrue(compiled.typedBranches()>0);compare(baseline,compiled);
+    }
+    @Test void importedTypedMachineSwitchBackKeepsAllSelectedBits() throws Exception {
+        var baseline=run(true,true,true,false);var compiled=run(true,true,true,true);
+        assertTrue(baseline.endpoints()>0);assertTrue(compiled.endpoints()>0);
+        assertEquals(0,baseline.typedMachines());assertTrue(compiled.typedMachines()>0);compare(baseline,compiled);
     }
     private static void compare(Result baseline,Result compiled) {
         assertEquals(baseline.states().size(),compiled.states().size());
