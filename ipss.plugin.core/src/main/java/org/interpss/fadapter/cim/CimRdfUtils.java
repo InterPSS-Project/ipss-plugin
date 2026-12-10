@@ -31,17 +31,18 @@ public final class CimRdfUtils {
         validator.setProperty(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
         validator.parse(new ByteArrayInputStream(xml), new DefaultHandler());
 
-        // The generic RDFParserBuilder eagerly initializes HttpEnv in Jena 4.10,
-        // even for byte streams. Its HTTP client opens a selector/loopback pipe on
-        // Windows. Invoke the same RDF/XML language reader directly for local CIM.
+        // Jena 5 removed riot.lang.ReaderRIOTRDFXML. Parse local RDF/XML via the
+        // public RDFParser InputStream path (no remote fetch / HttpEnv init).
         var context = new org.apache.jena.sparql.util.Context();
         // Large CGMES files exceed ARP's rdf:ID checking limit (W137).
         context.set(org.apache.jena.riot.SysRIOT.sysRdfReaderProperties,
                 java.util.Map.of("WARN_BIG_FILE", "EM_IGNORE"));
-        var reader = new org.apache.jena.riot.lang.ReaderRIOTRDFXML(
-                org.apache.jena.riot.system.ErrorHandlerFactory.getDefaultErrorHandler());
-        reader.read(new ByteArrayInputStream(xml), baseUri, null,
-                org.apache.jena.riot.system.StreamRDFLib.graph(model.getGraph()), context);
+        org.apache.jena.riot.RDFParser.create()
+                .source(new ByteArrayInputStream(xml))
+                .lang(org.apache.jena.riot.Lang.RDFXML)
+                .base(baseUri)
+                .context(context)
+                .parse(model);
     }
 
     /** Resources of an exact RDF type; no inference or profile-specific ordering. */
