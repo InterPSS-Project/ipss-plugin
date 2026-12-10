@@ -44,3 +44,11 @@ typed bus/branch capture and selected traversal stay enabled. Core
 `docs/dynamic-models/java-first-typed-machine-output.md` maps the 16 audited
 owners, reference angles, machine-base Ifd, optional classical omissions and
 disconnected zeros. Custom owners keep their full table callbacks.
+
+
+Typed standard motor output is independently qualified on the ordinary full
+device walk, not the selected R4 traversal. Exact native/family LD1PAC and
+induction-motor owners keep receiving bases, observation-side protection mirrors,
+record identity and lazy last-time metadata. Exposed persistent tables and
+custom builder/handler protocols retain legacy output. Core mapping:
+`docs/dynamic-models/java-first-typed-motor-output.md`.
