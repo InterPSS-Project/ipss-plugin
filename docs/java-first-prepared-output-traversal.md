@@ -30,3 +30,10 @@ affected receiving tests qualify the matching Core artifact: both imported
 switch-back checks and the three multi-network monitor consumers. The reserved
 non-load bus allocation result belongs to the separate Core probe; load-derived
 and machine/branch/device producer allocations remain separate work.
+
+
+The typed branch continuation independently switches from-end P/Q/current capture
+against retained table output with R4 and typed bus output still enabled. See
+Core `docs/dynamic-models/java-first-typed-branch-output.md` for value/base and
+calculation-order mapping. Existing branch-derived arithmetic is unchanged;
+there is no branch zero-allocation or full-run performance claim.
