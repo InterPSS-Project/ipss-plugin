@@ -37,6 +37,39 @@ class JavaFirstEngineIntegrationTest {
         });
     }
 
+    @Test void importedControllerRoleRecordingUsesSelectedDisplayNames() throws Exception {
+        var engine = new FamilyDStab(load().getDStabilityNet(), STEP)
+                .busFault("Bus1", new Complex(0.0, 0.2), 0.05, 0.05);
+        var baseline = new FamilyDStab(load().getDStabilityNet(), STEP)
+                .busFault("Bus1", new Complex(0.0, 0.2), 0.05, 0.05);
+        var monitor = new StateMonitor();
+        var role = com.interpss.dstab.engine.ControllerRecording.Role.EXCITER;
+        monitor.addControllerMonitor("Bus1-mach1", role);
+        var recording = monitor.prepareControllerMonitoring(engine, 64);
+        assertEquals(3, recording.channels().size());
+        monitor.recordControllers();
+        int count = 1;
+        for (int step = 1; step <= 40; step++) {
+            engine.step(STEP); baseline.step(STEP);
+            assertEquals(baseline.sample(), engine.sample());
+            if (step % 2 == 0) {
+                monitor.recordControllers(); count++;
+                int channel = recording.channelIndex("Bus1-mach1", role,
+                        com.interpss.dstab.common.DStabOutSymbol.OUT_SYMBOL_EXC_EFD);
+                assertEquals(engine.sample().get("Bus1-mach1.efd"), recording.value(channel, count - 1));
+            }
+            if (step == 10) { monitor.recordControllers(); count++; }
+        }
+        assertEquals(22, count); assertEquals(count, recording.size());
+        assertEquals(baseline.networkSolves(), engine.networkSolves());
+        assertEquals(baseline.factorizations(), engine.factorizations());
+        var samples = monitor.getControllerSamples("Bus1-mach1", role,
+                com.interpss.dstab.common.DStabOutSymbol.OUT_SYMBOL_EXC_EFD);
+        assertEquals(count, samples.values().length);
+        monitor.releaseControllerMonitoring();
+        assertEquals(count, monitor.getControllerSamples("Bus1-mach1", role, "First integrator").values().length);
+    }
+
     @Test void importedFaultCaseMatchesTheReferenceEnvelope() throws Exception {
         var context = load();
         var net = context.getDStabilityNet();
