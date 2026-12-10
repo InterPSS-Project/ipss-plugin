@@ -100,6 +100,7 @@ public class RegfmaLimitNativeTest {
         alg.setSimuMethod(DynamicSimuMethod.MODIFIED_EULER);alg.setSimuStepSec(.0005);
         alg.setSimuOutputHandler(new StateMonitor());assertTrue(alg.initialization());
         var m=(Regfma1Model)((DStabGen)net.getBus("Bus1").getContributeGen("1")).getDynamicGenDevice();
+        org.interpss.core.dstab.JavaFirstRegfma1Ownership.check(m);
         double[] x=new double[9];m.readStaggeredState(x,0);x[4]=integral;m.applyStaggeredState(x,0,.0005);
         double command=m.getPsseVariableSnapshot().get("Voltage command");
         // A prescribed blockwise error is a test input, not a fitted native trajectory.
@@ -126,6 +127,7 @@ public class RegfmaLimitNativeTest {
         alg.getAclfAlgorithm().setTolerance(1e-10);assertTrue(alg.getAclfAlgorithm().loadflow());
         var gen=(DStabGen)net.getBus("Bus1").getContributeGen("1");
         var model=assertInstanceOf(Regfma1Model.class,gen.getDynamicGenDevice());
+        org.interpss.core.dstab.JavaFirstRegfma1Ownership.check(model);
         alg.setSimuMethod(DynamicSimuMethod.MODIFIED_EULER);alg.setSimuStepSec(step);alg.setTotalSimuTimeSec(.3);
         alg.setSimuOutputHandler(new StateMonitor());
         // On a 230-kV/100-MVA base, -500 ohm is -j5 pu, a capacitive shunt.

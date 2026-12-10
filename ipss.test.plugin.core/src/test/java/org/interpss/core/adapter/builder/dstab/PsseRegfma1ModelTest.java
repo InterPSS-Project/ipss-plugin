@@ -36,6 +36,7 @@ public class PsseRegfma1ModelTest extends CorePluginTestSetup {
         Regfma1Model model = builder.addRegfma1("Bus1", "1",
                 new Regfma1Data(0, .02, .02, .02, 1.25, 1.2, 0, 1, 0, 1, -1,
                         .01, .05, .01, .1, 3, 20, 0, 6));
+        org.interpss.core.dstab.JavaFirstRegfma1Ownership.check(model);
         assertTrue(model.initStates(model.getDStabBus()));
         assertTrue(model.supportsNetworkIterationAcceleration());
         var before = model.getIntegrationStates();
@@ -62,6 +63,7 @@ public class PsseRegfma1ModelTest extends CorePluginTestSetup {
         DStabGen gen = (DStabGen) builder.getDStabNetwork().getDStabBus("Bus1")
                 .getContributeGen("1");
         Regfma1Model model = assertInstanceOf(Regfma1Model.class, gen.getDynamicGenDevice());
+        org.interpss.core.dstab.JavaFirstRegfma1Ownership.check(model);
         assertEquals(new Regfma1Data(0, .02, .03, .04, 2, 1.2, 0, 1, 0, 1, -1,
                 .01, .05, .01, .1, 3, 20, 0, 6), model.getData());
         assertEquals(.02, model.getData().tpf(), 1.0e-12);
@@ -99,6 +101,7 @@ public class PsseRegfma1ModelTest extends CorePluginTestSetup {
         Regfma1Model model = builder.addRegfma1("Bus1", "1",
                 new Regfma1Data(0, .02, .02, .02, 1.25, 1.2, 0, 1, 0, 1, -1,
                         .01, .05, .01, .1, 3, 20, 0, 6));
+        org.interpss.core.dstab.JavaFirstRegfma1Ownership.check(model);
         assertTrue(model.initStates(model.getDStabBus()));
 
         model.getDStabBus().setVoltage(new Complex(.1, 0));
@@ -120,6 +123,7 @@ public class PsseRegfma1ModelTest extends CorePluginTestSetup {
         Regfma1Model model = model(new Regfma1Data(0, 0, 0, 0, .15, 0,
                 2, 0, 2, -2, 2, -2, .1, .2, 0, 1,
                 0, 0, 0, 0, 0, 0));
+        org.interpss.core.dstab.JavaFirstRegfma1Ownership.check(model);
         double initialVoltage = model.getInternalVoltage();
 
         model.setReferenceOffsets(.2, .1);
@@ -136,6 +140,7 @@ public class PsseRegfma1ModelTest extends CorePluginTestSetup {
         Regfma1Model model = model(new Regfma1Data(0, 0, 0, 0, .15, 0,
                 2, 0, 2, -2, 2, -2, 0, 0, 2, 3,
                 0, 0, 0, 0, 1, 1));
+        org.interpss.core.dstab.JavaFirstRegfma1Ownership.check(model);
         double initialVoltage = model.getInternalVoltage();
 
         model.setReferenceOffsets(0, .1);
@@ -151,6 +156,7 @@ public class PsseRegfma1ModelTest extends CorePluginTestSetup {
         Regfma1Model model = model(new Regfma1Data(0, 0, 0, 0, .15, 0,
                 2, 0, .5, -2, .1, -2, .1, 0, 0, 1,
                 1, 2, 1, 2, 0, 0));
+        org.interpss.core.dstab.JavaFirstRegfma1Ownership.check(model);
         double initialVoltage = model.getInternalVoltage();
 
         assertTrue(model.nextStep(.1,
@@ -167,6 +173,7 @@ public class PsseRegfma1ModelTest extends CorePluginTestSetup {
         Regfma1Model model = model(new Regfma1Data(.1, .1, .1, 0, .15, 0,
                 2, 0, 2, -2, 2, -2, 0, 0, 0, 1,
                 0, 0, 0, 0, 0, 0));
+        org.interpss.core.dstab.JavaFirstRegfma1Ownership.check(model);
         double oldP = model.getMeasuredActivePower();
         double oldQ = model.getMeasuredReactivePower();
         double oldV = model.getMeasuredVoltage();
@@ -211,6 +218,7 @@ public class PsseRegfma1ModelTest extends CorePluginTestSetup {
                 new Regfma1Data(0, .02, .02, .02, 0, 1.2, 0,
                         2, -2, 2, -2, 0, 0, 0, 1,
                         0, 0, 0, 1));
+        org.interpss.core.dstab.JavaFirstRegfma1Ownership.check(model);
         assertTrue(model.initStates(model.getDStabBus()));
 
         model.getOutputObject();
@@ -231,6 +239,7 @@ public class PsseRegfma1ModelTest extends CorePluginTestSetup {
             Regfma1Model model = builder.addRegfma1("Bus1", "1",
                     new Regfma1Data(0, .02, .02, .02, maximumDeviceCurrent, 1.2, 0,
                             2, -2, 2, -2, 0, 0, 0, 1, 0, 0, 0, 1));
+            org.interpss.core.dstab.JavaFirstRegfma1Ownership.check(model);
             assertTrue(model.initStates(model.getDStabBus()));
             Complex voltage = new Complex(.1, 0);
             model.getDStabBus().setVoltage(voltage);
@@ -256,6 +265,7 @@ public class PsseRegfma1ModelTest extends CorePluginTestSetup {
             Regfma1Model model = model(new Regfma1Data(
                     .02, .02, .02, 0, .15, 0, 5, 0, 99, -99, 99, -99,
                     0, .2, 0, 1, 0, 0, 0, 0, 0, qvflag));
+            org.interpss.core.dstab.JavaFirstRegfma1Ownership.check(model);
             double initial = model.getInternalVoltage();
             model.setReferenceOffsets(0, .04);
             assertTrue(model.nextStep(0, DynamicSimuMethod.MODIFIED_EULER, 0));
@@ -282,6 +292,7 @@ public class PsseRegfma1ModelTest extends CorePluginTestSetup {
         DStabGen gen = (DStabGen) builder.getDStabNetwork().getDStabBus("Bus1")
                 .getContributeGen("1");
         Regfma1Model model = assertInstanceOf(Regfma1Model.class, gen.getDynamicGenDevice());
+        org.interpss.core.dstab.JavaFirstRegfma1Ownership.check(model);
         assertNotNull(model.getPlantController());
         assertEquals(2, parser.getLastImportReport().totalRecordCount());
         assertTrue(parser.getLastImportReport().isStrictlyComplete());
@@ -318,6 +329,7 @@ public class PsseRegfma1ModelTest extends CorePluginTestSetup {
         Regfma1Model model = dynamics.addRegfma1("Gfm", "1",
                 new Regfma1Data(0, .02, .02, .02, 1.25, 1.2, 0,
                         1, 0, 1, -1, .01, .05, .01, .1, 3, 20, 0, 6));
+        org.interpss.core.dstab.JavaFirstRegfma1Ownership.check(model);
         dynamics.addInfiniteMachine("Grid", "1");
 
         DynamicSimuAlgorithm algorithm = DStabObjectFactory.createDynamicSimuAlgorithm(network);
@@ -349,6 +361,7 @@ public class PsseRegfma1ModelTest extends CorePluginTestSetup {
     private static Regfma1Model model(Regfma1Data data) throws Exception {
         DStabNetworkBuilder builder = DStabBuilderTestFixture.createBuilder();
         Regfma1Model model = builder.addRegfma1("Bus1", "1", data);
+        org.interpss.core.dstab.JavaFirstRegfma1Ownership.check(model);
         assertTrue(model.initStates(model.getDStabBus()));
         return model;
     }

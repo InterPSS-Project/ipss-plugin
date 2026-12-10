@@ -3868,7 +3868,8 @@ public class DStabNetworkBuilder {
             log.warn("Generator not found for REGFMA1: bus={}, gen={}", busId, genId);
             return null;
         }
-        return new Regfma1Model(gen, bus, genId, data);
+        return com.interpss.dstab.renewable.family.RenewableModels.createRegfma1(
+                com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty(),gen,bus,genId,data);
     }
 
     public Regfmc1Model addRegfmc1(String busId,String genId,Regfmc1Data data) {

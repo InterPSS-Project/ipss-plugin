@@ -26,6 +26,7 @@ public class PsseRegfma1NativeSchemaTest extends CorePluginTestSetup {
             var parser=parse(builder,directory,"native-"+vflag+qvflag,vflag+" "+qvflag+" "+CONSTANTS);
             var gen=generator(builder);
             var model=assertInstanceOf(Regfma1Model.class,gen.getDynamicGenDevice());
+            org.interpss.core.dstab.JavaFirstRegfma1Ownership.check(model);
             assertEquals(vflag,model.getData().vflag());
             assertEquals(qvflag,model.getData().qvflag());
             assertEquals(.015,model.getData().re(),0);
@@ -82,6 +83,7 @@ public class PsseRegfma1NativeSchemaTest extends CorePluginTestSetup {
         var builder=fixture(new Complex(.015,.00001));
         parse(builder,directory,"small-source","0 0 "+CONSTANTS);
         var model=assertInstanceOf(Regfma1Model.class,generator(builder).getDynamicGenDevice());
+        org.interpss.core.dstab.JavaFirstRegfma1Ownership.check(model);
         assertEquals(.00001,model.getData().xe(),0);
         assertEquals(new Complex(.015,.00001),generator(builder).getPosGenZ());
     }
@@ -95,6 +97,7 @@ public class PsseRegfma1NativeSchemaTest extends CorePluginTestSetup {
             gen.setZMultiFactor(1.0); // untouched core default before the dynamic matrix is formed
             parse(builder,directory,"base-order-"+rating,"0 0 "+CONSTANTS);
             var model=(Regfma1Model)gen.getDynamicGenDevice();
+            org.interpss.core.dstab.JavaFirstRegfma1Ownership.check(model);
             assertTrue(model.initStates(model.getDStabBus()));
             gen.setZMultiFactor(builder.getDStabNetwork().getBaseMva()/rating);
             Complex voltage=model.getDStabBus().getVoltage();
@@ -110,6 +113,7 @@ public class PsseRegfma1NativeSchemaTest extends CorePluginTestSetup {
         var builder=fixture(new Complex(.015,.23));
         var parser=parse(builder,directory,"legacy","0 "+CONSTANTS);
         var model=assertInstanceOf(Regfma1Model.class,generator(builder).getDynamicGenDevice());
+        org.interpss.core.dstab.JavaFirstRegfma1Ownership.check(model);
         assertEquals(0,model.getData().qvflag());
         assertEquals(0,model.getData().re(),0);
         assertEquals(.15,model.getData().xe(),0);
@@ -121,6 +125,7 @@ public class PsseRegfma1NativeSchemaTest extends CorePluginTestSetup {
         var builder=fixture(new Complex(.015,.23));
         parse(builder,directory,"active-limit-observation","0 0 "+CONSTANTS.replace("1.5 1.5 .5",".5 1.5 .5"));
         var model=(Regfma1Model)generator(builder).getDynamicGenDevice();
+        org.interpss.core.dstab.JavaFirstRegfma1Ownership.check(model);
         assertTrue(model.initStates(model.getDStabBus()));
         model.getDStabBus().setVoltage(new Complex(.85,0));
         model.getOutputObject();
@@ -136,6 +141,7 @@ public class PsseRegfma1NativeSchemaTest extends CorePluginTestSetup {
     @Test void nativeVoltagePiContinuesIntegratingWhenOnlyTheOutputIsLimited(@TempDir Path directory)
             throws Exception {
         var model=nativeNarrowVoltageModel(directory,"voltage-upper");
+        org.interpss.core.dstab.JavaFirstRegfma1Ownership.check(model);
         double initial=model.getVoltageIntegral();
         model.setReferenceOffsets(0,.1);
         assertTrue(model.nextStep(.001,com.interpss.dstab.algo.DynamicSimuMethod.MODIFIED_EULER,0));
@@ -147,6 +153,7 @@ public class PsseRegfma1NativeSchemaTest extends CorePluginTestSetup {
     @Test void nativeVoltagePiClampsAndUnwindsAtBothIntegralBounds(@TempDir Path directory)
             throws Exception {
         var model=nativeNarrowVoltageModel(directory,"voltage-bounds");
+        org.interpss.core.dstab.JavaFirstRegfma1Ownership.check(model);
         model.setReferenceOffsets(0,.1);
         for(int step=0;step<100;step++) {
             assertTrue(model.nextStep(.01,com.interpss.dstab.algo.DynamicSimuMethod.MODIFIED_EULER,0));
@@ -174,6 +181,7 @@ public class PsseRegfma1NativeSchemaTest extends CorePluginTestSetup {
         var builder=fixture(new Complex(.015,.23));
         parse(builder,directory,name,"1 1 "+CONSTANTS.replace("1.5 .5","1.10 1.085"));
         var model=(Regfma1Model)generator(builder).getDynamicGenDevice();
+        org.interpss.core.dstab.JavaFirstRegfma1Ownership.check(model);
         assertTrue(model.initStates(model.getDStabBus()));
         assertTrue(model.getVoltageIntegral()>1.085 && model.getVoltageIntegral()<1.10);
         return model;

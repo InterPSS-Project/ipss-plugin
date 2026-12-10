@@ -40,6 +40,7 @@ public class RegfmaSharedIntegrationTest {
         assertTrue(algorithm.getAclfAlgorithm().loadflow());
         var model=(Regfma1Model)((DStabGen)context.getDStabilityNet().getBus("Bus1")
                 .getContributeGen("1")).getDynamicGenDevice();
+        org.interpss.core.dstab.JavaFirstRegfma1Ownership.check(model);
         var solver=new PsseStaggeredEulerSolver(algorithm);
         if (shared) algorithm.setSolver(solver);
         algorithm.setSimuMethod(DynamicSimuMethod.MODIFIED_EULER);

@@ -138,6 +138,7 @@ public class Regfma1NativeTrajectoryTest {
         assertTrue(algorithm.getAclfAlgorithm().loadflow());
         var generator=(DStabGen)net.getDStabBus("Bus1").getContributeGen("1");
         var model=assertInstanceOf(Regfma1Model.class,generator.getDynamicGenDevice());
+        org.interpss.core.dstab.JavaFirstRegfma1Ownership.check(model);
         assertEquals(new Complex(.015,.23),generator.getPosGenZ());
         assertEquals(50,generator.getMvaBase(),0);
         algorithm.setSimuMethod(DynamicSimuMethod.MODIFIED_EULER);

@@ -40,6 +40,7 @@ public class Regfma1IndependentTrajectoryTest extends CorePluginTestSetup {
         Regfma1Model model = dynamics.addRegfma1("Bus3", "1", new Regfma1Data(
                 0, .02, .02, .02, 2, 1.2, 0, 1, 0, 1, -1,
                 .01, .05, .01, .1, 3, 20, 0, 6));
+        org.interpss.core.dstab.JavaFirstRegfma1Ownership.check(model);
         dynamics.addInfiniteMachine("Bus1", "1");
 
         var algorithm = DStabObjectFactory.createDynamicSimuAlgorithm(network);
