@@ -33,7 +33,7 @@
  	<dependency>
 	    <groupId>org.mvel</groupId>
 	    <artifactId>mvel2</artifactId> 
-	    <version>2.5.2.Final</version>
+	    <version>${mvel.version}</version>
 	</dependency>	 
 
 	<!-- https://mvnrepository.com/artifact/net.sf.py4j/py4j -->
@@ -52,7 +52,7 @@
       <plugin>
         <groupId>org.codehaus.mojo</groupId>
         <artifactId>exec-maven-plugin</artifactId>
-        <version>3.1.0</version>
+        <version>${exec.plugin.version}</version>
         <configuration>
           <mainClass>org.interpss.sample.customSolver.CMathCustomSolverLoadflow</mainClass>
           <classpathScope>compile</classpathScope>
@@ -72,7 +72,7 @@
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-surefire-plugin</artifactId>
-        <version>3.5.2</version>
+        <version>${maven.surefire.version}</version>
         <configuration>
           <failIfNoTests>false</failIfNoTests>
         </configuration>

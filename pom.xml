@@ -9,6 +9,28 @@
         <maven.source.skip>true</maven.source.skip>
         <revision>1.6.3-SNAPSHOT</revision>
         <ipss.core.version>1.6.3-SNAPSHOT</ipss.core.version>
+        <log4j.version>2.26.1</log4j.version>
+        <gson.version>2.15.0</gson.version>
+        <jna.version>5.19.1</jna.version>
+        <ejml.version>0.46.1</ejml.version>
+        <junit.version>6.1.3</junit.version>
+        <junit.platform.version>6.1.3</junit.platform.version>
+        <mvel.version>2.6.0.Final</mvel.version>
+        <groovy.version>5.0.8</groovy.version>
+        <poi.version>6.0.0</poi.version>
+        <commons.pool2.version>2.13.1</commons.pool2.version>
+        <dflib.version>2.0.0-M7</dflib.version>
+        <!-- Latest 5.x; Jena 6.x is the next major if CIM regressions are clean. -->
+        <jena.version>5.6.0</jena.version>
+        <maven.surefire.version>3.6.1</maven.surefire.version>
+        <maven.jar.plugin.version>3.5.1</maven.jar.plugin.version>
+        <maven.compiler.plugin.version>3.16.0</maven.compiler.plugin.version>
+        <exec.plugin.version>3.8.0</exec.plugin.version>
+        <build.helper.plugin.version>3.9.0</build.helper.plugin.version>
+        <flatten.plugin.version>1.10.1</flatten.plugin.version>
+        <!-- 58.0.0 requires Java 22+ (class file 66); stay on latest 57.x for Java 21. -->
+        <ojalgo.version>57.7.0</ojalgo.version>
+        <emf.ecore.version>2.44.0</emf.ecore.version>
         <maven.compiler.source>21</maven.compiler.source>
         <maven.compiler.target>21</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -42,7 +64,7 @@
         <dependency>
             <groupId>org.eclipse.emf</groupId>
             <artifactId>org.eclipse.emf.ecore</artifactId>
-            <version>2.42.0</version>
+            <version>${emf.ecore.version}</version>
         </dependency>
 
         <dependency>
@@ -62,7 +84,7 @@
         <dependency>
             <groupId>org.ojalgo</groupId>
             <artifactId>ojalgo</artifactId>
-            <version>57.0.0</version>
+            <version>${ojalgo.version}</version>
         </dependency>
     </dependencies>
 
@@ -85,7 +107,7 @@
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>flatten-maven-plugin</artifactId>
-                <version>1.2.7</version>
+                <version>${flatten.plugin.version}</version>
                 <configuration>
                     <updatePomFile>true</updatePomFile>
                     <flattenMode>resolveCiFriendliesOnly</flattenMode>

@@ -8,6 +8,7 @@ import com.google.gson.JsonObject;
 
 import com.interpss.core.algo.AclfMethodType;
 import com.interpss.core.algo.LoadflowAlgorithm;
+import com.interpss.core.algo.dclf.BaseContingencyConfig;
 
 /**
  * Solver options for a batch of AC contingencies.
@@ -39,7 +40,7 @@ public class AclfContingencyConfig  extends BaseContingencyConfig {
     
 
     
-    // Unused DCLF screening options â€” not wired into analyzers; retained for possible future use.
+    // Unused DCLF screening options — not wired into analyzers; retained for possible future use.
     // private boolean dclfScreening = false;
     // private double dcLoadingCutoff = 100.0; // in percent
     // private double dcFlowChangeCutoff = 200.0; // in percent of base case flow

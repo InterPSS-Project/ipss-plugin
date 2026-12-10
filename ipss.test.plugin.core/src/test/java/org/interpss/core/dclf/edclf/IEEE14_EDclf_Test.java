@@ -31,10 +31,10 @@ public class IEEE14_EDclf_Test extends CorePluginTestSetup {
 		EDclfAlgorithm edclfAlgo = DclfAlgoObjectFactory.createEDclfAlgorithm(aclfNet, CacheType.SenNotCached);
 		edclfAlgo.calculateEDclf(DclfMethod.STD);
 		/*
-                V_N (single-solve EDCLF, Core 42fedc595)
-		  1.0167 + 0.0009i      (1.016377760628728, -2.7904232436892773E-4)    Bus4
-		  1.0185 + 0.0019i      (1.0180460023843958, 3.696227070719982E-4)     Bus5
-		  1.0345 + 0.0126i      (1.0345801248346052, 0.012910562373645573)      Bus14
+                V_N (single-solve EDCPF eqs 5--6)
+		  Bus4  ~1.01638
+		  Bus5  ~1.01805
+		  Bus14 ~1.03458
 		*/
 		assertEquals(1.01638, aclfNet.getBus("Bus4").getVoltageMag(), 0.0001);
 		assertEquals(1.01805, aclfNet.getBus("Bus5").getVoltageMag(), 0.0001);
@@ -126,10 +126,10 @@ public class IEEE14_EDclf_Test extends CorePluginTestSetup {
 		
 		Complex[] voltAry = solver.calPQBusVoltMag();
 		/*
-               V_N (single-solve EDCLF, Core 42fedc595)
-		  1.0167 + 0.0009i      (1.016377760628728, -2.7904232436892773E-4)
-		  1.0185 + 0.0019i      (1.0180460023843958, 3.696227070719982E-4)
-		  1.0345 + 0.0126i      (1.0345801248346052, 0.012910562373645573)
+               V_N (single-solve calPQBusVoltMag)
+		  index0 Bus4  ~1.01638
+		  index1 Bus5  ~1.01805
+		  index8 Bus14 ~1.03458
 		*/
 		assertEquals(1.01638, voltAry[0].getReal(), 0.0001);
 		assertEquals(1.01805, voltAry[1].getReal(), 0.0001);
