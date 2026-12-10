@@ -3892,7 +3892,8 @@ public class DStabNetworkBuilder {
         DStabGen gen=bus==null?null:(DStabGen)bus.getContributeGen(genId);
         if(bus==null||!bus.isActive()||gen==null||!gen.isActive()||gen.getMach()!=null||gen.getDynamicGenDevice()!=null)return null;
         if(gen.getXfrZ()!=null&&gen.getXfrZ().abs()!=0)throw new IllegalArgumentException("Native REGFMB1U must not have an implicit RAW transformer");
-        return new Regfmb1Model(gen,bus,genId,data);
+        return com.interpss.dstab.renewable.family.RenewableModels.createRegfmb1(
+                com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty(),gen,bus,genId,data);
     }
 
     public Csvgn5Model addCsvgn5(String busId, String genId, Csvgn5Data data) {

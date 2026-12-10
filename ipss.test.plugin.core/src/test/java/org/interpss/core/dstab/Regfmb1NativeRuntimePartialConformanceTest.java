@@ -26,7 +26,7 @@ public class Regfmb1NativeRuntimePartialConformanceTest {
         for(var p:Regfmb1SelectorNativeReference.profiles())if(!p.excitedFreeze())profiles.add(new Profile(p.name(),p.step(),p.body(),p.parameters()));
         Map<String,double[]> coarseByMode=new HashMap<>();
         for(var profile:profiles) {
-            var rows=rows(profile.body()).stream().filter(r->r.get("time_s")>=0).toList();var m=new Regfmb1Kernel(profile.parameters(),60);m.initialize(terminal(rows.getFirst()));
+            var rows=rows(profile.body()).stream().filter(r->r.get("time_s")>=0).toList();var m=org.interpss.core.dstab.JavaFirstRegfmb1Ownership.kernel(profile.parameters(),60);m.initialize(terminal(rows.getFirst()));
             double[] maximum=new double[14],at=new double[14];
             for(int i=0;i<rows.size();i++) {
                 var now=rows.get(i);

@@ -21,7 +21,8 @@ public class PsseRegfmb1ModelTest {
     }
     @Test void exactWrapperAttachesWithoutReorderingAndObservationsArePure(@TempDir Path dir) throws Exception {
         var b=DStabBuilderTestFixture.createBuilder();var parser=parse(b,dir,record(),true);
-        var m=assertInstanceOf(Regfmb1Model.class,gen(b).getDynamicGenDevice());assertTrue(parser.getLastImportReport().isStrictlyComplete());
+        var m=assertInstanceOf(Regfmb1Model.class,gen(b).getDynamicGenDevice());
+        org.interpss.core.dstab.JavaFirstRegfmb1Ownership.check(m);assertTrue(parser.getLastImportReport().isStrictlyComplete());
         assertArrayEquals(new int[]{0,0,0,0,1,0},m.getData().toNativeIcons());assertEquals(.05,m.getData().constants()[0]);assertEquals(3,m.getData().constants()[11]);
         assertEquals(gen(b).getSourceZ(),m.getData().sourceImpedance());assertTrue(m.initStates(m.getDStabBus()));var state=m.getNamedStates();
         assertEquals(14,state.size());m.getOutputObject();assertNotNull(m.getStates(null).get(com.interpss.dstab.common.DStabOutSymbol.OUT_SYMBOL_BUS_DEVICE_ID));assertEquals(state,m.getNamedStates());
@@ -45,7 +46,8 @@ public class PsseRegfmb1ModelTest {
     }
     @Test void machineBaseConversionAndNortonBoundaryPreserveSolvedPower(@TempDir Path dir) throws Exception {
         var b=DStabBuilderTestFixture.createBuilder();gen(b).setMvaBase(50);gen(b).setGen(new Complex(.2,.1));parse(b,dir,record(),true);
-        var m=assertInstanceOf(Regfmb1Model.class,gen(b).getDynamicGenDevice());assertTrue(m.initStates(m.getDStabBus()));
+        var m=assertInstanceOf(Regfmb1Model.class,gen(b).getDynamicGenDevice());
+        org.interpss.core.dstab.JavaFirstRegfmb1Ownership.check(m);assertTrue(m.initStates(m.getDStabBus()));
         assertEquals(.4,m.getNamedStates().get("Pmeas"),1e-12);assertEquals(.2,m.getNamedStates().get("Qmeas"),1e-12);
         Complex v=m.getDStabBus().getVoltage(),physical=((Complex)m.getOutputObject()).subtract(v.divide(gen(b).getPosGenZ().multiply(gen(b).getZMultiFactor())));
         assertEquals(0,v.multiply(physical.conjugate()).subtract(new Complex(.2,.1)).abs(),1e-12);
@@ -63,7 +65,8 @@ public class PsseRegfmb1ModelTest {
         String plant=Files.readString(Path.of("testData/adpter/psse/v33/renewable/regca_reeca_repca_bus1062.dyr")).lines().filter(s->s.contains("'REPCA1'")).findFirst().orElseThrow()+"\n";
         for(String text:List.of(plant+record(),record()+plant)) {
             var b=DStabBuilderTestFixture.createBuilder();parse(b,dir,text,true);
-            var model=assertInstanceOf(Regfmb1Model.class,gen(b).getDynamicGenDevice());assertNotNull(model.getPlantController());
+            var model=assertInstanceOf(Regfmb1Model.class,gen(b).getDynamicGenDevice());
+            org.interpss.core.dstab.JavaFirstRegfmb1Ownership.check(model);assertNotNull(model.getPlantController());
             assertTrue(model.initStates(model.getDStabBus()));assertEquals(0,model.getPlantController().getPref(),0);
         }
     }
