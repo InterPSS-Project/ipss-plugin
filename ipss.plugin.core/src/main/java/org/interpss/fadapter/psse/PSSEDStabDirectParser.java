@@ -4413,7 +4413,7 @@ public class PSSEDStabDirectParser {
         int frequencyBus = record.intParameter(0);
         double[] constants = new double[45];
         for (int i = 0; i < constants.length; i++) constants[i] = record.doubleParameter(i + 1);
-        return builder.addWtgibffra(busId, genId,
+        return builder.addWtgibffraSource(busId, genId,
                 WtgibffraData.fromNativeParameters(frequencyBus, constants)) != null;
     }
 

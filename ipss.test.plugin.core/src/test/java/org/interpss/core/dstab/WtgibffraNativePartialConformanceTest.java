@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 
 /** Kernel replay only: no assertion of native import, network coupling or callback parity. */
 public class WtgibffraNativePartialConformanceTest {
+    protected WtgibffraModel createModel(com.interpss.dstab.renewable.WtgibffraData data) {return new WtgibffraModel(data);}
     private record Observed(double[] state,double[] vars,int mode) {}
 
     @Test void coldNativeProfilesCheckEveryPublishedStateAndVariableInSustainedModes() {
@@ -39,10 +40,10 @@ public class WtgibffraNativePartialConformanceTest {
         assertNotEquals(.519999980927,data.bands().getFirst().effectiveRecoveryTime(),.1);
     }
 
-    private static void replay(Profile p) {
+    private void replay(Profile p) {
         List<double[]> inputs=p.inputs().lines().map(WtgibffraNativePartialConformanceTest::numbers).toList();
         assertEquals(p.samples(),inputs.size());
-        var model=new WtgibffraModel(p.parameters());model.initialize(1);
+        var model=createModel(p.parameters());model.initialize(1);
         var observed=new ArrayList<Observed>();var transitions=new ArrayList<Transition>();
         int previous=Integer.MIN_VALUE;
         for(int row=0;row<inputs.size();row++) {

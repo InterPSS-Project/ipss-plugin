@@ -4162,6 +4162,16 @@ public class DStabNetworkBuilder {
 
     /** Native inertia-response Paux port, currently supported by REECD only. */
     public WtgibffraModel addWtgibffra(String busId, String genId, WtgibffraData data) {
+        return addWtgibffraSource(busId,genId,data,com.interpss.dstab.controller.equation.DynModelSelector.legacy());
+    }
+
+    /** Select the inertia owner only after supported-host/atomic-attachment admission. */
+    public WtgibffraModel addWtgibffraSource(String busId,String genId,WtgibffraData data) {
+        return addWtgibffraSource(busId,genId,data,com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty());
+    }
+
+    private WtgibffraModel addWtgibffraSource(String busId,String genId,WtgibffraData data,
+            com.interpss.dstab.controller.equation.DynModelSelector selector) {
         Regca1Model currentSource = findRegca1(busId, genId);
         Regcb1Model voltageSource = findRegcb1(busId, genId);
         RenewableElectricalController controller = currentSource != null
@@ -4172,7 +4182,8 @@ public class DStabNetworkBuilder {
         BaseDStabBus<?, ?> local = network.getDStabBus(busId);
         BaseDStabBus<?, ?> remote = data.frequencyBus() == 0 ? null
                 : network.getDStabBus("Bus" + data.frequencyBus());
-        WtgibffraModel model = new WtgibffraModel(data);
+        reecd.validateInertialResponseAttachment();
+        WtgibffraModel model = com.interpss.dstab.renewable.family.RenewableModels.createWtgibffra(selector,local,data);
         reecd.setInertialResponseController(model,
                 () -> remote != null && remote.isActive() ? remote.getFreq() : local.getFreq());
         return model;
