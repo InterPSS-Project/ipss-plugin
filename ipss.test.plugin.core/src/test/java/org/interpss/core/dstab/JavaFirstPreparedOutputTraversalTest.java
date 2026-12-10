@@ -12,8 +12,9 @@ import com.interpss.dstab.cache.StateMonitor;
 
 /** Imported retained-output qualification; no engine tolerance or speed claim. */
 class JavaFirstPreparedOutputTraversalTest {
-    private record Result(StateMonitor monitor,List<double[]> states,long endpoints) { }
-    private static Result run(boolean compiled) throws Exception {
+    private record Result(StateMonitor monitor,List<double[]> states,long endpoints,long typedBuses) { }
+    private static Result run(boolean compiled) throws Exception { return run(compiled,true); }
+    private static Result run(boolean compiled,boolean typed) throws Exception {
         IpssCorePlugin.init();
         var context=new PSSEMultiFileLoader().setDynamicRunConfigJson(
                 "{\"activeStaticLoadModel\":\"CONST_Z\",\"reactiveStaticLoadModel\":\"CONST_Z\"}")
@@ -21,7 +22,7 @@ class JavaFirstPreparedOutputTraversalTest {
         var algo=context.getDynSimuAlgorithm();var net=context.getDStabilityNet();assertTrue(algo.getAclfAlgorithm().loadflow());
         var monitor=new StateMonitor();monitor.addBusStdMonitor("Bus1");monitor.addGeneratorStdMonitor("Bus1-mach1");
         monitor.addBranchStdMonitor(net.getBranchList().get(0).getId());monitor.prepareMonitoring(true);
-        var solver=new DStabSolverImpl(algo);solver.setPreparedOutputTraversalEnabled(compiled);algo.setSolver(solver);
+        var solver=new DStabSolverImpl(algo);solver.setPreparedOutputTraversalEnabled(compiled);solver.setPreparedTypedBusOutputEnabled(typed);algo.setSolver(solver);
         algo.setSimuStepSec(.005);algo.setTotalSimuTimeSec(.2);algo.setOutputPerSteps(4);algo.setSimuOutputHandler(monitor);
         net.addDynamicEvent(com.interpss.dstab.DStabObjectFactory.createBusFaultEvent("Bus1",net,
                 com.interpss.core.acsc.fault.SimpleFaultCode.GROUND_3P,new Complex(0,.2),null,.0525,.05),"fault");
@@ -33,10 +34,19 @@ class JavaFirstPreparedOutputTraversalTest {
             assertTrue(algo.solveDEqnStep(true));
         }
         assertEquals(.2,solver.getSimuTime(),1e-12);
-        return new Result(monitor,states,solver.getPreparedOutputEndpointUses());
+        return new Result(monitor,states,solver.getPreparedOutputEndpointUses(),solver.getPreparedTypedBusSamples());
     }
     @Test void importedRetainedFaultOutputUsesCompiledTraversalAndKeepsAllSelectedBits() throws Exception {
         var baseline=run(false);var compiled=run(true);assertEquals(0,baseline.endpoints());assertTrue(compiled.endpoints()>0);
+        assertEquals(0,baseline.typedBuses());assertTrue(compiled.typedBuses()>0);
+        compare(baseline,compiled);
+    }
+    @Test void importedTypedBusSwitchBackKeepsAllSelectedBits() throws Exception {
+        var baseline=run(true,false);var compiled=run(true,true);
+        assertTrue(baseline.endpoints()>0);assertTrue(compiled.endpoints()>0);
+        assertEquals(0,baseline.typedBuses());assertTrue(compiled.typedBuses()>0);compare(baseline,compiled);
+    }
+    private static void compare(Result baseline,Result compiled) {
         assertEquals(baseline.states().size(),compiled.states().size());
         for(int k=0;k<baseline.states().size();k++)for(int x=0;x<baseline.states().get(k).length;x++)
             assertEquals(Double.doubleToRawLongBits(baseline.states().get(k)[x]),Double.doubleToRawLongBits(compiled.states().get(k)[x]));

@@ -19,3 +19,14 @@ and three existing multi-network monitor consumers. The imported check
 requires positive compiled-path counters, all selected bus/machine/branch
 channel/time bits, physical machine state equality and both sides of each
 non-grid discontinuity. No broader Plugin catalog was rerun.
+
+
+The later typed-bus producer writes the prepared scalar destinations directly
+for the same audited profile. Initialization, event sides, load calculation,
+units and missing-key behavior are retained; other producer categories keep
+their current paths. setPreparedTypedBusOutputEnabled(false) isolates its
+table-producer switch-back while compiled traversal stays enabled. Five
+affected receiving tests qualify the matching Core artifact: both imported
+switch-back checks and the three multi-network monitor consumers. The reserved
+non-load bus allocation result belongs to the separate Core probe; load-derived
+and machine/branch/device producer allocations remain separate work.
