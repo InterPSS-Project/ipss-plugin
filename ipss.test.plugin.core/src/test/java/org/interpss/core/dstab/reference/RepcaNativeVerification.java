@@ -16,6 +16,10 @@ import com.interpss.dstab.cache.StateMonitor;
 /** Boundary-only localization called by the registered plant-controller tests. */
 public final class RepcaNativeVerification {
     private RepcaNativeVerification() {}
+    private static Repca1Model createModel(com.interpss.dstab.renewable.Repca1Data data) {
+        if(!com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty().family("REPCA1"))return Repca1Model.fromNativeRecord(data);
+        return new com.interpss.dstab.renewable.FamilyRepca1(new com.interpss.dstab.controller.equation.ModelFamily<>("REPCA1",com.interpss.dstab.renewable.family.Repca1Equations.INSTANCE),data,true);
+    }
     public static List<Map<String,Double>> rows(String body) {
         var lines=body.lines().toList();var labels=lines.getFirst().split(",");var rows=new ArrayList<Map<String,Double>>();
         for(String line:lines.subList(1,lines.size())) {
@@ -49,7 +53,7 @@ public final class RepcaNativeVerification {
         for(var p:profiles) {
             var rows=rows(p.body());assertEquals(p.samples(),rows.size());assertEquals(57,rows.getFirst().size());
             for(boolean history:new boolean[]{false,true}) {
-                var first=rows.getFirst();var previous=first;var model=Repca1Model.fromNativeRecord(p.data());
+                var first=rows.getFirst();var previous=first;var model=createModel(p.data());
                 boolean branch=branchFeedback.test(p);
                 model.initializeMeasured(first.get("P_PU"),first.get("Q_PU"),measurement(p,first,branch));
                 double[] maximum=new double[7],at=new double[7];int events=0;
@@ -77,7 +81,7 @@ public final class RepcaNativeVerification {
     public static void regulatedVoltageHasAnIndependentNativeInitializationWitness() {
         int witnesses=0;
         for(var p:RepcaNativeReference.profiles())if(p.name().startsWith("ldc-")) {
-            var first=rows(p.body()).getFirst();var model=Repca1Model.fromNativeRecord(p.data());var measured=measurement(p,first,p.data().branchFromBus()!=0);
+            var first=rows(p.body()).getFirst();var model=createModel(p.data());var measured=measurement(p,first,p.data().branchFromBus()!=0);
             model.initializeMeasured(first.get("P_PU"),first.get("Q_PU"),measured);
             assertEquals(first.get("PLANT_STATE0"),model.getNativeStates()[0],2e-8);
             if(!p.name().startsWith("ldc-zero")) {
@@ -114,6 +118,7 @@ public final class RepcaNativeVerification {
             assertTrue(algorithm.initialization());
             var converter=(Regca1Model)((DStabGen)network.getBus("Bus1").getContributeGen("1")).getDynamicGenDevice();
             var model=converter.getReeca1Controller().getPlantController();assertTrue(model.isNativeRecordConvention());assertEquals(p.data(),model.getData());
+            if(com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty().family("REPCA1"))assertInstanceOf(com.interpss.dstab.renewable.FamilyRepca1.class,model);
             initializationCheck.accept(p,model);
             var trace=new StringBuilder("time_s,V1,V2,V3,P_PU,Q_PU");for(int i=0;i<7;i++)trace.append(",state").append(i);trace.append('\n');
             for(int tick=0;tick<=Math.round(.5/p.step());tick++) {

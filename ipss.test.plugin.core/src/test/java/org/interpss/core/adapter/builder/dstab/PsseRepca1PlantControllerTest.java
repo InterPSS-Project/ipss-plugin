@@ -28,10 +28,14 @@ import org.junit.jupiter.api.io.TempDir;
 import com.interpss.core.aclf.AclfBranch;
 
 public class PsseRepca1PlantControllerTest extends CorePluginTestSetup {
+    protected Repca1Model createTyped(Repca1Data data) {return new Repca1Model(data);}
+    protected Repca1Model createTyped(Repca1Data data,Regca1Model host) {return new Repca1Model(data,host);}
+    protected Repca1Model createNative(Repca1Data data) {return Repca1Model.fromNativeRecord(data);}
+    protected Repca1Model attach(DStabNetworkBuilder builder,String bus,String id,Repca1Data data) {return builder.addRepca1(bus,id,data);}
     @Test void nativePositiveLowerDeadbandIsAMagnitudeAndKeepsTheInitializedEquilibrium() {
         var data=new Repca1Data(0,0,0,"0",1,1,0,.066667,18,5,0,.05,0,0,0,.02,
                 .1,-.1,.025,0,.493,-.493,.1,.05,.25,0,0,999,-999,999,-999,.1,20,0,1);
-        var model=Repca1Model.fromNativeRecord(data);
+        var model=createNative(data);
         var boundary=new Repca1Model.Measurement(.24,.047,new Complex(1.01,0),
                 new Complex(.24,-.047).divide(1.01),1);
         model.initializeMeasured(.24,.047,boundary);var initial=model.getNamedStates();
@@ -59,7 +63,7 @@ public class PsseRepca1PlantControllerTest extends CorePluginTestSetup {
     }
     @Test void nativeMissingBranchUsesGeneratorFeedbackAndRetainsTheRegulatedBus() throws Exception {
         var fixture=measurementFixture();var data=plantData(2,1,3,1,1,.02,.08,0,1);
-        var model=fixture.builder().addRepca1("Bus1","1",data);model.initialize(.24,.047,1);
+        var model=attach(fixture.builder(),"Bus1","1",data);model.initialize(.24,.047,1);
         Complex remote=fixture.builder().getDStabNetwork().getDStabBus("Bus2").getVoltage();
         Complex current=new Complex(.24,.047).divide(remote).conjugate();
         assertEquals(.24,model.getMeasuredActivePower(),1e-12);
@@ -71,7 +75,7 @@ public class PsseRepca1PlantControllerTest extends CorePluginTestSetup {
 
     @Test void nativeMissingCircuitIsResolvedAgainOnReinitializationAfterItAppears() throws Exception {
         var fixture=measurementFixture();var data=withBranch(plantData(2,1,2,1,1,.02,.08,0,1),1,2,"Z");
-        var model=fixture.builder().addRepca1("Bus1","1",data);model.initialize(.24,.047,1);
+        var model=attach(fixture.builder(),"Bus1","1",data);model.initialize(.24,.047,1);
         assertEquals(.24,model.getMeasuredActivePower(),1e-12);
         assertEquals(Repca1Model.MeasurementSource.GENERATOR_POWER_MISSING_BRANCH,model.getMeasurementSource());
         var topology=new AclfNetworkBuilder(fixture.builder().getDStabNetwork());
@@ -84,7 +88,7 @@ public class PsseRepca1PlantControllerTest extends CorePluginTestSetup {
 
     @Test void nativeNegativeTargetKeepsTheSameOriginMeasurementInsteadOfFallingBack() throws Exception {
         var fixture=measurementFixture();var data=plantData(2,1,-2,1,1,.02,.08,0,1);
-        var model=fixture.builder().addRepca1("Bus1","1",data);model.initialize(.24,.047,1);
+        var model=attach(fixture.builder(),"Bus1","1",data);model.initialize(.24,.047,1);
         assertEquals(fixture.branch().powerFrom2To(UnitType.PU).getReal(),model.getMeasuredActivePower(),1e-12);
         assertEquals(Repca1Model.MeasurementSource.MONITORED_BRANCH,model.getMeasurementSource());
         assertEquals(data,model.getData());
@@ -92,8 +96,8 @@ public class PsseRepca1PlantControllerTest extends CorePluginTestSetup {
 
     @Test void historicalTypedMissingBranchRemainsStrictAndUnknownRegulatedBusIsNotSilentlyReplaced() throws Exception {
         var fixture=measurementFixture();var data=plantData(2,1,3,1,1,.02,.08,0,1);
-        assertThrows(IllegalStateException.class,()->new Repca1Model(data,fixture.converter()).initialize(.24,.047,1));
-        var invalid=fixture.builder().addRepca1("Bus1","1",plantData(99,1,3,1,1,.02,.08,0,1));
+        assertThrows(IllegalStateException.class,()->createTyped(data,fixture.converter()).initialize(.24,.047,1));
+        var invalid=attach(fixture.builder(),"Bus1","1",plantData(99,1,3,1,1,.02,.08,0,1));
         assertThrows(IllegalStateException.class,()->invalid.initialize(.24,.047,1));
     }
 
@@ -109,7 +113,7 @@ public class PsseRepca1PlantControllerTest extends CorePluginTestSetup {
     @Test
     void nativeZeroCompensationDoesNotInferTheMonitoredBranchImpedance() throws Exception {
         var fixture=measurementFixture();
-        var model=fixture.builder().addRepca1("Bus1","1",plantData(2,1,2,1,1,0,0,0,1));
+        var model=attach(fixture.builder(),"Bus1","1",plantData(2,1,2,1,1,0,0,0,1));
         model.initialize(.24,.0474445894361,1.0);
         assertEquals(fixture.builder().getDStabNetwork().getDStabBus("Bus2").getVoltageMag(),
                 model.getMeasuredReactiveOrVoltage(),1e-12);
@@ -117,7 +121,7 @@ public class PsseRepca1PlantControllerTest extends CorePluginTestSetup {
 
     @Test void nativeNegativeOriginReversesPowerAtTheSameTerminalRatherThanSelectingTheOtherTerminal() throws Exception {
         var fixture=measurementFixture();
-        var model=fixture.builder().addRepca1("Bus1","1",plantData(1,-1,2,0,0,0,0,0,1));
+        var model=attach(fixture.builder(),"Bus1","1",plantData(1,-1,2,0,0,0,0,0,1));
         model.initialize(.24,.0474445894361,1);
         Complex origin=fixture.branch().powerFrom2To(UnitType.PU);
         assertEquals(-origin.getReal(),model.getMeasuredActivePower(),1e-12);
@@ -126,7 +130,7 @@ public class PsseRepca1PlantControllerTest extends CorePluginTestSetup {
 
     @Test void nativeLineDropCurrentUsesTheRegulatedVoltageRatherThanTheBranchOriginVoltage() throws Exception {
         var fixture=measurementFixture();
-        var model=fixture.builder().addRepca1("Bus1","1",plantData(2,1,2,1,1,.02,.08,0,1));
+        var model=attach(fixture.builder(),"Bus1","1",plantData(2,1,2,1,1,.02,.08,0,1));
         model.initialize(.24,.0474445894361,1);
         Complex remote=fixture.builder().getDStabNetwork().getDStabBus("Bus2").getVoltage();
         Complex power=fixture.branch().powerFrom2To(UnitType.PU);
@@ -136,7 +140,7 @@ public class PsseRepca1PlantControllerTest extends CorePluginTestSetup {
 
     @Test void nativeMeasuredBoundaryRejectsNonfiniteValuesAndObservationsArePure() {
         var data=dynamicData(0,0,.02,.5,1,.03,.1,.7,1,-1,.5,1,.1,20,20);
-        var model=Repca1Model.fromNativeRecord(data);
+        var model=createNative(data);
         var input=new Repca1Model.Measurement(.24,.047,Complex.ONE,Complex.ZERO,1);
         model.initializeMeasured(.24,.047,input);var named=model.getNamedStates();var active=model.getIntegrationStates();
         double[] states=model.getNativeStates();states[1]=99;
@@ -147,7 +151,7 @@ public class PsseRepca1PlantControllerTest extends CorePluginTestSetup {
         assertEquals(named,model.getNamedStates());assertEquals(active,model.getIntegrationStates());
         assertThrows(IllegalArgumentException.class,()->new Repca1Model.Measurement(Double.NaN,.047,Complex.ONE,Complex.ZERO,1));
         assertThrows(IllegalArgumentException.class,()->model.initializeMeasured(.24,Double.NaN,input));assertEquals(named,model.getNamedStates());
-        assertThrows(IllegalStateException.class,()->new Repca1Model(data).getNativeStates());
+        assertThrows(IllegalStateException.class,()->createTyped(data).getNativeStates());
     }
 
     @Test
@@ -155,7 +159,7 @@ public class PsseRepca1PlantControllerTest extends CorePluginTestSetup {
         var builder=DStabBuilderTestFixture.createBuilder();addRenewableChain(builder);
         var data=new Repca1Data(0,0,0,"0",0,0,1,.02,.5,1,.03,.1,.7,0,0,0,.2,-.2,0,0,
                 1,-1,.5,1,.02,-.0006,.0006,.2,-.2,.245,.235,.1,20,20,1);
-        var model=builder.addRepca1("Bus1","1",data);model.initialize(.24,.0474445894361,1);
+        var model=attach(builder,"Bus1","1",data);model.initialize(.24,.0474445894361,1);
         // The network fixture owns frequency, not this method's fallback argument.
         builder.getDStabNetwork().getDStabBus("Bus1").setFreq(1.02);
         for(int i=0;i<500;i++){model.step(.001,.24,.0474445894361,1,1.02,0);model.step(.001,.24,.0474445894361,1,1.02,1);}
@@ -165,7 +169,7 @@ public class PsseRepca1PlantControllerTest extends CorePluginTestSetup {
 
     @Test
     void plantRateSnapshotDistinguishesPredictorFromCorrectedState() {
-        var plant = new Repca1Model(dynamicData(1, 1, .1, 1, 2, 0, .1, .7, 1, -1, 1, 2, .1, 1, 1));
+        var plant = createTyped(dynamicData(1, 1, .1, 1, 2, 0, .1, .7, 1, -1, 1, 2, .1, 1, 1));
         plant.initialize(.8, .2, 1.0);
         assertTrue(plant.getStateDerivativeSnapshot().rates().isEmpty());
         plant.step(.001, .8, .2, .95, 1.0, 0);
@@ -240,14 +244,14 @@ public class PsseRepca1PlantControllerTest extends CorePluginTestSetup {
     @Test
     void monitoredBranchDirectionAndReactivePowerControlUseRequestedTerminal() throws Exception {
         MeasurementFixture fixture = measurementFixture();
-        Repca1Model forward = new Repca1Model(
+        Repca1Model forward = createTyped(
                 plantData(1, 1, 2, 0, 0, 0, 0, 0, 0), fixture.converter());
         forward.initialize(.8, .2, 1.0);
         Complex sf = fixture.branch().powerFrom2To(UnitType.PU);
         assertEquals(sf.getReal(), forward.getMeasuredActivePower(), 1.0e-12);
         assertEquals(sf.getImaginary(), forward.getMeasuredReactiveOrVoltage(), 1.0e-12);
 
-        Repca1Model reverse = new Repca1Model(
+        Repca1Model reverse = createTyped(
                 plantData(2, 2, 1, 0, 0, 0, 0, 0, 0), fixture.converter());
         reverse.initialize(.8, .2, 1.0);
         Complex sr = fixture.branch().powerTo2From(UnitType.PU);
@@ -261,13 +265,13 @@ public class PsseRepca1PlantControllerTest extends CorePluginTestSetup {
         Complex s = fixture.branch().powerFrom2To(UnitType.PU);
         Complex remoteVoltage = fixture.builder().getDStabNetwork().getDStabBus("Bus2").getVoltage();
 
-        Repca1Model droop = new Repca1Model(
+        Repca1Model droop = createTyped(
                 plantData(2, 1, 2, 0, 1, 0, 0, .4, 0), fixture.converter());
         droop.initialize(.8, .2, 1.0);
         assertEquals(remoteVoltage.abs() + .4 * s.getImaginary(),
                 droop.getMeasuredReactiveOrVoltage(), 1.0e-12);
 
-        Repca1Model lineDrop = new Repca1Model(
+        Repca1Model lineDrop = createTyped(
                 plantData(2, 1, 2, 1, 1, .02, .08, 0, 0), fixture.converter());
         lineDrop.initialize(.8, .2, 1.0);
         Complex current = s.divide(fixture.builder().getDStabNetwork()
@@ -279,7 +283,7 @@ public class PsseRepca1PlantControllerTest extends CorePluginTestSetup {
     @Test
     void zeroBranchFallbackUsesGeneratorPowerAndSelectedBusVoltage() throws Exception {
         MeasurementFixture fixture = measurementFixture();
-        Repca1Model plant = new Repca1Model(
+        Repca1Model plant = createTyped(
                 plantData(2, 0, 0, 0, 1, 0, 0, 0, 0), fixture.converter());
 
         plant.initialize(.8, .2, 1.0);
@@ -288,7 +292,7 @@ public class PsseRepca1PlantControllerTest extends CorePluginTestSetup {
         assertEquals(.96, plant.getMeasuredReactiveOrVoltage(), 1.0e-12);
         assertEquals(true, plant.isUsingZeroBranchFallback());
 
-        Repca1Model compensated = new Repca1Model(
+        Repca1Model compensated = createTyped(
                 plantData(2, 0, 0, 0, 1, 0, 0, .5, 0), fixture.converter());
         compensated.initialize(.8, .2, 1.0);
         assertEquals(.96 + .5 * .2, compensated.getMeasuredReactiveOrVoltage(), 1.0e-12,
@@ -303,7 +307,7 @@ public class PsseRepca1PlantControllerTest extends CorePluginTestSetup {
         double expected = 2.0 * fixture.branch().powerFrom2To(UnitType.PU).getReal();
 
         for (int puFlag : new int[] {0, 1}) {
-            Repca1Model plant = new Repca1Model(
+            Repca1Model plant = createTyped(
                     plantData(1, 1, 2, 0, 0, 0, 0, 0, puFlag), fixture.converter());
             plant.initialize(.8, .2, 1.0);
             assertEquals(50.0, plant.getDeviceBaseMva(), 1.0e-12);
@@ -314,7 +318,7 @@ public class PsseRepca1PlantControllerTest extends CorePluginTestSetup {
 
     @Test
     void reactivePiFilterAndLeadLagFollowDocumentedBlockOrder() {
-        Repca1Model plant = new Repca1Model(dynamicData(0, 0, .1, 2, 1, .05, .1,
+        Repca1Model plant = createTyped(dynamicData(0, 0, .1, 2, 1, .05, .1,
                 .7, 1, -1, 0, 0, 0, 0, 0));
         plant.initialize(.8, .2, 1.0);
 
@@ -339,7 +343,7 @@ public class PsseRepca1PlantControllerTest extends CorePluginTestSetup {
 
     @Test
     void numericalPartitionResidualDoesNotMoveInitializedPlantStates() {
-        Repca1Model plant = new Repca1Model(dynamicData(0, 1, .1, 2, 1, .05, .1,
+        Repca1Model plant = createTyped(dynamicData(0, 1, .1, 2, 1, .05, .1,
                 .7, 1, -1, 2, 1, .1, 10, 20));
         plant.initialize(.8, .2, 1.0);
 
@@ -358,7 +362,7 @@ public class PsseRepca1PlantControllerTest extends CorePluginTestSetup {
 
     @Test
     void stageAwareReactivePathUsesTheCorrectedEndpoint() {
-        Repca1Model plant = new Repca1Model(dynamicData(0, 0, .1, 2, 1, .05, .1,
+        Repca1Model plant = createTyped(dynamicData(0, 0, .1, 2, 1, .05, .1,
                 .7, 1, -1, 0, 0, 0, 0, 0));
         plant.initialize(.8, .2, 1.0);
 
@@ -377,7 +381,7 @@ public class PsseRepca1PlantControllerTest extends CorePluginTestSetup {
 
     @Test
     void stageAwareCorrectorRequiresItsPredictor() {
-        Repca1Model plant = new Repca1Model(dynamicData(0, 0, .1, 2, 1, .05, .1,
+        Repca1Model plant = createTyped(dynamicData(0, 0, .1, 2, 1, .05, .1,
                 .7, 1, -1, 0, 0, 0, 0, 0));
         plant.initialize(.8, .2, 1.0);
 
@@ -387,7 +391,7 @@ public class PsseRepca1PlantControllerTest extends CorePluginTestSetup {
 
     @Test
     void stageAwareActivePathCorrectsThePiAndOutputLag() {
-        Repca1Model plant = new Repca1Model(dynamicData(0, 1, 0, 0, 0, 0, 0,
+        Repca1Model plant = createTyped(dynamicData(0, 1, 0, 0, 0, 0, 0,
                 .7, 1, -1, 2, 1, .1, 10, 20));
         plant.initialize(.8, .2, 1.0);
 
@@ -403,7 +407,7 @@ public class PsseRepca1PlantControllerTest extends CorePluginTestSetup {
 
     @Test
     void stageAwareAlgebraicBypassesAndAntiWindupDoNotCreateStates() {
-        Repca1Model plant = new Repca1Model(dynamicData(0, 1, 0, 2, 1, 0, 0,
+        Repca1Model plant = createTyped(dynamicData(0, 1, 0, 2, 1, 0, 0,
                 .7, .1, -.1, 2, 1, 0, 10, 20));
         plant.initialize(.8, .2, 1.0);
 
@@ -421,7 +425,7 @@ public class PsseRepca1PlantControllerTest extends CorePluginTestSetup {
 
     @Test
     void lowVoltageFreezesOnlyTheReactiveIntegratorAndLimitsRemainLive() {
-        Repca1Model plant = new Repca1Model(dynamicData(0, 0, 0, 2, 1, 0, 0,
+        Repca1Model plant = createTyped(dynamicData(0, 0, 0, 2, 1, 0, 0,
                 .95, .15, -.15, 0, 0, 0, 0, 0));
         plant.initialize(.8, .2, 1.0);
 
@@ -434,7 +438,7 @@ public class PsseRepca1PlantControllerTest extends CorePluginTestSetup {
 
     @Test
     void reactivePiDoesNotWindUpAgainstItsOutputLimit() {
-        Repca1Model plant = new Repca1Model(dynamicData(0, 0, 0, 2, 1, 0, 0,
+        Repca1Model plant = createTyped(dynamicData(0, 0, 0, 2, 1, 0, 0,
                 .7, .1, -.1, 0, 0, 0, 0, 0));
         plant.initialize(.8, .2, 1.0);
 
@@ -446,7 +450,7 @@ public class PsseRepca1PlantControllerTest extends CorePluginTestSetup {
 
     @Test
     void initializationExpandsPiLimitsToIncludeZeroIncrementalOutput() {
-        Repca1Model plant = new Repca1Model(dynamicData(0, 0, 0, 2, 1, 0, 0,
+        Repca1Model plant = createTyped(dynamicData(0, 0, 0, 2, 1, 0, 0,
                 .7, -.1, -.2, 0, 0, 0, 0, 0));
         plant.initialize(.8, .2, 1.0);
 
@@ -458,7 +462,7 @@ public class PsseRepca1PlantControllerTest extends CorePluginTestSetup {
 
     @Test
     void frequencyPowerPiAndOutputLagUseDirectionalDroop() {
-        Repca1Model plant = new Repca1Model(dynamicData(0, 1, 0, 0, 0, 0, 0,
+        Repca1Model plant = createTyped(dynamicData(0, 1, 0, 0, 0, 0, 0,
                 .7, 1, -1, 2, 1, .1, 10, 20));
         plant.initialize(.8, .2, 1.0);
 
@@ -472,7 +476,7 @@ public class PsseRepca1PlantControllerTest extends CorePluginTestSetup {
         assertEquals(expectedOutput, plant.getActiveLagState(), 1.0e-12);
         assertEquals(expectedOutput, plant.getPref(), 1.0e-12);
 
-        Repca1Model disabled = new Repca1Model(dynamicData(0, 0, 0, 0, 0, 0, 0,
+        Repca1Model disabled = createTyped(dynamicData(0, 0, 0, 0, 0, 0, 0,
                 .7, 1, -1, 2, 1, .1, 10, 20));
         disabled.initialize(.8, .2, 1.0);
         disabled.step(.05, .7, .2, 1.0, .99);

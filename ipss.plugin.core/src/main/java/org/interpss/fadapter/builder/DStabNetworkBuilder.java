@@ -4100,38 +4100,57 @@ public class DStabNetworkBuilder {
     }
 
     public Repca1Model addRepca1(String busId, String genId, Repca1Data data) {
+        return addRepca1Source(busId,genId,data,com.interpss.dstab.controller.equation.DynModelSelector.legacy());
+    }
+
+    /** Native import selection preserves each existing converter role and attachment policy. */
+    public Repca1Model addRepca1Source(String busId,String genId,Repca1Data data) {
+        return addRepca1Source(busId,genId,data,com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty());
+    }
+
+    private Repca1Model addRepca1Source(String busId,String genId,Repca1Data data,
+            com.interpss.dstab.controller.equation.DynModelSelector selector) {
         var pll=findRegcc(busId,genId);
         if(pll!=null && pll.getActiveElectricalController()!=null){
             if(pll.getActiveElectricalController().getPlantController()!=null)return null;
-            var controller=Repca1Model.forConverterHost(data,pll);pll.getActiveElectricalController().setPlantController(controller);return controller;
+            checkSelectedPlantAvailable(selector,data,pll.getActiveElectricalController());
+            var controller=com.interpss.dstab.renewable.family.RenewableModels.createRepca1ForHost(selector,network.getDStabBus(busId),data,pll);pll.getActiveElectricalController().setPlantController(controller);return controller;
         }
         Regca1Model converter = findRegca1(busId, genId);
         if (converter != null && converter.getActiveElectricalController() != null) {
-            Repca1Model controller = Repca1Model.fromNativeRecord(data, converter);
+            checkSelectedPlantAvailable(selector,data,converter.getActiveElectricalController());
+            Repca1Model controller = com.interpss.dstab.renewable.family.RenewableModels.createRepca1(selector,network.getDStabBus(busId),data,converter,true);
             converter.getActiveElectricalController().setPlantController(controller);
             return controller;
         }
         Regcb1Model behindImpedance = findRegcb1(busId, genId);
         if (behindImpedance != null
                 && behindImpedance.getActiveElectricalController() != null) {
-            Repca1Model controller = Repca1Model.fromNativeRecord(data, behindImpedance);
+            checkSelectedPlantAvailable(selector,data,behindImpedance.getActiveElectricalController());
+            Repca1Model controller = com.interpss.dstab.renewable.family.RenewableModels.createRepca1(selector,network.getDStabBus(busId),data,behindImpedance,true);
             behindImpedance.getActiveElectricalController().setPlantController(controller);
             return controller;
         }
         Regfma1Model gridForming = findRegfma1(busId, genId);
         if (gridForming != null) {
-            Repca1Model controller = Repca1Model.fromNativeRecord(data, gridForming);
+            Repca1Model controller = com.interpss.dstab.renewable.family.RenewableModels.createRepca1(selector,network.getDStabBus(busId),data,gridForming,true);
             gridForming.setPlantController(controller);
             return controller;
         }
         var vsmBus=network.getDStabBus(busId);
         DStabGen vsmGen=vsmBus==null?null:(DStabGen)vsmBus.getContributeGen(genId);
         if(vsmGen!=null&&vsmGen.getDynamicGenDevice() instanceof Regfmb1Model vsm) {
-            Repca1Model controller=Repca1Model.fromNativeRecord(data,vsm);vsm.setPlantController(controller);return controller;
+            if(selector.family("REPCA1")){java.util.Objects.requireNonNull(data);vsm.checkPlantControllerAvailable();}
+            Repca1Model controller=com.interpss.dstab.renewable.family.RenewableModels.createRepca1(selector,network.getDStabBus(busId),data,vsm,true);vsm.setPlantController(controller);return controller;
         }
         log.warn("REGCA1/REGCB1/REEC or REGFMA1/REGFMB1U chain not found for REPCA1: bus={}, gen={}",
                 busId, genId);
         return null;
+    }
+
+    private static void checkSelectedPlantAvailable(com.interpss.dstab.controller.equation.DynModelSelector selector,
+            Repca1Data data,RenewableElectricalController controller) {
+        if(selector.family("REPCA1")){java.util.Objects.requireNonNull(data);controller.checkPlantControllerAvailable();}
     }
 
     /** Native weak-grid option; an optional REPCA is not a prerequisite. */

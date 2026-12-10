@@ -4457,7 +4457,7 @@ public class PSSEDStabDirectParser {
                 // shown by its TSFlag export. Retain an explicitly supplied
                 // extension at field 37, but use the reference-tool default.
                 getInt(f, 37, 1));
-        return builder.addRepca1(busId, genId, data) != null;
+        return builder.addRepca1Source(busId, genId, data) != null;
     }
 
     // IEESGO: IBUS 'IEESGO' ID T1 T2 T3 T4 T5 T6 K1 K2 K3 PMAX PMIN
