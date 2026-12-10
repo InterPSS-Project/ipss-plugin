@@ -41,7 +41,7 @@ public class Cdc6tConverterResistanceTest {
   double i=1000,rr=2.,ri=3.,line=5.;
   var r=new Cdc6tConverterBoundary(true,2,230000,.9263,.9375,rr,13.5939,1e8);
   var v=new Cdc6tConverterBoundary(false,2,230000,.9097,.94375,ri,13.3174,1e8);
-  var link=new Cdc6tConductingLink(r,v,line,.1,.3);double[] out=new double[8];
+  var link=JavaFirstCdc6tOwnership.link(r,v,line,.1,.3);double[] out=new double[8];
   link.evaluate(1,1,i,500000,out,0);
   assertEquals(line*i,out[6]-out[7],1e-9);
   assertEquals((line+4*rr+4*ri)*i*i/1e8,out[0]+out[3],1e-14);

@@ -14,7 +14,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 /** Measured-state qualification of conducting algebra, not coupled trajectory acceptance. */
 public class Cdc6tConductingLinkTest {
     private static Cdc6tConductingLink link() {
-        return new Cdc6tConductingLink(
+        return JavaFirstCdc6tOwnership.link(
             new Cdc6tConverterBoundary(true,2,230000,.9263,.9375,13.5939,1e8),
             new Cdc6tConverterBoundary(false,2,230000,.9097,.94375,13.3174,1e8),
             5,Math.toRadians(5),Math.toRadians(20));
@@ -68,7 +68,7 @@ public class Cdc6tConductingLinkTest {
     @Test void constantGammaIgnoresScheduledVoltageButRetainsRectifierCapability(){
         var rectifier=new Cdc6tConverterBoundary(true,2,230000,.9263,.9375,13.5939,1e8);
         var inverter=new Cdc6tConverterBoundary(false,2,230000,.9097,.94375,13.3174,1e8);
-        var gamma=new Cdc6tConductingLink(rectifier,inverter,5,Math.toRadians(5),Math.toRadians(15),
+        var gamma=JavaFirstCdc6tOwnership.link(rectifier,inverter,5,Math.toRadians(5),Math.toRadians(15),
                 Cdc6tConductingLink.InverterControl.CONSTANT_GAMMA);
         double[] first=new double[8],second=new double[8];
         gamma.evaluate(1,1,1000,100000,first,0);
@@ -78,14 +78,14 @@ public class Cdc6tConductingLinkTest {
         gamma.evaluate(.8,1,1000,100000,first,0);
         assertEquals(5,Math.toDegrees(first[2]),1e-10);assertTrue(Math.toDegrees(first[5])>15);
         assertEquals(5000,first[6]-first[7],1e-9);
-        assertThrows(NullPointerException.class,()->new Cdc6tConductingLink(rectifier,inverter,5,0,0,null));
+        assertThrows(NullPointerException.class,()->JavaFirstCdc6tOwnership.link(rectifier,inverter,5,0,0,null));
     }
     @Test void currentMarginIsAlgebraicAndOnlyChangesAnActiveRectifierLimit(){
         var rectifier=new Cdc6tConverterBoundary(true,2,230000,.9263,.9375,13.5939,1e8);
         var inverter=new Cdc6tConverterBoundary(false,2,230000,.9097,.94375,13.3174,1e8);
-        var gamma=new Cdc6tConductingLink(rectifier,inverter,5,Math.toRadians(5),Math.toRadians(15),
+        var gamma=JavaFirstCdc6tOwnership.link(rectifier,inverter,5,Math.toRadians(5),Math.toRadians(15),
                 Cdc6tConductingLink.InverterControl.CONSTANT_GAMMA,.1);
-        var zero=new Cdc6tConductingLink(rectifier,inverter,5,Math.toRadians(5),Math.toRadians(15),
+        var zero=JavaFirstCdc6tOwnership.link(rectifier,inverter,5,Math.toRadians(5),Math.toRadians(15),
                 Cdc6tConductingLink.InverterControl.CONSTANT_GAMMA);
         double[] first=new double[8],second=new double[8];
         assertEquals(1000,gamma.evaluateCurrent(1,1,1000,500000,first,0),0);
@@ -98,15 +98,15 @@ public class Cdc6tConductingLinkTest {
         }
         assertEquals(1000,gamma.evaluateCurrent(1,1,1000,500000,first,0),0);
         assertArrayEquals(first,second,0,"No retained reduction when the voltage recovers");
-        assertThrows(IllegalArgumentException.class,()->new Cdc6tConductingLink(rectifier,inverter,5,0,0,
+        assertThrows(IllegalArgumentException.class,()->JavaFirstCdc6tOwnership.link(rectifier,inverter,5,0,0,
                 Cdc6tConductingLink.InverterControl.CONSTANT_GAMMA,1));
     }
     @Test void scheduledVoltageControlTransfersMarginAtTheRectifierLimit(){
         var rectifier=new Cdc6tConverterBoundary(true,2,230000,.9263,.9375,13.5939,1e8);
         var inverter=new Cdc6tConverterBoundary(false,2,230000,.9097,.94375,13.3174,1e8);
-        var margin=new Cdc6tConductingLink(rectifier,inverter,5,Math.toRadians(5),Math.toRadians(20),
+        var margin=JavaFirstCdc6tOwnership.link(rectifier,inverter,5,Math.toRadians(5),Math.toRadians(20),
                 Cdc6tConductingLink.InverterControl.SCHEDULED_VOLTAGE,.1);
-        var zero=new Cdc6tConductingLink(rectifier,inverter,5,Math.toRadians(5),Math.toRadians(20),
+        var zero=JavaFirstCdc6tOwnership.link(rectifier,inverter,5,Math.toRadians(5),Math.toRadians(20),
                 Cdc6tConductingLink.InverterControl.SCHEDULED_VOLTAGE,0);
         double[] actual=new double[8],control=new double[8];
         assertEquals(1000,margin.evaluateCurrent(1,1,1000,500000,actual,0),0);

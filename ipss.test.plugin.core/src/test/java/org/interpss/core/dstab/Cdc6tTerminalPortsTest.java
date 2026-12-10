@@ -18,10 +18,10 @@ public class Cdc6tTerminalPortsTest extends CorePluginTestSetup {
         var net=DStabObjectFactory.createDStabilityNetwork();net.setBaseKva(100000);
         var r=DStabObjectFactory.createDStabBus("R",net).orElseThrow();
         var i=DStabObjectFactory.createDStabBus("I",net).orElseThrow();r.setVoltage(Complex.ONE);i.setVoltage(Complex.ONE);
-        var coordinator=new Cdc6tProtectionCoordinator(new Cdc6tRectifierProtection(.9,-999,999,.94,.01,.02),
+        var coordinator=JavaFirstCdc6tOwnership.protection(new Cdc6tRectifierProtection(.9,-999,999,.94,.01,.02),
                 new Cdc6tInverterProtection(.9,.02,.92,.01,.02),new Cdc6tBypassProtection(0,0,.01,.92,.01,.02),
                 new Cdc6tModeSwitch(true,0,.02),new Cdc6tRecoveryRamp(250000,500000,500,1000,2,2));
-        var pair=new Cdc6tNormalTerminalPorts("protected",r,i,runtime,500000,1000,505000,coordinator);
+        var pair=JavaFirstCdc6tOwnership.ports("protected",r,i,runtime,500000,1000,505000,coordinator);
         pair.attach();assertTrue(pair.rectifierPort().initStates(r));return new ProtectedPair(pair,coordinator);
     }
     private static void solve(Cdc6tNormalTerminalPorts.Port port,String stage,double t,boolean success){
@@ -177,7 +177,7 @@ public class Cdc6tTerminalPortsTest extends CorePluginTestSetup {
         assertFalse(p.readStaggeredInputDiscontinuityLeftRates(observedLeft,0));
     }
     @Test void transitionSnapshotsEvaluateAlgebraicMeasurementsOnTheirOwnSide(){
-        var runtime=runtime(new Cdc6tMeasurements(0,0,0));var f=protectedPair(runtime);var p=f.ports().rectifierPort();
+        var runtime=runtime(JavaFirstCdc6tOwnership.measurements(0,0,0));var f=protectedPair(runtime);var p=f.ports().rectifierPort();
         var events=new java.util.ArrayList<Cdc6tNetworkTransition>();f.ports().setTransitionObserver(events::add);
         p.configureIntegrationStep(.0005);solve(p,"INITIAL",0,true);
         p.getDStabBus().setVoltage(new Complex(.8,0));solve(p,"INITIAL",.05,true);
@@ -226,18 +226,18 @@ public class Cdc6tTerminalPortsTest extends CorePluginTestSetup {
         assertTrue(p.initStates(p.getDStabBus()));assertEquals(Double.NEGATIVE_INFINITY,history(c)[0]);
     }
     private static Cdc6tNormalRuntime runtime() {
-        return runtime(new Cdc6tMeasurements(.05,.05,.05));
+        return runtime(JavaFirstCdc6tOwnership.measurements(.05,.05,.05));
     }
     private static Cdc6tNormalRuntime runtime(Cdc6tMeasurements measurements) {
-        return new Cdc6tNormalRuntime(measurements,
+        return JavaFirstCdc6tOwnership.runtime(measurements,
             new Cdc6tCurrentOrder(Cdc6tCurrentOrder.Mode.POWER,-500,500,0),
             new Cdc6tVoltageCurrentLimit(250,450,425,2000,500,2000),
-            new Cdc6tConductingLink(new Cdc6tConverterBoundary(true,2,230000,.9263,.9375,13.5939,1e8),
+            JavaFirstCdc6tOwnership.link(new Cdc6tConverterBoundary(true,2,230000,.9263,.9375,13.5939,1e8),
                 new Cdc6tConverterBoundary(false,2,230000,.9097,.94375,13.3174,1e8),5,Math.toRadians(5),Math.toRadians(20)));
     }
     @Test void algebraicProjectionRequiresConvergenceAndGettersCannotResampleCommands(){
         for(boolean staggered:new boolean[]{false,true}){
-            var runtime=runtime(new Cdc6tMeasurements(0,0,0));
+            var runtime=runtime(JavaFirstCdc6tOwnership.measurements(0,0,0));
             var f=protectedPair(runtime);var p=f.ports().rectifierPort();var inv=f.ports().inverterPort();
             p.configureIntegrationStep(.0005);
             solve(p,"INITIAL",0,true);
@@ -260,7 +260,7 @@ public class Cdc6tTerminalPortsTest extends CorePluginTestSetup {
         var net=DStabObjectFactory.createDStabilityNetwork();net.setBaseKva(100000);
         var r=DStabObjectFactory.createDStabBus("R",net).orElseThrow();
         var i=DStabObjectFactory.createDStabBus("I",net).orElseThrow();r.setVoltage(Complex.ONE);i.setVoltage(Complex.ONE);
-        var runtime=runtime();var pair=new Cdc6tNormalTerminalPorts("link",r,i,runtime,500000,1000,505000);
+        var runtime=runtime();var pair=JavaFirstCdc6tOwnership.ports("link",r,i,runtime,500000,1000,505000);
         pair.attach();assertTrue(pair.inverterPort().initStates(i));assertTrue(pair.rectifierPort().initStates(r));
         assertThrows(IllegalStateException.class,pair::attach);
         assertEquals(3,pair.rectifierPort().staggeredStateCount());assertEquals(0,pair.inverterPort().staggeredStateCount());

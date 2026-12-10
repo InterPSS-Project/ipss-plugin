@@ -34,7 +34,7 @@ public class Cdc6tNetworkPreparationTest extends CorePluginTestSetup {
         var r=owner.getRectifier();var i=owner.getInverter();
         var rb=n.getBus(r.getBus().getId());var ib=n.getBus(i.getBus().getId());
         int before=rb.getDynamicBusDeviceList().size()+ib.getDynamicBusDeviceList().size();
-        var b=Cdc6tNetworkPreparation.prepare(n,parameters("Line, O'Brien"),490);
+        var b=JavaFirstCdc6tOwnership.prepare(n,parameters("Line, O'Brien"),490);
         assertSame(owner,b.owner());assertNull(b.ports().rectifierPort().getDStabBus());
         assertEquals(before,rb.getDynamicBusDeviceList().size()+ib.getDynamicBusDeviceList().size());
         assertEquals(-500,b.operatingPoint().signedSetpoint(),1e-10);
@@ -45,7 +45,7 @@ public class Cdc6tNetworkPreparationTest extends CorePluginTestSetup {
         double[] values=boundary(b);var rp=r.powerIntoConverter();var ip=i.powerIntoConverter();
         assertEquals(rp.getReal(),values[0],1e-8);assertEquals(rp.getImaginary(),values[1],1e-7);
         assertEquals(ip.getReal(),values[3],1e-8);assertEquals(ip.getImaginary(),values[4],1e-7);
-        var another=Cdc6tNetworkPreparation.prepare(n,parameters("Line, O'Brien"),490);
+        var another=JavaFirstCdc6tOwnership.prepare(n,parameters("Line, O'Brien"),490);
         b.runtime().applyStaggeredState(new double[]{1,2,3},0,0);
         double[] state=new double[3];another.runtime().readStaggeredState(state,0);
         assertArrayEquals(new double[]{i.getDcVoltage(),r.getIdc(),r.getDcVoltage()},state);
@@ -54,12 +54,12 @@ public class Cdc6tNetworkPreparationTest extends CorePluginTestSetup {
         var f=Cdc6tCoupledNetworkTest.load(folder);var n=f.context().getDStabilityNet();
         var owner=(HvdcLine2TLCC<?>)n.getSpecialBranchList().get(0);
         owner.setControlSide(HvdcControlSide.RECTIFIER);owner.setPowerDemand(505,UnitType.mW);
-        var p=Cdc6tNetworkPreparation.prepare(n,parameters(owner.getName()),0);
+        var p=JavaFirstCdc6tOwnership.prepare(n,parameters(owner.getName()),0);
         assertEquals(505,p.operatingPoint().signedSetpoint(),1e-10);
         assertEquals(1000,boundary(p)[0]*1e8/boundary(p)[6],1e-6);
         owner.setDcLineControlMode(HvdcControlMode.DC_CURRENT);owner.setCurrentDemand(1000);
         owner.setCompondR(1,UnitType.Ohm);owner.setScheduledDCVoltage(501,UnitType.kV);
-        var c=Cdc6tNetworkPreparation.prepare(n,parameters(owner.getName()),0);
+        var c=JavaFirstCdc6tOwnership.prepare(n,parameters(owner.getName()),0);
         assertEquals(Cdc6tCurrentOrder.Mode.CURRENT,c.operatingPoint().mode());
         assertEquals(1000,c.operatingPoint().signedSetpoint(),0);
         assertEquals(1,c.operatingPoint().compensationOhms(),0);
@@ -73,7 +73,7 @@ public class Cdc6tNetworkPreparationTest extends CorePluginTestSetup {
         double[] constants=parameters(owner.getName()).copySourceConstants();
         constants[18]=ceiling;constants[20]=ceiling;
         var parameters=new Cdc6tParameters(owner.getName(),constants);
-        var b=Cdc6tNetworkPreparation.prepare(n,parameters,0);
+        var b=JavaFirstCdc6tOwnership.prepare(n,parameters,0);
         assertEquals(ceiling<1000,b.ports().rectifierPort().isInitialOperatingPointPreparation());
         assertFalse(b.ports().inverterPort().isInitialOperatingPointPreparation());
         assertEquals(1000,b.operatingPoint().currentAmperes(),1e-8,"Preserve the static schedule");
@@ -85,7 +85,7 @@ public class Cdc6tNetworkPreparationTest extends CorePluginTestSetup {
         // Remove only this fixture's manually constructed pair before attaching the prepared owner.
         f.ports().rectifierPort().setDStabBus(null);f.ports().inverterPort().setDStabBus(null);
         var owner=(HvdcLine2TLCC<?>)n.getSpecialBranchList().get(0);
-        var b=Cdc6tNetworkPreparation.prepare(n,parameters(owner.getName()),0);b.ports().attach();
+        var b=JavaFirstCdc6tOwnership.prepare(n,parameters(owner.getName()),0);b.ports().attach();
         var rb=b.ports().rectifierPort().getDStabBus();var ib=b.ports().inverterPort().getDStabBus();
         double vr=rb.getVoltageMag(),vi=ib.getVoltageMag();
         a.setSimuMethod(DynamicSimuMethod.MODIFIED_EULER);a.setSimuStepSec(.0005);a.setTotalSimuTimeSec(.1);a.setSimuOutputHandler(new StateMonitor());
@@ -103,13 +103,13 @@ public class Cdc6tNetworkPreparationTest extends CorePluginTestSetup {
     @Test void converterPrimaryBaseIsDistinctFromTheBusNominalBase()throws Exception{
         var f=Cdc6tCoupledNetworkTest.load(folder);var n=f.context().getDStabilityNet();
         var owner=(HvdcLine2TLCC<?>)n.getSpecialBranchList().get(0);var p=parameters(owner.getName());
-        var original=Cdc6tNetworkPreparation.prepare(n,p,0);double[] expected=boundary(original);
+        var original=JavaFirstCdc6tOwnership.prepare(n,p,0);double[] expected=boundary(original);
         // Equivalent transformer specification with a different primary base.
         for(var converter:java.util.List.of(owner.getRectifier(),owner.getInverter())){
             converter.setAcRatedVoltage(converter.getAcRatedVoltage()*1.1);
             converter.setXformerRatio(converter.getXformerRatio()/1.1);
         }
-        assertArrayEquals(expected,boundary(Cdc6tNetworkPreparation.prepare(n,p,0)),1e-8);
+        assertArrayEquals(expected,boundary(JavaFirstCdc6tOwnership.prepare(n,p,0)),1e-8);
         // Previously prepared coefficients remain independent of subsequent equipment edits.
         owner.getRectifier().setXformerTapSetting(1.1);
         assertArrayEquals(expected,boundary(original),0);
@@ -117,25 +117,25 @@ public class Cdc6tNetworkPreparationTest extends CorePluginTestSetup {
     @Test void missingAmbiguousAndUnsolvedOwnersFailBeforeAttachment()throws Exception{
         var f=Cdc6tCoupledNetworkTest.load(folder);var n=f.context().getDStabilityNet();
         var owner=(HvdcLine2TLCC<?>)n.getSpecialBranchList().get(0);var p=parameters(owner.getName());
-        assertThrows(IllegalArgumentException.class,()->Cdc6tNetworkPreparation.prepare(n,parameters("absent"),0));
+        assertThrows(IllegalArgumentException.class,()->JavaFirstCdc6tOwnership.prepare(n,parameters("absent"),0));
         var duplicate=HvdcObjectFactory.createHvdcLine2TLCC();duplicate.setName(owner.getName());
         n.getSpecialBranchList().add(duplicate);
-        assertThrows(IllegalArgumentException.class,()->Cdc6tNetworkPreparation.prepare(n,p,0));
+        assertThrows(IllegalArgumentException.class,()->JavaFirstCdc6tOwnership.prepare(n,p,0));
         n.getSpecialBranchList().remove(duplicate);
-        owner.setStatus(false);assertThrows(IllegalArgumentException.class,()->Cdc6tNetworkPreparation.prepare(n,p,0));owner.setStatus(true);
-        n.setLfConverged(false);assertThrows(IllegalStateException.class,()->Cdc6tNetworkPreparation.prepare(n,p,0));
+        owner.setStatus(false);assertThrows(IllegalArgumentException.class,()->JavaFirstCdc6tOwnership.prepare(n,p,0));owner.setStatus(true);
+        n.setLfConverged(false);assertThrows(IllegalStateException.class,()->JavaFirstCdc6tOwnership.prepare(n,p,0));
     }
     @Test void invalidBoundaryAndUnqualifiedEquipmentAreRejected()throws Exception{
         var f=Cdc6tCoupledNetworkTest.load(folder);var n=f.context().getDStabilityNet();
         var owner=(HvdcLine2TLCC<?>)n.getSpecialBranchList().get(0);var p=parameters(owner.getName());var i=owner.getInverter();
         double current=i.getIdc();i.setIdc(current+1);
-        assertThrows(IllegalArgumentException.class,()->Cdc6tNetworkPreparation.prepare(n,p,0));i.setIdc(current);
+        assertThrows(IllegalArgumentException.class,()->JavaFirstCdc6tOwnership.prepare(n,p,0));i.setIdc(current);
         double voltage=i.getDcVoltage();i.setDcVoltage(voltage+1);
-        assertThrows(IllegalArgumentException.class,()->Cdc6tNetworkPreparation.prepare(n,p,0));i.setDcVoltage(voltage);
-        owner.setPuBasedPowerFlowAlgo(true);assertThrows(IllegalArgumentException.class,()->Cdc6tNetworkPreparation.prepare(n,p,0));owner.setPuBasedPowerFlowAlgo(false);
+        assertThrows(IllegalArgumentException.class,()->JavaFirstCdc6tOwnership.prepare(n,p,0));i.setDcVoltage(voltage);
+        owner.setPuBasedPowerFlowAlgo(true);assertThrows(IllegalArgumentException.class,()->JavaFirstCdc6tOwnership.prepare(n,p,0));owner.setPuBasedPowerFlowAlgo(false);
         var z=i.getCommutingZ();i.setCommutingZ(new Complex(-1,z.getImaginary()));
-        assertThrows(IllegalArgumentException.class,()->Cdc6tNetworkPreparation.prepare(n,p,0));i.setCommutingZ(z);
-        i.setCommutingCapacitor(1);assertThrows(IllegalArgumentException.class,()->Cdc6tNetworkPreparation.prepare(n,p,0));i.setCommutingCapacitor(0);
-        i.setAcRatedVoltage(Double.NaN);assertThrows(IllegalArgumentException.class,()->Cdc6tNetworkPreparation.prepare(n,p,0));
+        assertThrows(IllegalArgumentException.class,()->JavaFirstCdc6tOwnership.prepare(n,p,0));i.setCommutingZ(z);
+        i.setCommutingCapacitor(1);assertThrows(IllegalArgumentException.class,()->JavaFirstCdc6tOwnership.prepare(n,p,0));i.setCommutingCapacitor(0);
+        i.setAcRatedVoltage(Double.NaN);assertThrows(IllegalArgumentException.class,()->JavaFirstCdc6tOwnership.prepare(n,p,0));
     }
 }

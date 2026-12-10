@@ -104,16 +104,16 @@ public class Cdc6tCoupledNetworkTest extends CorePluginTestSetup {
         }
         assertTrue(algorithm.getAclfAlgorithm().loadflow());
         if(parameters!=null){
-            var prepared=modeThresholdKv==null?Cdc6tNetworkPreparation.prepare(net,parameters):Cdc6tNetworkPreparation.prepare(net,parameters,modeThresholdKv);
+            var prepared=modeThresholdKv==null?JavaFirstCdc6tOwnership.prepare(net,parameters):JavaFirstCdc6tOwnership.prepare(net,parameters,modeThresholdKv);
             prepared.ports().attach();
             return new Fixture(context,prepared.runtime(),prepared.ports(),prepared.protection());
         }
         var rectifierBoundary=new Cdc6tConverterBoundary(true,2,230000,.9263,.9375,13.5939,1e8);
         var inverterBoundary=new Cdc6tConverterBoundary(false,2,230000,.9097,.94375,13.3174,1e8);
-        var runtime=new Cdc6tNormalRuntime(new Cdc6tMeasurements(.05,.05,.05),
+        var runtime=JavaFirstCdc6tOwnership.runtime(JavaFirstCdc6tOwnership.measurements(.05,.05,.05),
             new Cdc6tCurrentOrder(mode,setpoint,500,0),limit,
-            new Cdc6tConductingLink(rectifierBoundary,inverterBoundary,5,Math.toRadians(5),Math.toRadians(20)),minimumCurrent);
-        var pair=new Cdc6tNormalTerminalPorts("1",net.getBus("Bus7"),net.getBus("Bus9"),runtime,500000,1000,505000,protection);
+            JavaFirstCdc6tOwnership.link(rectifierBoundary,inverterBoundary,5,Math.toRadians(5),Math.toRadians(20)),minimumCurrent);
+        var pair=JavaFirstCdc6tOwnership.ports("1",net.getBus("Bus7"),net.getBus("Bus9"),runtime,500000,1000,505000,protection);
         pair.attach();
         return new Fixture(context,runtime,pair,protection);
     }

@@ -13,7 +13,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 public class Cdc6tBypassTest {
     private static Cdc6tConductingLink link() {
-        return new Cdc6tConductingLink(new Cdc6tConverterBoundary(true,2,230000,.9263,.9375,13.5939,1e8),
+        return JavaFirstCdc6tOwnership.link(new Cdc6tConverterBoundary(true,2,230000,.9263,.9375,13.5939,1e8),
             new Cdc6tConverterBoundary(false,2,230000,.9097,.94375,13.3174,1e8),5,Math.toRadians(5),Math.toRadians(20));
     }
     @ParameterizedTest @ValueSource(strings={"dc","ac"})

@@ -8,10 +8,10 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 public class Cdc6tNormalRuntimeTest {
     private static Cdc6tNormalRuntime runtime() {
-        var runtime=new Cdc6tNormalRuntime(new Cdc6tMeasurements(.05,.05,.05),
+        var runtime=JavaFirstCdc6tOwnership.runtime(JavaFirstCdc6tOwnership.measurements(.05,.05,.05),
             new Cdc6tCurrentOrder(Cdc6tCurrentOrder.Mode.POWER,-500,500,0),
             new Cdc6tVoltageCurrentLimit(250,450,425,2000,500,2000),
-            new Cdc6tConductingLink(new Cdc6tConverterBoundary(true,2,230000,.9263,.9375,13.5939,1e8),
+            JavaFirstCdc6tOwnership.link(new Cdc6tConverterBoundary(true,2,230000,.9263,.9375,13.5939,1e8),
                 new Cdc6tConverterBoundary(false,2,230000,.9097,.94375,13.3174,1e8),5,Math.toRadians(5),Math.toRadians(20)));
         runtime.initialize(500000,1000,505000);return runtime;
     }

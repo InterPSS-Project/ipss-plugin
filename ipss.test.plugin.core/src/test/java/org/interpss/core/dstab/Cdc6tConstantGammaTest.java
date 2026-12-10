@@ -39,7 +39,7 @@ public class Cdc6tConstantGammaTest extends CorePluginTestSetup {
             String prefix=profile+"/a/";
             var equipment=new com.fasterxml.jackson.databind.ObjectMapper().readTree(zip.getInputStream(zip.getEntry(prefix+"solved-equipment.json")));
             var r=equipment.get("7");var i=equipment.get("9");
-            var link=new Cdc6tConductingLink(
+            var link=JavaFirstCdc6tOwnership.link(
                     new Cdc6tConverterBoundary(true,2,r.get("EBASE").doubleValue()*1000,r.get("TR").doubleValue(),r.get("TAP").doubleValue(),r.get("XC").doubleValue(),1e8),
                     new Cdc6tConverterBoundary(false,2,i.get("EBASE").doubleValue()*1000,i.get("TR").doubleValue(),i.get("TAP").doubleValue(),i.get("XC").doubleValue(),1e8),
                     5,Math.toRadians(5),Math.toRadians(i.get("ANGMIN").doubleValue()),Cdc6tConductingLink.InverterControl.CONSTANT_GAMMA);
@@ -78,7 +78,7 @@ public class Cdc6tConstantGammaTest extends CorePluginTestSetup {
             var fixture=Cdc6tCoupledNetworkTest.loadWithDcTapControl(folder,raw,parameters);
             var owner=(com.interpss.core.aclf.hvdc.HvdcLine2TLCC<?>)fixture.context().getDStabilityNet().getSpecialBranchList().get(0);
             owner.setPowerDemand(owner.getPowerDemand()+.01);
-            var failure=assertThrows(IllegalArgumentException.class,()->Cdc6tNetworkPreparation.prepare(fixture.context().getDStabilityNet(),parameters));
+            var failure=assertThrows(IllegalArgumentException.class,()->JavaFirstCdc6tOwnership.prepare(fixture.context().getDStabilityNet(),parameters));
             assertTrue(failure.getMessage().contains("power must match the DC power schedule"));
         }
     }

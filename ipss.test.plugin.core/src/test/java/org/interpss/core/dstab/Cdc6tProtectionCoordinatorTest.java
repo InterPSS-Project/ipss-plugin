@@ -18,7 +18,7 @@ public class Cdc6tProtectionCoordinatorTest {
         return coordinator(inverterDelay,inverterRecovery,Cdc6tProtectionCoordinator.TimerSampling.ENDPOINT);
     }
     private static Cdc6tProtectionCoordinator coordinator(double inverterDelay,double inverterRecovery,Cdc6tProtectionCoordinator.TimerSampling sampling){
-        return new Cdc6tProtectionCoordinator(new Cdc6tRectifierProtection(.9,-999,999,.94,.01,.02),
+        return JavaFirstCdc6tOwnership.protection(new Cdc6tRectifierProtection(.9,-999,999,.94,.01,.02),
                 new Cdc6tInverterProtection(.9,.02,inverterRecovery,inverterDelay,.02),
                 new Cdc6tBypassProtection(490000,.9,.01,inverterRecovery,.01,.02),
                 new Cdc6tModeSwitch(true,0,.02),new Cdc6tRecoveryRamp(250000,500000,500,1000,2,2),sampling);
@@ -27,7 +27,7 @@ public class Cdc6tProtectionCoordinatorTest {
     private static double[] history(Cdc6tProtectionCoordinator c){double[] h=new double[23];c.readAcceptedHistory(h,0);return h;}
     @ParameterizedTest @ValueSource(booleans={false,true})
     void sampledBlockingSeparatesImmediatePickupRecoveryObservationAndPhysicalCommit(boolean inverterCause){
-        var c=new Cdc6tProtectionCoordinator(new Cdc6tRectifierProtection(inverterCause?0:.9,-999,999,.94,.01,.02),
+        var c=JavaFirstCdc6tOwnership.protection(new Cdc6tRectifierProtection(inverterCause?0:.9,-999,999,.94,.01,.02),
                 new Cdc6tInverterProtection(inverterCause?.9:0,0,.94,.01,.02),
                 new Cdc6tBypassProtection(0,0,0,.94,0,.02),new Cdc6tModeSwitch(false,0,0),
                 new Cdc6tRecoveryRamp(250000,500000,500,1000,2,2),Cdc6tProtectionCoordinator.TimerSampling.BLOCK_INTERVAL_MIDPOINT);

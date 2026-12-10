@@ -51,7 +51,7 @@ public class Cdc6tDyrImportTest extends CorePluginTestSetup {
         owner.setName("Line, O'Brien / 2");
         var parser=parse(context,folder,record(owner.getName(),constants()));
         assertTrue(parser.getLastImportReport().isStrictlyComplete());assertFalse(n.isLfConverged());
-        var model=Cdc6tDyrModel.models(n).getFirst();assertNull(model.getBinding());
+        var model=Cdc6tDyrModel.models(n).getFirst();assertNull(JavaFirstCdc6tOwnership.checked(model.getBinding()));
         assertEquals(owner.getName(),model.getParameters().linkName());assertArrayEquals(constants(),model.getParameters().copySourceConstants());
         assertSame(owner.getRectifier().getBus(),model.getDStabBus());
         assertEquals(1,n.getBus("Bus7").getDynamicBusDeviceList().size());assertEquals(0,n.getBus("Bus9").getDynamicBusDeviceList().size());
@@ -98,15 +98,15 @@ public class Cdc6tDyrImportTest extends CorePluginTestSetup {
         algorithm.setSolver(new org.interpss.dstab.algo.DefaultDynamicSimulationSolver(algorithm));solve(algorithm);
         algorithm.setSimuOutputHandler(new StateMonitor());assertTrue(algorithm.initialization());
         assertEquals(owner.getName(),copy.getSpecialBranchList().getFirst().getName(),"Native owner name restored from captured identity");
-        assertNull(original.getBinding());assertNotNull(cloned.getBinding());assertSame(copy,cloned.getBinding().owner().getNetwork());
+        assertNull(JavaFirstCdc6tOwnership.checked(original.getBinding()));assertNotNull(JavaFirstCdc6tOwnership.checked(cloned.getBinding()));assertSame(copy,JavaFirstCdc6tOwnership.checked(cloned.getBinding()).owner().getNetwork());
     }
     @Test void preparingAgainReplacesPortsWithoutDoublingInjection()throws Exception {
         var context=source(folder);var n=context.getDStabilityNet();
         var owner=(HvdcLine2TLCC<?>)n.getSpecialBranchList().getFirst();
         parse(context,folder,record(owner.getName(),constants()));solve(context.getDynSimuAlgorithm());
         var model=Cdc6tDyrModel.models(n).getFirst();
-        Cdc6tDyrModel.prepareNetwork(n);var original=model.getBinding();
-        Cdc6tDyrModel.prepareNetwork(n);var replacement=model.getBinding();
+        Cdc6tDyrModel.prepareNetwork(n);var original=JavaFirstCdc6tOwnership.checked(model.getBinding());
+        Cdc6tDyrModel.prepareNetwork(n);var replacement=JavaFirstCdc6tOwnership.checked(model.getBinding());
         assertNotSame(original,replacement);
         assertFalse(n.getBus("Bus7").getDynamicBusDeviceList().contains(original.ports().rectifierPort()));
         assertFalse(n.getBus("Bus9").getDynamicBusDeviceList().contains(original.ports().inverterPort()));
@@ -118,10 +118,10 @@ public class Cdc6tDyrImportTest extends CorePluginTestSetup {
         var context=source(folder);var n=context.getDStabilityNet();
         var owner=(HvdcLine2TLCC<?>)n.getSpecialBranchList().getFirst();
         parse(context,folder,record(owner.getName(),constants()));solve(context.getDynSimuAlgorithm());
-        Cdc6tDyrModel.prepareNetwork(n);var model=Cdc6tDyrModel.models(n).getFirst();var original=model.getBinding();
+        Cdc6tDyrModel.prepareNetwork(n);var model=Cdc6tDyrModel.models(n).getFirst();var original=JavaFirstCdc6tOwnership.checked(model.getBinding());
         owner.setStatus(false);
         assertThrows(IllegalArgumentException.class,()->Cdc6tDyrModel.prepareNetwork(n));
-        assertSame(original,model.getBinding());
+        assertSame(original,JavaFirstCdc6tOwnership.checked(model.getBinding()));
         assertTrue(n.getBus("Bus7").getDynamicBusDeviceList().contains(original.ports().rectifierPort()));
         assertTrue(n.getBus("Bus9").getDynamicBusDeviceList().contains(original.ports().inverterPort()));
     }
@@ -145,7 +145,7 @@ public class Cdc6tDyrImportTest extends CorePluginTestSetup {
         var owner=(HvdcLine2TLCC<?>)n.getSpecialBranchList().getFirst();
         parse(context,directory,imported?record(owner.getName(),constants()):"");solve(a);
         Cdc6tNetworkPreparation.Binding typed=null;
-        if(!imported){typed=Cdc6tNetworkPreparation.prepare(n,new Cdc6tParameters(owner.getName(),constants()));typed.ports().attach();}
+        if(!imported){typed=JavaFirstCdc6tOwnership.prepare(n,new Cdc6tParameters(owner.getName(),constants()));typed.ports().attach();}
         a.setSimuStepSec(.0005);a.setTotalSimuTimeSec(.12);a.setSimuOutputHandler(new StateMonitor());
         if(shared)a.setSolver(new StaggeredEulerSolver(a));
         if(fault)n.addDynamicEvent(DStabObjectFactory.createBusFaultEvent("Bus7",n,SimpleFaultCode.GROUND_3P,new Complex(0,.2),null,.03,.02),"fault");

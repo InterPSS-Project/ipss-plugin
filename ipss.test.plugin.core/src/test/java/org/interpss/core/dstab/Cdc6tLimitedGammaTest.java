@@ -46,11 +46,11 @@ public class Cdc6tLimitedGammaTest extends CorePluginTestSetup {
             var parameters=Cdc6tRecordMapper.prepare(records.stream().filter(r->r.canonicalModelName().equals("CDC6T")).findFirst().orElseThrow());
             var network=fixture.context().getDStabilityNet();
             owner.setPowerCurrentMargin(.1);
-            assertThrows(IllegalArgumentException.class,()->Cdc6tNetworkPreparation.prepare(network,parameters));
+            assertThrows(IllegalArgumentException.class,()->JavaFirstCdc6tOwnership.prepare(network,parameters));
             owner.setPowerCurrentMargin(0);owner.getRectifier().setFiringAng(Double.NaN);
-            assertThrows(IllegalArgumentException.class,()->Cdc6tNetworkPreparation.prepare(network,parameters));
+            assertThrows(IllegalArgumentException.class,()->JavaFirstCdc6tOwnership.prepare(network,parameters));
             owner.getRectifier().setFiringAng(15);
-            var binding=Cdc6tNetworkPreparation.prepare(network,parameters);
+            var binding=JavaFirstCdc6tOwnership.prepare(network,parameters);
             var r=binding.ports().rectifierPort();var i=binding.ports().inverterPort();
             var rb=network.getBus("Bus7");var ib=network.getBus("Bus9");
             rb.getDynamicBusDeviceList().clear();ib.getDynamicBusDeviceList().clear();binding.ports().attach();
