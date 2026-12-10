@@ -3846,7 +3846,8 @@ public class DStabNetworkBuilder {
         if(gen.getPosGenZ()==null || gen.getPosGenZ().abs()<1e-12
                 || (gen.getXfrZ()!=null && gen.getXfrZ().abs()>0))
             throw new IllegalArgumentException("REGCC requires nonzero source impedance and no implicit transformer");
-        return new com.interpss.dstab.renewable.RegccModel(gen,bus,genId,data);
+        return com.interpss.dstab.renewable.family.RenewableModels.createRegcc(
+                com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty(),gen,bus,genId,data);
     }
 
     /** Attach the combined DERA1 converter and controls to a renewable generator. */

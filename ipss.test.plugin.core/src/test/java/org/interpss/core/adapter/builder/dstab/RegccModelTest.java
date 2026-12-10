@@ -17,13 +17,18 @@ import com.interpss.dstab.device.ConverterCompensationPort;
 
 /** Native schema, physical interface, state equations, integration and active boundaries. */
 class RegccModelTest extends CorePluginTestSetup {
+    static void assertSelected(RegccModel model){
+        if(com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty().family("REGCC"))
+            assertInstanceOf(FamilyRegcc.class,model);
+        else assertEquals(RegccModel.class,model.getClass());
+    }
     private static final String RECORD="1 'REGCC' '1' 0 0 9999 -9999 .01 100 1.2 .01 .5 5 20 100 100 -100 .09 /\n";
     private static RegccData data(int rate,int pq,double freeze){return new RegccData(rate,pq,.1,-.1,.01,.1,1.2,.0001,.5,5.,20.,100.,.1,-.1,freeze);}
     private RegccModel model(RegccData data,double p,double q)throws Exception {
         return model(data,p,q,1);
     }
     private RegccModel model(RegccData data,double p,double q,int substeps)throws Exception {
-        var b=DStabBuilderTestFixture.createBuilder();var m=b.addRegcc("Bus1","1",data);
+        var b=DStabBuilderTestFixture.createBuilder();var m=b.addRegcc("Bus1","1",data);assertSelected(m);
         m.getParentGen().setPosGenZ(new Complex(.01,.1));m.getParentGen().setGen(new Complex(p,q));
         m.setLocalSubsteps(substeps);
         m.getDStabBus().setVoltage(new Complex(1.,0.));m.configureIntegrationStep(.0005);assertTrue(m.initStates(m.getDStabBus()));return m;

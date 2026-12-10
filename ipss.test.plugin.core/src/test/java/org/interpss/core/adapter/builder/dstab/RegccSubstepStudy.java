@@ -32,6 +32,7 @@ public final class RegccSubstepStudy {
         algo.setSimuMethod(DynamicSimuMethod.MODIFIED_EULER);algo.setSimuStepSec(networkInterval);algo.setTotalSimuTimeSec(end);
         algo.setSimuOutputHandler(new StateMonitor());
         var model=(RegccModel)((DStabGen)net.getBus("Bus1").getContributeGen("1")).getDynamicGenDevice();
+        RegccModelTest.assertSelected(model);
         model.setLocalSubsteps(count);var rows=new ArrayList<double[]>();
         Runnable capture=()->{
             double[] row=new double[18];row[0]=algo.getSimuTime();System.arraycopy(model.getStateSnapshot(),0,row,1,9);

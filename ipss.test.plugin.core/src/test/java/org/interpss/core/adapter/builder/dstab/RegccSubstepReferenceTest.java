@@ -37,6 +37,7 @@ class RegccSubstepReferenceTest extends CorePluginTestSetup {
         context.getDynSimuAlgorithm().setSimuOutputHandler(new com.interpss.dstab.cache.StateMonitor());
         context.getDynSimuAlgorithm().setSimuStepSec(1./240.);assertTrue(context.getDynSimuAlgorithm().initialization());
         var model=(RegccModel)((DStabGen)context.getDStabilityNet().getBus("Bus1").getContributeGen("1")).getDynamicGenDevice();
+        RegccModelTest.assertSelected(model);
         var lines=Files.readAllLines(folder.resolve("native.csv"),StandardCharsets.UTF_8);
         var columns=Arrays.asList(lines.getFirst().split(","));var rows=new ArrayList<double[]>();
         for(String line:lines.subList(1,lines.size()))rows.add(Arrays.stream(line.split(",")).mapToDouble(Double::parseDouble).toArray());

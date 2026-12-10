@@ -53,6 +53,7 @@ class RegccReferenceTest extends CorePluginTestSetup {
             assertTrue(algo.getAclfAlgorithm().loadflow());algo.setSimuMethod(DynamicSimuMethod.MODIFIED_EULER);
             algo.setSimuStepSec(step);algo.setTotalSimuTimeSec(.2);algo.setSimuOutputHandler(new StateMonitor());
             var model=assertInstanceOf(RegccModel.class,((DStabGen)net.getBus("Bus1").getContributeGen("1")).getDynamicGenDevice());
+            RegccModelTest.assertSelected(model);
             var actual=new LinkedHashMap<Long,List<double[]>>();
             Runnable capture=()->{
                 double[] x=new double[17];System.arraycopy(model.getStateSnapshot(),0,x,0,9);
