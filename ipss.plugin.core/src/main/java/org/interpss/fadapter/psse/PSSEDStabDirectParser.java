@@ -4071,7 +4071,7 @@ public class PSSEDStabDirectParser {
                 getDouble(f, 26, 0.02), getDouble(f, 27, 99), getDouble(f, 28, -99),
                 getDouble(f, 29, 1), getDouble(f, 30, 0), getDouble(f, 31, 1.1),
                 getDouble(f, 32, 0.02));
-        return builder.addReecb1(busId, genId, data) != null;
+        return builder.addReecb1Source(busId, genId, data) != null;
     }
 
     // REECC1 flat form, or REECCU1 wrapper with five ICONs, 45 CONs,

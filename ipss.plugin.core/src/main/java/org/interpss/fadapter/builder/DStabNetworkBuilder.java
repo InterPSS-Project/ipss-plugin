@@ -3957,15 +3957,23 @@ public class DStabNetworkBuilder {
     }
 
     public Reecb1Model addReecb1(String busId, String genId, Reecb1Data data) {
+        return addReecb1Source(busId,genId,data,com.interpss.dstab.controller.equation.DynModelSelector.legacy());
+    }
+    /** Native import selection; explicit builders keep the retained controller. */
+    public Reecb1Model addReecb1Source(String busId,String genId,Reecb1Data data) {
+        return addReecb1Source(busId,genId,data,com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty());
+    }
+    private Reecb1Model addReecb1Source(String busId,String genId,Reecb1Data data,
+            com.interpss.dstab.controller.equation.DynModelSelector selector) {
         var pll=findRegcc(busId,genId);
         if(pll!=null){if(pll.getActiveElectricalController()!=null)return null;
-            var controller=Reecb1Model.forConverterHost(data,pll);pll.setActiveElectricalController(controller);return controller;}
+            var controller=com.interpss.dstab.renewable.family.RenewableModels.createReecb1(selector,network.getDStabBus(busId),data,pll);pll.setActiveElectricalController(controller);return controller;}
         Regca1Model converter = findRegca1(busId, genId);
         if (converter == null) {
             log.warn("REGCA1 not found for REECB1: bus={}, gen={}", busId, genId);
             return null;
         }
-        Reecb1Model controller = new Reecb1Model(data, converter);
+        Reecb1Model controller = com.interpss.dstab.renewable.family.RenewableModels.createReecb1(selector,network.getDStabBus(busId),data,converter);
         converter.setElectricalController(controller);
         return controller;
     }

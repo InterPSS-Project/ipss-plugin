@@ -30,6 +30,8 @@ import com.interpss.dstab.cache.StateMonitor;
 
 /** PowerWorld/WECC and ANDES conformance tests for REECB1. */
 public class PsseReecb1ControllerTest extends CorePluginTestSetup {
+    protected Reecb1Model create(Reecb1Data data,Regca1Model host){return new Reecb1Model(data,host);}
+    protected Reecb1Model attach(DStabNetworkBuilder builder,String bus,String gen,Reecb1Data data){return builder.addReecb1(bus,gen,data);}
     private static final double DT = 1.0 / 960.0;
     private static final double TOL = 1.0e-10;
 
@@ -59,7 +61,7 @@ public class PsseReecb1ControllerTest extends CorePluginTestSetup {
 
     @Test
     void sixStatesFollowThePublishedDirectQAndActivePowerEquations() {
-        Reecb1Model model = new Reecb1Model(data(0, 0, 1.0, .1, .1, .2), null);
+        Reecb1Model model = create(data(0, 0, 1.0, .1, .1, .2), null);
         model.initialize(.8, .2, 1.0);
         model.step(DT, .4, .1, .9, 1.0);
 
@@ -80,7 +82,7 @@ public class PsseReecb1ControllerTest extends CorePluginTestSetup {
                 .8, 1.2, 0, -.02, .02, 2, 1, -1, 1.1, 0,
                 10, -10, 10, -10, 0, 0, 0, 0, 0,
                 10, -10, 10, 0, 10, 0);
-        Reecb1Model model = new Reecb1Model(data, null);
+        Reecb1Model model = create(data, null);
         model.initialize(.5, .2, 1.0);
         model.step(DT, .5, .2, 1.0, 1.0);
 
@@ -90,7 +92,7 @@ public class PsseReecb1ControllerTest extends CorePluginTestSetup {
 
     @Test
     void voltageDipFreezesControlStatesButNotMeasurementStates() {
-        Reecb1Model model = new Reecb1Model(data(0, 0, .8, .1, .1, .1), null);
+        Reecb1Model model = create(data(0, 0, .8, .1, .1, .1), null);
         model.initialize(.8, .2, 1.0);
         double pOrder = model.getActivePowerOrder();
         double qState = model.getReactiveCurrentState();
@@ -107,7 +109,7 @@ public class PsseReecb1ControllerTest extends CorePluginTestSetup {
     @Test
     void powerOrderAppliesDerivativeRateLimitBeforePositionLimit() {
         Reecb1Data data = data(0, 0, 1.0, 0, 0, .2);
-        Reecb1Model model = new Reecb1Model(data, null);
+        Reecb1Model model = create(data, null);
         model.setPlantController(frequencyPlantController());
         model.initialize(.8, .2, 1.0);
 
@@ -122,7 +124,7 @@ public class PsseReecb1ControllerTest extends CorePluginTestSetup {
                 .8, 1.2, .004, 0, 0, 0, -1, 1, 0, .015,
                 -1, 1, -2, 2, 0, 0, 0, 0, .004,
                 -.1, .1, -.5, .5, 0, .015);
-        Reecb1Model model = new Reecb1Model(source, null);
+        Reecb1Model model = create(source, null);
         model.configureIntegrationStep(.01, 2.0);
         model.initialize(2.0, 1.0, 1.0);
         model.step(.01, 2.0, 1.0, 1.0, 1.0);
@@ -157,7 +159,7 @@ public class PsseReecb1ControllerTest extends CorePluginTestSetup {
                 null, null, 0, 0, 0, true);
         builder.addInfiniteMachine("Grid", "1");
         Regca1Model converter = builder.addRegca1("Bus1", "1", regcaData());
-        Reecb1Model electrical = builder.addReecb1("Bus1", "1",
+        Reecb1Model electrical = attach(builder,"Bus1", "1",
                 data(0, 0, 1.11, .02, .05, .02));
         Repca1Model plant = builder.addRepca1("Bus1", "1", plantData());
         assertNotNull(converter);

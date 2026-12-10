@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 
 /** Independent voltage-reference and feedback discriminators for the electrical cascade. */
 public class Reecb1VoltageControlTest {
+    protected Reecb1Model create(Reecb1Data data){return new Reecb1Model(data);}
     private static final double STEP = .001;
 
     private static Reecb1Data data(int voltageFlag, double qProportional) {
@@ -22,7 +23,7 @@ public class Reecb1VoltageControlTest {
 
     @Test
     void coordinatedReactiveControlInitializesAnAbsoluteVoltageReference() {
-        var model = new Reecb1Model(data(1, 0));
+        var model = create(data(1, 0));
         model.initialize(.8, .2, 1.03);
         assertEquals(1.03, model.getQControlIntegral(), 1e-12);
         model.step(STEP, .8, .2, 1.03, 1);
@@ -31,7 +32,7 @@ public class Reecb1VoltageControlTest {
 
     @Test
     void measuredVoltageFeedbackRespondsInBothDirectionsWithoutChangingQTarget() {
-        var model = new Reecb1Model(data(1, 0));
+        var model = create(data(1, 0));
         model.initialize(.8, .2, 1);
         model.step(STEP, .8, .2, 1.01, 1);
         assertEquals(.2 - 2 * .01 * STEP, model.getReactiveCurrentState(), 1e-12);
@@ -41,7 +42,7 @@ public class Reecb1VoltageControlTest {
 
     @Test
     void directVoltageReferenceBypassesReactivePowerLimits() {
-        var model = new Reecb1Model(data(0, 0));
+        var model = create(data(0, 0));
         model.initialize(.8, .2, 1.03);
         model.step(STEP, .8, .2, 1.04, 1);
         assertEquals(.2 / 1.03 - 2 * .01 * STEP, model.getReactiveCurrentState(), 1e-12);
@@ -52,7 +53,7 @@ public class Reecb1VoltageControlTest {
     @Test
     void positiveMinimumVoltageIsNotReinterpretedAsAZeroBasedBias() {
         var source = data(1, 1);
-        var model = new Reecb1Model(source);
+        var model = create(source);
         model.initialize(.8, .2, 1);
         model.step(STEP, .8, .4, 1, 1);
         assertEquals(.2 - 2 * .1 * STEP, model.getReactiveCurrentState(), 1e-12);
