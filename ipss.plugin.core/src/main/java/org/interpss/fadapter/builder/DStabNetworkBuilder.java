@@ -4007,8 +4007,16 @@ public class DStabNetworkBuilder {
             log.warn("Renewable converter not found for REECD1: bus={}, gen={}", busId, genId);
             return null;
         }
-        Reecd1Model controller = new Reecd1Model(data,
-                gen.getDynamicGenDevice() instanceof com.interpss.dstab.renewable.RenewableConverterHost host?host:null);
+        Object device = gen.getDynamicGenDevice();
+        if (!(device instanceof Regca1Model || device instanceof Regcb1Model
+                || device instanceof com.interpss.dstab.renewable.RegccModel)) {
+            log.warn("REGCA1/REGCB1 not found for REECD1: bus={}, gen={}", busId, genId);
+            return null;
+        }
+        if (device instanceof com.interpss.dstab.renewable.RegccModel pll
+                && pll.getActiveElectricalController() != null) return null;
+        Reecd1Model controller = com.interpss.dstab.renewable.family.RenewableModels.createReecd1(
+                com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty(), bus, data, (com.interpss.dstab.renewable.RenewableConverterHost) device);
         if (gen.getDynamicGenDevice() instanceof Regca1Model converter) {
             converter.setActiveElectricalController(controller);
             return controller;

@@ -98,7 +98,7 @@ public class PsseReecd1ControllerTest {
 
     @Test
     void postDipDelayHoldsBothActiveCurrentCommandAndLimit() {
-        Reecd1Model model = new Reecd1Model(operatingData(0, .02, 0.0, 2.0));
+        Reecd1Model model = model(operatingData(0, .02, 0.0, 2.0));
         model.initialize(.8, 0.0, 1.0);
         model.step(.005, .8, 0.0, .5, 1.0);
         double faultCommand = model.getIpcmd();
@@ -124,7 +124,7 @@ public class PsseReecd1ControllerTest {
         double[] current = {1.3, 1.1, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
         Reecd1Data data = copyWithTablesAndCurrentLimit(
                 operatingData(0, 0.0, 0.0, 3.0), voltage, current, voltage, current, 2.0);
-        Reecd1Model model = new Reecd1Model(data);
+        Reecd1Model model = model(data);
         model.initialize(0.0, 2.0, 1.0);
 
         assertEquals(1.2, Math.abs(model.getIqcmd()), 1.0e-12);
@@ -146,12 +146,12 @@ public class PsseReecd1ControllerTest {
 
     @Test
     void blockingThresholdsAreInclusive() {
-        Reecd1Model low = new Reecd1Model(operatingData(0, 0.0, .6, 1.4));
+        Reecd1Model low = model(operatingData(0, 0.0, .6, 1.4));
         low.initialize(.8, .1, .6);
         assertTrue(low.isBlocked());
         assertEquals(0.0, low.getActiveCurrentMaximum(), 0.0);
 
-        Reecd1Model high = new Reecd1Model(operatingData(0, 0.0, .6, 1.4));
+        Reecd1Model high = model(operatingData(0, 0.0, .6, 1.4));
         high.initialize(.8, .1, 1.4);
         assertTrue(high.isBlocked());
         assertEquals(0.0, high.getReactiveCurrentMaximum(), 0.0);
@@ -159,7 +159,7 @@ public class PsseReecd1ControllerTest {
 
     @Test
     void momentaryCessationBlocksBothCommandsUntilRecoveryDelayExpires() {
-        Reecd1Model model = new Reecd1Model(operatingData(0, 0.0, .6, 1.4));
+        Reecd1Model model = model(operatingData(0, 0.0, .6, 1.4));
         model.initialize(.8, .1, 1.0);
         model.step(.005, .8, .1, .5, 1.0);
         assertTrue(model.isBlocked());
@@ -177,12 +177,12 @@ public class PsseReecd1ControllerTest {
 
     @Test
     void priorityFlagSelectsWhichCurrentOwnsTheCircle() {
-        Reecd1Model qPriority = new Reecd1Model(operatingData(0, 0.0, 0.0, 2.0));
+        Reecd1Model qPriority = model(operatingData(0, 0.0, 0.0, 2.0));
         qPriority.initialize(.9, .6, 1.0);
         assertEquals(.6, -qPriority.getIqcmd(), 1.0e-12);
         assertEquals(.8, qPriority.getIpcmd(), 1.0e-12);
 
-        Reecd1Model pPriority = new Reecd1Model(operatingData(1, 0.0, 0.0, 2.0));
+        Reecd1Model pPriority = model(operatingData(1, 0.0, 0.0, 2.0));
         pPriority.initialize(.9, .6, 1.0);
         assertEquals(.9, pPriority.getIpcmd(), 1.0e-12);
         assertEquals(Math.sqrt(1.0 - .9 * .9), -pPriority.getIqcmd(), 1.0e-12);
@@ -327,6 +327,16 @@ public class PsseReecd1ControllerTest {
                         1.0e-12, 1.0e-12, 8.0e-4});
     }
 
+    /** Original fixture under either explicitly selected implementation. */
+    private static Reecd1Model model(Reecd1Data data) {
+        var net = com.interpss.dstab.DStabObjectFactory.createDStabilityNetwork();
+        var bus = com.interpss.dstab.DStabObjectFactory.createDStabBus("Bus1", net).orElseThrow();
+        var selected = com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty();
+        var result = com.interpss.dstab.renewable.family.RenewableModels.createReecd1(selected, bus, data, null);
+        if (selected.family("REECD1")) assertInstanceOf(com.interpss.dstab.renewable.FamilyReecd1.class, result);
+        return result;
+    }
+
     private static Reecd1Model parse(Path dyr, String contents) throws Exception {
         DStabNetworkBuilder builder = DStabBuilderTestFixture.createBuilder();
         Files.writeString(dyr, contents);
@@ -334,6 +344,8 @@ public class PsseReecd1ControllerTest {
         parser.parseDynFile(dyr.toString());
         assertTrue(parser.getLastImportReport().isStrictlyComplete());
         Reecd1Model model = assertInstanceOf(Reecd1Model.class, controller(builder));
+        if (com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty().family("REECD1"))
+            assertInstanceOf(com.interpss.dstab.renewable.FamilyReecd1.class, model);
         model.initialize(.40, .10, 1.0);
         return model;
     }
@@ -443,7 +455,7 @@ public class PsseReecd1ControllerTest {
     }
 
     private static double limitedReactiveMagnitude(Reecd1Data data, double voltage) {
-        Reecd1Model model = new Reecd1Model(data);
+        Reecd1Model model = model(data);
         model.initialize(0.0, 2.0, voltage);
         return Math.abs(model.getIqcmd());
     }

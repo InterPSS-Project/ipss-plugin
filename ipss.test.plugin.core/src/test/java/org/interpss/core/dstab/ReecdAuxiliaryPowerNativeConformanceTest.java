@@ -23,7 +23,10 @@ public class ReecdAuxiliaryPowerNativeConformanceTest extends CorePluginTestSetu
         double[] coarse=null;
         for(Profile p:ReecdAuxiliaryPowerReference.profiles())if(p.kind().equals("playback")){
             p.verify();var context=load();var source=controller(context.getDStabilityNet());
-            var m=new Reecd1Model(source.getData());m.configureIntegrationStep(p.step());m.initialize(p.initialP(),p.initialQ(),p.initialV());
+            var m=com.interpss.dstab.renewable.family.RenewableModels.createReecd1(
+                    com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty(),
+                    context.getDStabilityNet().getDStabBus("Bus1"),source.getData(),null);
+            if(com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty().family("REECD1"))assertInstanceOf(FamilyReecd1.class,m);m.configureIntegrationStep(p.step());m.initialize(p.initialP(),p.initialQ(),p.initialV());
             var inputs=p.inputs().lines().map(ReecdAuxiliaryPowerNativeConformanceTest::numbers).toList();assertEquals(p.samples(),inputs.size());
             var observed=new ArrayList<double[]>();
             for(int row=0;row<inputs.size();row++){
@@ -111,7 +114,9 @@ public class ReecdAuxiliaryPowerNativeConformanceTest extends CorePluginTestSetu
         var gen=(DStabGen)net.getBus("Bus1").getContributeGen("1");return (Reecd1Model)((Regca1Model)gen.getDynamicGenDevice()).getActiveElectricalController();
     }
     private static com.interpss.simu.SimuContext load() throws Exception {
-        return new PSSEMultiFileLoader().loadDStab(BASE.resolve("regca_reeca_repca_bus1062.raw").toString(),BASE.resolve("regca_reecd_paux_bus1062.dyr").toString());
+        var context=new PSSEMultiFileLoader().loadDStab(BASE.resolve("regca_reeca_repca_bus1062.raw").toString(),BASE.resolve("regca_reecd_paux_bus1062.dyr").toString());
+        if(com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty().family("REECD1"))assertInstanceOf(FamilyReecd1.class,controller(context.getDStabilityNet()));
+        return context;
     }
     private static double[] numbers(String line){return Arrays.stream(line.split(",")).mapToDouble(Double::parseDouble).toArray();}
     private static String csv(double time,double[] values){return time+","+String.join(",",Arrays.stream(values).mapToObj(Double::toString).toList());}
