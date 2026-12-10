@@ -3936,7 +3936,8 @@ public class DStabNetworkBuilder {
                     busId, shuntId == null ? "<first>" : shuntId, remoteBusId);
             return null;
         }
-        return new Svsmo1t2Model(bus, remoteBus, shunt, shunt.getId(), data);
+        return com.interpss.dstab.svc.family.SvcModels.createSvsmo1t2(
+                com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty(),bus,remoteBus,shunt,shunt.getId(),data);
     }
 
     /** Bind a named shunt FACTS controller once during import, never by bus number zero. */

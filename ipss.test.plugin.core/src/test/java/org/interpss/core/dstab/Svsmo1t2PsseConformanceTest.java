@@ -67,6 +67,7 @@ public class Svsmo1t2PsseConformanceTest {
         Svsmo1t2Model model = network.getDStabBus("Bus4").getDynamicBusDeviceList()
                 .stream().filter(Svsmo1t2Model.class::isInstance)
                 .map(Svsmo1t2Model.class::cast).findFirst().orElseThrow();
+        org.interpss.core.dstab.JavaFirstSvsmo1t2Ownership.check(model);
         List<double[]> actual = new ArrayList<>();
         record(actual, algorithm.getSimuTime(), network, model);
         while (algorithm.getSimuTime() < .8 - STEP / 2.0) {

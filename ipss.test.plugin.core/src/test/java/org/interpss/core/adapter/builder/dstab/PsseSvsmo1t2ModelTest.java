@@ -36,6 +36,7 @@ public class PsseSvsmo1t2ModelTest extends CorePluginTestSetup {
         assertTrue(algorithm.getAclfAlgorithm().loadflow());algorithm.setSimuOutputHandler(new StateMonitor());assertTrue(algorithm.initialization());
         var bus=context.getDStabilityNet().getDStabBus("Bus4");
         var model=(Svsmo1t2Model)bus.getDynamicBusDeviceList().stream().filter(Svsmo1t2Model.class::isInstance).findFirst().orElseThrow();
+        org.interpss.core.dstab.JavaFirstSvsmo1t2Ownership.check(model);
         double initial=model.getSusceptance(),voltage=model.getRemoteBus().getVoltageMag();assertTrue(Math.abs(initial)>1e-6);
         for(int i=0;i<20;i++)step(model,.0005);
         assertEquals(initial,model.getSusceptance(),1e-10);
@@ -51,6 +52,7 @@ public class PsseSvsmo1t2ModelTest extends CorePluginTestSetup {
         Svsmo1t2Model model = bus.getDynamicBusDeviceList().stream()
                 .filter(Svsmo1t2Model.class::isInstance)
                 .map(Svsmo1t2Model.class::cast).findFirst().orElseThrow();
+        org.interpss.core.dstab.JavaFirstSvsmo1t2Ownership.check(model);
 
         assertEquals("1", model.getSwitchedShunt().getId());
         assertEquals("Bus4", model.getRemoteBus().getId());
@@ -78,6 +80,7 @@ public class PsseSvsmo1t2ModelTest extends CorePluginTestSetup {
                     .getDynamicBusDeviceList().stream()
                     .filter(Svsmo1t2Model.class::isInstance)
                     .map(Svsmo1t2Model.class::cast).findFirst().orElseThrow();
+            org.interpss.core.dstab.JavaFirstSvsmo1t2Ownership.check(model);
             assertEquals("1", model.getSwitchedShunt().getId());
             assertEquals("Bus4", model.getRemoteBus().getId());
         } finally {
@@ -102,6 +105,7 @@ public class PsseSvsmo1t2ModelTest extends CorePluginTestSetup {
         Svsmo1t2Model model = bus.getDynamicBusDeviceList().stream()
                 .filter(Svsmo1t2Model.class::isInstance)
                 .map(Svsmo1t2Model.class::cast).findFirst().orElseThrow();
+        org.interpss.core.dstab.JavaFirstSvsmo1t2Ownership.check(model);
         Complex initialIncrement = (Complex) model.getOutputObject();
         assertEquals(0.0, initialIncrement.abs(), 1.0e-10);
         double initialB = model.getSusceptance();
@@ -131,6 +135,7 @@ public class PsseSvsmo1t2ModelTest extends CorePluginTestSetup {
         var bus = context.getDStabilityNet().getDStabBus("Bus4");
         var model = bus.getDynamicBusDeviceList().stream().filter(Svsmo1t2Model.class::isInstance)
                 .map(Svsmo1t2Model.class::cast).findFirst().orElseThrow();
+        org.interpss.core.dstab.JavaFirstSvsmo1t2Ownership.check(model);
         bus.setVoltage(new Complex(1.05, 0.0));
         assertTrue(model.initStates(bus));
         double cap = model.getData().uvSbMax();
@@ -172,6 +177,7 @@ public class PsseSvsmo1t2ModelTest extends CorePluginTestSetup {
         var model = context.getDStabilityNet().getDStabBus("Bus4").getDynamicBusDeviceList()
                 .stream().filter(Svsmo1t2Model.class::isInstance)
                 .map(Svsmo1t2Model.class::cast).findFirst().orElseThrow();
+        org.interpss.core.dstab.JavaFirstSvsmo1t2Ownership.check(model);
         double initial = model.getSusceptance();
         double minimum = model.getData().bMin();
         model.getRemoteBus().setVoltage(new Complex(1.9, 0.));
@@ -215,6 +221,7 @@ public class PsseSvsmo1t2ModelTest extends CorePluginTestSetup {
         var bank = bus.getCompensatorList().stream().filter(x -> "CP".equals(x.getId())).findFirst().orElseThrow();
         var model = bus.getDynamicBusDeviceList().stream().filter(Svsmo1t2Model.class::isInstance)
                 .map(Svsmo1t2Model.class::cast).findFirst().orElseThrow();
+        org.interpss.core.dstab.JavaFirstSvsmo1t2Ownership.check(model);
         int index = bus.getSortNumber();
         var diagonal = network.getYMatrix().getA(index, index);
         assertEquals(0.0, model.getSwitchingNamedStates().get("slot.1.inService"), 0.0);
@@ -255,7 +262,7 @@ public class PsseSvsmo1t2ModelTest extends CorePluginTestSetup {
     private static java.util.Map<String,Double> staggeredTimers(Svsmo1t2Model model)throws Exception {
         var result=new java.util.TreeMap<String,Double>();
         for(String name:new String[]{"deadbandTimer","uv1Timer","uvTripTimer","ov1Timer","ov2Timer","pllRecoveryRemaining","shortTimer"}) {
-            var field=Svsmo1t2Model.class.getDeclaredField(name);field.setAccessible(true);result.put(name,field.getDouble(model));
+            var field=Svsmo1t2Model.class.getDeclaredField(name);field.setAccessible(true);result.put(name,org.interpss.core.dstab.JavaFirstSvsmo1t2Ownership.number(field,model));
         }
         return result;
     }
@@ -265,6 +272,7 @@ public class PsseSvsmo1t2ModelTest extends CorePluginTestSetup {
         a.setSimuStepSec(1./240);a.setSimuOutputHandler(new StateMonitor());assertTrue(a.initialization());
         var bus=c.getDStabilityNet().getDStabBus("Bus4");
         var model=(Svsmo1t2Model)bus.getDynamicBusDeviceList().stream().filter(Svsmo1t2Model.class::isInstance).findFirst().orElseThrow();
+        org.interpss.core.dstab.JavaFirstSvsmo1t2Ownership.check(model);
         assertTrue(model.isStaggeredAttachmentIntact());assertTrue(model.isStaggeredOperational());
         assertTrue(model.getData().uvTrip()>0);model.getRemoteBus().setVoltage(new Complex(.5*model.getData().uvTrip(),0));
         double h=.001;model.beginStaggeredStep(h);var timers=staggeredTimers(model);
@@ -279,6 +287,7 @@ public class PsseSvsmo1t2ModelTest extends CorePluginTestSetup {
         assertTrue(a.getAclfAlgorithm().loadflow());a.setSolver(new org.interpss.dstab.algo.StaggeredEulerSolver(a));
         a.setSimuStepSec(1./240);a.setSimuOutputHandler(new StateMonitor());assertTrue(a.initialization());
         var model=(Svsmo1t2Model)c.getDStabilityNet().getDStabBus("Bus4").getDynamicBusDeviceList().stream().filter(Svsmo1t2Model.class::isInstance).findFirst().orElseThrow();
+        org.interpss.core.dstab.JavaFirstSvsmo1t2Ownership.check(model);
         for(int i=0;i<120;i++)assertTrue(a.solveDEqnStep(true));
         assertEquals(.5,a.getSimuTime(),1e-12);double[] x=new double[5];model.readStaggeredState(x,0);
         for(double value:x)assertTrue(Double.isFinite(value));
