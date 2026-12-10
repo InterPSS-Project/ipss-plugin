@@ -3858,7 +3858,8 @@ public class DStabNetworkBuilder {
             log.warn("Generator not found for DERA1: bus={}, gen={}", busId, genId);
             return null;
         }
-        return new Dera1Model(gen, bus, genId, data);
+        return com.interpss.dstab.renewable.family.RenewableModels.createDera1(
+                com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty(),gen,bus,genId,data);
     }
 
     public Regfma1Model addRegfma1(String busId, String genId, Regfma1Data data) {

@@ -57,6 +57,7 @@ public class Dera1NativeSmibConformanceTest {
 
         DStabGen gen = (DStabGen) network.getBus("Bus1").getContributeGen("1");
         Dera1Model model = (Dera1Model) gen.getDynamicGenDevice();
+        org.interpss.core.dstab.JavaFirstDera1Ownership.check(model);
         List<double[]> actual = new ArrayList<>();
         record(actual, algorithm.getSimuTime(), network, model);
         while (algorithm.getSimuTime() < 1.0 - STEP / 2.0) {

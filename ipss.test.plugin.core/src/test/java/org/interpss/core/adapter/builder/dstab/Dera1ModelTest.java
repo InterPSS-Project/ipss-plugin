@@ -28,7 +28,9 @@ public class Dera1ModelTest {
     @Test
     void flatAndWrappedRecordsResolveToTheSamePublishedModel() throws Exception {
         Dera1Model flat = load("SMIB_v33_dera1.dyr");
+        org.interpss.core.dstab.JavaFirstDera1Ownership.check(flat);
         Dera1Model wrapped = load("SMIB_v33_derau1.dyr");
+        org.interpss.core.dstab.JavaFirstDera1Ownership.check(wrapped);
 
         assertEquals(data(), flat.getData());
         assertEquals(flat.getData(), wrapped.getData());
@@ -44,6 +46,7 @@ public class Dera1ModelTest {
     void initializationIsStationaryAndCorrectsAnInvalidVoltageReference() throws Exception {
         var builder = DStabBuilderTestFixture.createBuilder();
         Dera1Model model = builder.addDera1("Bus1", "1", data());
+        org.interpss.core.dstab.JavaFirstDera1Ownership.check(model);
         model.initializeWithSignals(1.04, .7164, .2705, 1.0);
         double[] initial = model.getStateSnapshot();
 
@@ -60,6 +63,7 @@ public class Dera1ModelTest {
     void publishedPriorityFlagSelectsWhichCurrentSurvivesTheCircleLimit() throws Exception {
         var builder = DStabBuilderTestFixture.createBuilder();
         Dera1Model pPriority = builder.addDera1("Bus1", "1", withPriority(1));
+        org.interpss.core.dstab.JavaFirstDera1Ownership.check(pPriority);
         pPriority.initializeWithSignals(1.0, 1.0, .9, 1.0);
         assertEquals(1.0, pPriority.getIpcmd(1.0, 1.0, .9, 1.0), 1.0e-12);
         assertEquals(Math.sqrt(1.25 * 1.25 - 1.0),
@@ -67,6 +71,7 @@ public class Dera1ModelTest {
 
         var qBuilder = DStabBuilderTestFixture.createBuilder();
         Dera1Model qPriority = qBuilder.addDera1("Bus1", "1", withPriority(0));
+        org.interpss.core.dstab.JavaFirstDera1Ownership.check(qPriority);
         qPriority.initializeWithSignals(1.0, 1.0, .9, 1.0);
         assertEquals(.9, qPriority.getIqcmd(1.0, 1.0, .9, 1.0), 1.0e-12);
         assertEquals(Math.sqrt(1.25 * 1.25 - .9 * .9),
@@ -77,6 +82,7 @@ public class Dera1ModelTest {
     void frequencyDroopUsesDownAndUpCoefficientsOnTheirPublishedSides() throws Exception {
         var underBuilder = DStabBuilderTestFixture.createBuilder();
         Dera1Model under = underBuilder.addDera1("Bus1", "1", data());
+        org.interpss.core.dstab.JavaFirstDera1Ownership.check(under);
         under.initializeWithSignals(1.0, .5, 0.0, 1.0);
         under.nextStepWithSignals(.01, DynamicSimuMethod.MODIFIED_EULER, 0,
                 1.0, .5, 0.0, .995);
@@ -86,6 +92,7 @@ public class Dera1ModelTest {
 
         var overBuilder = DStabBuilderTestFixture.createBuilder();
         Dera1Model over = overBuilder.addDera1("Bus1", "1", data());
+        org.interpss.core.dstab.JavaFirstDera1Ownership.check(over);
         over.initializeWithSignals(1.0, .5, 0.0, 1.0);
         over.nextStepWithSignals(.01, DynamicSimuMethod.MODIFIED_EULER, 0,
                 1.0, .5, 0.0, 1.005);
@@ -124,6 +131,7 @@ public class Dera1ModelTest {
                 CASE.resolve("SMIB_v33_wt3g2.raw").toString(), CASE.resolve(dyr).toString());
         DStabGen gen = (DStabGen) context.getDStabilityNet().getBus("Bus1").getContributeGen("1");
         Dera1Model model = assertInstanceOf(Dera1Model.class, gen.getDynamicGenDevice());
+        org.interpss.core.dstab.JavaFirstDera1Ownership.check(model);
         model.initializeWithSignals(1.04, .7164, .2705, 1.0);
         return model;
     }

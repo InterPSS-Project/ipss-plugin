@@ -20,16 +20,16 @@ class StaggeredDera1SupportTest {
         if(staggered)a.setSolver(new PsseStaggeredEulerSolver(a));assertTrue(a.initialization());return a;
     }
     private Dera1Model model(com.interpss.dstab.algo.DynamicSimuAlgorithm a){
-        return (Dera1Model)((com.interpss.dstab.DStabGen)a.getNetwork().getDStabBus("Bus1").getContributeGen("1")).getDynamicGenDevice();
+        return JavaFirstDera1Ownership.checked((Dera1Model)((com.interpss.dstab.DStabGen)a.getNetwork().getDStabBus("Bus1").getContributeGen("1")).getDynamicGenDevice());
     }
     @Test void ratesHoldSignalsPreservePredictorAndUseTheExistingEquations()throws Exception {
         var a=load(true);var b=load(false);var p=model(a);var q=model(b);
         var bus=p.getDStabBus();double v=bus.getVoltageMag(),ang=bus.getVoltageAng();bus.setVoltage(v-.01,ang);
         q.getDStabBus().setVoltage(v-.01,ang);p.beginStaggeredStep(1./240);
         double[] x=new double[10],r=new double[10],observed=new double[10];p.readStaggeredState(x,0);
-        var field=Dera1Model.class.getDeclaredField("oldDerivative");field.setAccessible(true);double[] before=((double[])field.get(p)).clone();
+        var field=Dera1Model.class.getDeclaredField("oldDerivative");field.setAccessible(true);double[] before=((double[])JavaFirstDera1Ownership.array(field,p)).clone();
         p.evaluateStaggered(1./240,r,0);bus.setVoltage(v-.02,ang);p.evaluateStaggered(1./240,observed,0);
-        assertArrayEquals(r,observed,0.);assertArrayEquals(before,(double[])field.get(p),0.);
+        assertArrayEquals(r,observed,0.);assertArrayEquals(before,(double[])JavaFirstDera1Ownership.array(field,p),0.);
         p.readStaggeredState(observed,0);assertArrayEquals(x,observed,0.);
         double h=1e-7;assertTrue(q.nextStep(h,com.interpss.dstab.algo.DynamicSimuMethod.MODIFIED_EULER,0));
         observed=q.getStateSnapshot();for(int i=0;i<10;i++)assertEquals(x[i]+h*r[i],observed[i],1e-10);
@@ -42,11 +42,11 @@ class StaggeredDera1SupportTest {
         var timer=Dera1Model.class.getDeclaredField("lowTimer");timer.setAccessible(true);
         var latch=Dera1Model.class.getDeclaredField("lowTripLatched");latch.setAccessible(true);
         for(int i=0;i<20;i++)p.evaluateStaggered(1./240,r,0);
-        assertEquals(0.,timer.getDouble(p),0.);assertFalse(latch.getBoolean(p));
+        assertEquals(0.,JavaFirstDera1Ownership.number(timer,p),0.);assertFalse(JavaFirstDera1Ownership.flag(latch,p));
         double half=p.getData().tvl0()/2.;assertTrue(half>0.);assertTrue(p.afterStep(half));
-        assertEquals(half,timer.getDouble(p),1e-12);assertFalse(latch.getBoolean(p));
-        for(int i=0;i<20;i++)p.evaluateStaggered(1./240,r,0);assertEquals(half,timer.getDouble(p),0.);
-        assertTrue(p.afterStep(half));assertTrue(latch.getBoolean(p));
+        assertEquals(half,JavaFirstDera1Ownership.number(timer,p),1e-12);assertFalse(JavaFirstDera1Ownership.flag(latch,p));
+        for(int i=0;i<20;i++)p.evaluateStaggered(1./240,r,0);assertEquals(half,JavaFirstDera1Ownership.number(timer,p),0.);
+        assertTrue(p.afterStep(half));assertTrue(JavaFirstDera1Ownership.flag(latch,p));
     }
     @Test void coupledQuarterCycleDeviceRetainsEquilibriumAndRespondsToAFault()throws Exception {
         var a=load(true);var p=model(a);double[] before=p.getStateSnapshot();
