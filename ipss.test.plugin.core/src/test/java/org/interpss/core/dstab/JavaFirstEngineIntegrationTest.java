@@ -46,7 +46,7 @@ class JavaFirstEngineIntegrationTest {
         var role = com.interpss.dstab.engine.ControllerRecording.Role.EXCITER;
         monitor.addControllerMonitor("Bus1-mach1", role);
         var recording = monitor.prepareControllerMonitoring(engine, 64);
-        assertEquals(3, recording.channels().size());
+        assertEquals(5, recording.channels().size());
         monitor.recordControllers();
         int count = 1;
         for (int step = 1; step <= 40; step++) {
@@ -66,6 +66,12 @@ class JavaFirstEngineIntegrationTest {
         var samples = monitor.getControllerSamples("Bus1-mach1", role,
                 com.interpss.dstab.common.DStabOutSymbol.OUT_SYMBOL_EXC_EFD);
         assertEquals(count, samples.values().length);
+        var errors = monitor.getControllerSamples("Bus1-mach1", role, "Voltage error");
+        assertEquals(count, errors.values().length);
+        assertTrue(java.util.Arrays.stream(errors.values()).max().orElseThrow()
+                - java.util.Arrays.stream(errors.values()).min().orElseThrow() > 0.001);
+        assertEquals(errors.times()[5], errors.times()[6]);
+        assertEquals(Double.doubleToRawLongBits(errors.values()[5]), Double.doubleToRawLongBits(errors.values()[6]));
         monitor.releaseControllerMonitoring();
         assertEquals(count, monitor.getControllerSamples("Bus1-mach1", role, "First integrator").values().length);
     }

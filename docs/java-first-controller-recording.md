@@ -21,6 +21,10 @@ monitor.releaseControllerMonitoring();
 Empty names select all channels declared by the attached role. SEXS declares
 the existing `Exciter Efd` table key and the two existing named-state labels
 `First integrator` and `Second integrator`. BBSEX1 declares `Exciter Efd`.
+SEXS additionally declares pure computed `Voltage error` and `Lead-lag output`.
+BBSEX1 adds `Voltage error`, `Lead-lag output`, `Regulator output` and
+`Before field limit`. These read only declared scalar dependencies; stored
+output keys continue to mean the last published value.
 TGOV1 declares `Governor Pm` plus explicitly identified diagram views for valve,
 turbine and reheater storage. Named-state/diagram labels are distinguished from
 legacy table keys in the returned channel metadata. Unknown names or absent
@@ -41,6 +45,6 @@ completed-log export and exact monitored/unmonitored trajectories/network work.
 The primitive monitor and script-consumer checks remain green. No broad test
 catalog or elapsed-performance comparison is run for this slice.
 
-Wider model declarations, pure computed internal signals, stabilizer/limiter
+Wider model declarations/readers, stage/history-dependent signals, stabilizer/limiter
 roles, automatic event scheduling and full-run performance remain separate
 Core qualification work. This page does not expand the supported model set.
