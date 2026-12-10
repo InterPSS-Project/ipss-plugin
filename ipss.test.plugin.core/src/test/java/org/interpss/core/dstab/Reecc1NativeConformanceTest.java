@@ -92,6 +92,7 @@ public class Reecc1NativeConformanceTest {
         DStabGen gen = (DStabGen) network.getBus("Bus1").getContributeGen("1");
         Regca1Model converter = (Regca1Model) gen.getDynamicGenDevice();
         Reecc1Model model = (Reecc1Model) converter.getActiveElectricalController();
+        if(com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty().family("REECC1"))org.junit.jupiter.api.Assertions.assertInstanceOf(com.interpss.dstab.renewable.FamilyReecc1.class,model);
         List<double[]> actual = new ArrayList<>();
         record(actual, algorithm.getSimuTime(), network, converter, model);
         while (algorithm.getSimuTime() < 1.0 - STEP / 2.0) {

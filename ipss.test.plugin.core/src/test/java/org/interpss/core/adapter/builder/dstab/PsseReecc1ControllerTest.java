@@ -304,6 +304,7 @@ public class PsseReecc1ControllerTest {
         parser.parseDynFile(dyr.toString());
         assertTrue(parser.getLastImportReport().isStrictlyComplete());
         Reecc1Model model = assertInstanceOf(Reecc1Model.class, controller(builder));
+        if(com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty().family("REECC1"))org.junit.jupiter.api.Assertions.assertInstanceOf(com.interpss.dstab.renewable.FamilyReecc1.class,model);
         model.initialize(.40, .10, 1.0);
         return model;
     }

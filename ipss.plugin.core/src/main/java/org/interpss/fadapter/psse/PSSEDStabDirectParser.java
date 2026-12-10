@@ -4116,7 +4116,7 @@ public class PSSEDStabDirectParser {
                 getDouble(f, offset + 45, 0), getDouble(f, offset + 46, 0),
                 getDouble(f, offset + 47, 0), getDouble(f, offset + 48, 0),
                 getDouble(f, offset + 49, 0));
-        return builder.addReecc1(busId, genId, data) != null;
+        return builder.addReecc1Source(busId, genId, data) != null;
     }
 
     // Native wrapper: 103 0 1 5 4 3, one ICON, then five CONs.
