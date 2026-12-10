@@ -40,41 +40,41 @@
         <dependency>
             <groupId>org.apache.commons</groupId>
             <artifactId>commons-pool2</artifactId>
-            <version>2.12.1</version>
+            <version>${commons.pool2.version}</version>
         </dependency>
         <dependency>
             <groupId>org.mvel</groupId>
             <artifactId>mvel2</artifactId>
-            <version>2.5.2.Final</version>
+            <version>${mvel.version}</version>
         </dependency>
         <!-- Direct EJML use in optadj sensitivity tests (transitive via ipss.plugin.core) -->
         <dependency>
             <groupId>org.ejml</groupId>
             <artifactId>ejml-dsparse</artifactId>
-            <version>0.44.0</version>
+            <version>${ejml.version}</version>
         </dependency>
         <!-- Direct DFLib use in sample/dframe and result tests (transitive via ipss.plugin.core) -->
         <dependency>
             <groupId>org.dflib</groupId>
             <artifactId>dflib</artifactId>
-            <version>2.0.0-M7</version>
+            <version>${dflib.version}</version>
         </dependency>
         <dependency>
             <groupId>org.dflib</groupId>
             <artifactId>dflib-csv</artifactId>
-            <version>2.0.0-M7</version>
+            <version>${dflib.version}</version>
         </dependency>
 
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
-            <version>5.11.4</version>
+            <version>${junit.version}</version>
             <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>org.junit.platform</groupId>
             <artifactId>junit-platform-suite</artifactId>
-            <version>1.11.4</version>
+            <version>${junit.platform.version}</version>
             <scope>test</scope>
         </dependency>
     </dependencies>
@@ -117,7 +117,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
-                <version>3.5.2</version>
+                <version>${maven.surefire.version}</version>
                 <configuration>
                     <excludedGroups>${test.excludedGroups}</excludedGroups>
                 </configuration>

@@ -28,50 +28,50 @@
         <dependency>
             <groupId>net.java.dev.jna</groupId>
             <artifactId>jna</artifactId>
-            <version>5.18.1</version>
+            <version>${jna.version}</version>
         </dependency>
 
         <dependency>
             <groupId>com.google.code.gson</groupId>
             <artifactId>gson</artifactId>
-            <version>2.13.1</version>
+            <version>${gson.version}</version>
         </dependency>
 
         <!-- SLF4J 2.x provider (dflib pulls slf4j-api 2.x; log4j-slf4j-impl is 1.7-only) -->
         <dependency>
             <groupId>org.apache.logging.log4j</groupId>
             <artifactId>log4j-slf4j2-impl</artifactId>
-            <version>2.25.5</version>
+            <version>${log4j.version}</version>
         </dependency>
 
         <dependency>
             <groupId>org.mvel</groupId>
             <artifactId>mvel2</artifactId>
-            <version>2.5.2.Final</version>
+            <version>${mvel.version}</version>
         </dependency>
         <!-- https://mvnrepository.com/artifact/org.apache.groovy/groovy -->
         <dependency>
             <groupId>org.apache.groovy</groupId>
             <artifactId>groovy</artifactId>
-            <version>4.0.27</version>
+            <version>${groovy.version}</version>
         </dependency>
 
         <dependency>
             <groupId>org.apache.poi</groupId>
             <artifactId>poi</artifactId>
-            <version>5.4.0</version>
+            <version>${poi.version}</version>
         </dependency>
         <dependency>
             <groupId>org.apache.poi</groupId>
             <artifactId>poi-ooxml</artifactId>
-            <version>5.4.0</version>
+            <version>${poi.version}</version>
         </dependency>
         
         <!-- Sparse sensitivity matrices (org.ejml.data.DMatrixSparseCSC in optadj) -->
         <dependency>
             <groupId>org.ejml</groupId>
             <artifactId>ejml-dsparse</artifactId>
-            <version>0.44.0</version>
+            <version>${ejml.version}</version>
         </dependency>
 
         <!-- https://mvnrepository.com/artifact/com.datumbox/lpsolve -->
@@ -84,38 +84,38 @@
         <dependency>
             <groupId>org.apache.commons</groupId>
             <artifactId>commons-pool2</artifactId>
-            <version>2.12.1</version>
+            <version>${commons.pool2.version}</version>
         </dependency>
 
         <!-- https://mvnrepository.com/artifact/org.dflib/dflib -->
         <dependency>
             <groupId>org.dflib</groupId>
             <artifactId>dflib</artifactId>
-            <version>2.0.0-M7</version>
+            <version>${dflib.version}</version>
         </dependency>
 
         <dependency>
             <groupId>org.dflib</groupId>
             <artifactId>dflib-json</artifactId>
-            <version>2.0.0-M7</version>
+            <version>${dflib.version}</version>
         </dependency>
 
         <dependency>
             <groupId>org.dflib</groupId>
             <artifactId>dflib-csv</artifactId>
-            <version>2.0.0-M7</version>
+            <version>${dflib.version}</version>
         </dependency>
 
         <dependency>
             <groupId>org.dflib</groupId>
             <artifactId>dflib-parquet</artifactId>
-            <version>2.0.0-M7</version>
+            <version>${dflib.version}</version>
         </dependency>
 
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
-            <version>5.11.4</version>
+            <version>${junit.version}</version>
             <scope>test</scope>
         </dependency>
 
@@ -123,12 +123,12 @@
         <dependency>
             <groupId>org.apache.jena</groupId>
             <artifactId>jena-core</artifactId>
-            <version>4.10.0</version>
+            <version>${jena.version}</version>
         </dependency>
         <dependency>
             <groupId>org.apache.jena</groupId>
             <artifactId>jena-arq</artifactId>
-            <version>4.10.0</version>
+            <version>${jena.version}</version>
         </dependency>
 
     </dependencies>
@@ -138,7 +138,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-jar-plugin</artifactId>
-                <version>3.4.2</version>
+                <version>${maven.jar.plugin.version}</version>
                 <executions>
                     <execution>
                         <phase>process-test-classes</phase>
@@ -152,7 +152,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
-                <version>3.5.2</version>
+                <version>${maven.surefire.version}</version>
                 <configuration>
                     <failIfNoTests>false</failIfNoTests>
                 </configuration>
@@ -160,7 +160,7 @@
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>exec-maven-plugin</artifactId>
-                <version>3.1.0</version>
+                <version>${exec.plugin.version}</version>
                 <configuration>
                     <mainClass>org.interpss.aclf.EInterconnectAllCtrlSample</mainClass>
                     <classpathScope>runtime</classpathScope>
@@ -169,7 +169,7 @@
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>build-helper-maven-plugin</artifactId>
-                <version>3.3.0</version>
+                <version>${build.helper.plugin.version}</version>
                 <executions>
                     <execution>
                         <id>add-source</id>
