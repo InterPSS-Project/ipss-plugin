@@ -51,3 +51,4 @@ ipss.test.plugin.core/src/test/resources/reference/**
 **/target/classes/**/*.*
 ipss.plugin.3phase/.settings/org.eclipse.jdt.core.prefs
 ipss.plugin.ecf/.classpath
+ipss.plugin.core/src/sample/java/org/interpss/optadj/ieee39/sparse/notes.txt
