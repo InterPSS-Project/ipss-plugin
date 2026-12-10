@@ -56,7 +56,7 @@ public class Svsmo3t2StaggeredSmibTest extends CorePluginTestSetup {
 
     private static Svsmo3t2Model model(SimuContext context) {
         return (Svsmo3t2Model) context.getDStabilityNet().getDStabBus("Bus3").getDynamicBusDeviceList().stream()
-                .filter(Svsmo3t2Model.class::isInstance).findFirst().orElseThrow();
+                .filter(Svsmo3t2Model.class::isInstance).map(org.interpss.core.dstab.JavaFirstSvsmo3t2Ownership::checked).findFirst().orElseThrow();
     }
 
     @Test void sixStoredCoordinatesBindAndFlatStartStaysAtEquilibrium(@TempDir Path folder) throws Exception {

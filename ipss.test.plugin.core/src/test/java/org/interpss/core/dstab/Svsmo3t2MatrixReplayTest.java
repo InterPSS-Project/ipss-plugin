@@ -97,7 +97,7 @@ public class Svsmo3t2MatrixReplayTest extends CorePluginTestSetup {
         Svsmo3t2TestResolution.retainSourceResolution(algorithm);
         assertTrue(algorithm.initialization());
         var bus = net.getDStabBus("Bus3");
-        var model = bus.getDynamicBusDeviceList().stream().filter(Svsmo3t2Model.class::isInstance)
+        var model = bus.getDynamicBusDeviceList().stream().filter(Svsmo3t2Model.class::isInstance).map(org.interpss.core.dstab.JavaFirstSvsmo3t2Ownership::checked)
                 .map(Svsmo3t2Model.class::cast).findFirst().orElseThrow();
         List<String> lines = Files.readAllLines(root.resolve("reference.csv"));
         List<String> header = Arrays.asList(lines.get(0).split(","));

@@ -115,7 +115,7 @@ public class Svsmo3t2MssReplayTest extends CorePluginTestSetup {
             Svsmo3t2TestResolution.retainSourceResolution(algo);
         assertTrue(algo.initialization());
             var model = (Svsmo3t2Model) net.getDStabBus("Bus3").getDynamicBusDeviceList().stream()
-                    .filter(Svsmo3t2Model.class::isInstance).findFirst().orElseThrow();
+                    .filter(Svsmo3t2Model.class::isInstance).map(org.interpss.core.dstab.JavaFirstSvsmo3t2Ownership::checked).findFirst().orElseThrow();
             double initialSchedule = model.getScheduledVoltage();
             String[] names = {"V_1", "V_2", "V_3", "MACHINE_ANGLE", "VAR_0", "STATE_0", "STATE_1", "STATE_2", "STATE_3", "STATE_4", "STATE_5"};
             var frames = new ArrayList<double[]>();
@@ -264,7 +264,7 @@ public class Svsmo3t2MssReplayTest extends CorePluginTestSetup {
     private static double[] frame(com.interpss.dstab.algo.DynamicSimuAlgorithm algo) {
         var net = algo.getNetwork();
         var model = (Svsmo3t2Model) net.getDStabBus("Bus3").getDynamicBusDeviceList().stream()
-                .filter(Svsmo3t2Model.class::isInstance).findFirst().orElseThrow();
+                .filter(Svsmo3t2Model.class::isInstance).map(org.interpss.core.dstab.JavaFirstSvsmo3t2Ownership::checked).findFirst().orElseThrow();
         var values = new double[12];
         for (int i = 0; i < 3; i++) values[i] = net.getBus("Bus" + (i + 1)).getVoltageMag();
         values[3] = Math.toDegrees(net.getMachine("Bus2-mach1").getAngle());
@@ -285,13 +285,13 @@ public class Svsmo3t2MssReplayTest extends CorePluginTestSetup {
         @Override public void afterStep(double time) throws com.interpss.dstab.common.DStabSimuException {
             if(singleClock) {
                 var model=(Svsmo3t2Model)dstabAlgo.getNetwork().getDStabBus("Bus3").getDynamicBusDeviceList().stream()
-                        .filter(Svsmo3t2Model.class::isInstance).findFirst().orElseThrow();
+                        .filter(Svsmo3t2Model.class::isInstance).map(org.interpss.core.dstab.JavaFirstSvsmo3t2Ownership::checked).findFirst().orElseThrow();
                 double h=dstabAlgo.getSimuStepSec();
                 assertEquals((double)acceptedClock+h,model.getIntegrationTime(),1e-12,"The ordinary corrector advances exactly once");
                 acceptedClock+=(float)h;
                 // Test-only boundary cut: preserve all ordinary numerical states,
                 // changing only the clock supplied to accepted physical switching.
-                try {var field=Svsmo3t2Model.class.getDeclaredField("integrationTime");field.setAccessible(true);field.setDouble(model,acceptedClock);}
+                try {var field=Svsmo3t2Model.class.getDeclaredField("integrationTime");field.setAccessible(true);org.interpss.core.dstab.JavaFirstSvsmo3t2Ownership.setNumber(field,model,acceptedClock);}
                 catch(ReflectiveOperationException error){throw new AssertionError(error);}
             }
             super.afterStep(time);
@@ -338,7 +338,7 @@ public class Svsmo3t2MssReplayTest extends CorePluginTestSetup {
             var ctx = new PSSEMultiFileLoader().loadDStab(root.resolve("smib.raw").toString(), root.resolve("smib.dyr").toString());
             var net = ctx.getDStabilityNet();
             var model = (Svsmo3t2Model) net.getDStabBus("Bus3").getDynamicBusDeviceList().stream()
-                    .filter(Svsmo3t2Model.class::isInstance).findFirst().orElseThrow();
+                    .filter(Svsmo3t2Model.class::isInstance).map(org.interpss.core.dstab.JavaFirstSvsmo3t2Ownership::checked).findFirst().orElseThrow();
             var c = new Svsmo3t2MssController(model.getData());
             var nominalClock = new Svsmo3t2MssController(model.getData());
             double[] b = new double[8];

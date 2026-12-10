@@ -21,7 +21,7 @@ public class Svsmo3t2MssKernelTest extends CorePluginTestSetup {
         var context = new PSSEMultiFileLoader().loadDStab(root.resolve("smib.raw").toString(),
                 root.resolve("smib.dyr").toString());
         var model = (Svsmo3t2Model) context.getDStabilityNet().getDStabBus("Bus3")
-                .getDynamicBusDeviceList().stream().filter(Svsmo3t2Model.class::isInstance).findFirst().orElseThrow();
+                .getDynamicBusDeviceList().stream().filter(Svsmo3t2Model.class::isInstance).map(org.interpss.core.dstab.JavaFirstSvsmo3t2Ownership::checked).findFirst().orElseThrow();
         var devices = new ArrayList<Svsmo3t2Data.MssDevice>();
         for (int i = 0; i < 8; i++) devices.add(new Svsmo3t2Data.MssDevice(i < slots ? 3 : 0, "S" + i));
         var fields = Svsmo3t2Data.class.getRecordComponents();

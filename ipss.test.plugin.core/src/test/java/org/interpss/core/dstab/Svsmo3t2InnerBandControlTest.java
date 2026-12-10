@@ -119,7 +119,7 @@ public class Svsmo3t2InnerBandControlTest extends CorePluginTestSetup {
         }
         algorithm.setSolver(solver);assertTrue(algorithm.initialization());
         var model=(Svsmo3t2Model)network.getDStabBus("Bus3").getDynamicBusDeviceList().stream()
-                .filter(Svsmo3t2Model.class::isInstance).findFirst().orElseThrow();
+                .filter(Svsmo3t2Model.class::isInstance).map(org.interpss.core.dstab.JavaFirstSvsmo3t2Ownership::checked).findFirst().orElseThrow();
         double schedule=model.getScheduledVoltage();var frames=new ArrayList<double[]>();
         for(int tick=0;tick<=2000;tick++) {
             frames.add(frame(algorithm,model));if(tick==2000)break;

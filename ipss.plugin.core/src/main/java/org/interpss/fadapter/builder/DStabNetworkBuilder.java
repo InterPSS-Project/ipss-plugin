@@ -3961,7 +3961,8 @@ public class DStabNetworkBuilder {
             if (device instanceof Svsmo3t2Model existing && existing.getStaticDevice() == match)
                 throw new IllegalArgumentException("Duplicate FACTS controller: " + factsName);
         }
-        return new Svsmo3t2Model(host, remote, match, data);
+        return com.interpss.dstab.svc.family.SvcModels.createSvsmo3t2(
+                com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty(),host,remote,match,data);
     }
 
     public Reecb1Model addReecb1(String busId, String genId, Reecb1Data data) {

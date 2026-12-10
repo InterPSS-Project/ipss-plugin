@@ -448,7 +448,7 @@ public class Svsmo3t2LimiterSmibTest extends CorePluginTestSetup {
 
     private static Svsmo3t2Model model(DynamicSimuAlgorithm algorithm) {
         return (Svsmo3t2Model) algorithm.getNetwork().getDStabBus("Bus3").getDynamicBusDeviceList().stream()
-                .filter(Svsmo3t2Model.class::isInstance).findFirst().orElseThrow();
+                .filter(Svsmo3t2Model.class::isInstance).map(org.interpss.core.dstab.JavaFirstSvsmo3t2Ownership::checked).findFirst().orElseThrow();
     }
 
     private static double[] frame(DynamicSimuAlgorithm algorithm) {

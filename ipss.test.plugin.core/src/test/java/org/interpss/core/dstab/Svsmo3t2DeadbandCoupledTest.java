@@ -46,7 +46,7 @@ public class Svsmo3t2DeadbandCoupledTest extends CorePluginTestSetup {
             for(var bus:net.getBusList()) for(var device:bus.getDynamicBusDeviceList())
                 if(device instanceof Svsmo3t2Model model) model.setLocalStepCount(1);
             assertTrue(a.initialization());
-            var m=(Svsmo3t2Model)net.getDStabBus("Bus3").getDynamicBusDeviceList().stream().filter(Svsmo3t2Model.class::isInstance).findFirst().orElseThrow();
+            var m=(Svsmo3t2Model)net.getDStabBus("Bus3").getDynamicBusDeviceList().stream().filter(Svsmo3t2Model.class::isInstance).map(org.interpss.core.dstab.JavaFirstSvsmo3t2Ownership::checked).findFirst().orElseThrow();
             var frames=new ArrayList<Map<String,Double>>();var eventFrames=new HashMap<Integer,Map<String,Double>>();double schedule=m.getScheduledVoltage();
             for(int tick=0;tick<=2000;tick++) {
                 frames.add(frame(a,m));if(tick==2000)break;

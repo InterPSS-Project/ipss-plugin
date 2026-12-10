@@ -38,7 +38,7 @@ class Svsmo3t2LocalSubstepsTest extends CorePluginTestSetup {
         algorithm.getAclfAlgorithm().getLfAdjAlgo().getVoltAdjConfig().setAdjTolerance(1e-9);
         assertTrue(algorithm.getAclfAlgorithm().loadflow());
         var model = (Svsmo3t2Model) net.getDStabBus("Bus3").getDynamicBusDeviceList().stream()
-                .filter(Svsmo3t2Model.class::isInstance).findFirst().orElseThrow();
+                .filter(Svsmo3t2Model.class::isInstance).map(org.interpss.core.dstab.JavaFirstSvsmo3t2Ownership::checked).findFirst().orElseThrow();
         if (localSteps > 0) model.setLocalStepCount(localSteps);
         algorithm.setSimuStepSec(.0005);
         algorithm.setSimuMethod(DynamicSimuMethod.MODIFIED_EULER);

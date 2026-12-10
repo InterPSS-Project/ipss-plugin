@@ -200,7 +200,7 @@ public class Svsmo3t2CoupledSmibTest extends CorePluginTestSetup {
         double[] frame(double time) {
             var net = algorithm.getNetwork();
             var model = net.getDStabBus("Bus3").getDynamicBusDeviceList().stream()
-                    .filter(Svsmo3t2Model.class::isInstance).map(Svsmo3t2Model.class::cast).findFirst().orElseThrow();
+                    .filter(Svsmo3t2Model.class::isInstance).map(org.interpss.core.dstab.JavaFirstSvsmo3t2Ownership::checked).map(Svsmo3t2Model.class::cast).findFirst().orElseThrow();
             var states = model.getNamedStates().values().iterator();
             return new double[]{time, net.getBus("Bus1").getVoltageMag(), net.getBus("Bus2").getVoltageMag(),
                     net.getBus("Bus3").getVoltageMag(), Math.toDegrees(net.getMachine("Bus2-mach1").getAngle()),

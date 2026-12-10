@@ -182,7 +182,7 @@ public class Svsmo3t2DeadbandRelockTest extends CorePluginTestSetup {
         a.getAclfAlgorithm().getLfAdjAlgo().setLocalContinuousSvcAsPv(true);
         a.getAclfAlgorithm().setTolerance(1e-10);assertTrue(a.getAclfAlgorithm().loadflow());a.setSimuOutputHandler(new StateMonitor());assertTrue(a.initialization());
         var b=c.getDStabilityNet().getDStabBus("Bus3");b.setVoltage(Complex.ONE);
-        return (Svsmo3t2Model)b.getDynamicBusDeviceList().stream().filter(Svsmo3t2Model.class::isInstance).findFirst().orElseThrow();
+        return (Svsmo3t2Model)b.getDynamicBusDeviceList().stream().filter(Svsmo3t2Model.class::isInstance).map(org.interpss.core.dstab.JavaFirstSvsmo3t2Ownership::checked).findFirst().orElseThrow();
     }
     private static List<Map<String,Double>> rows(Path p)throws Exception {
         var lines=Files.readAllLines(p);String[] names=lines.getFirst().split(",");var result=new ArrayList<Map<String,Double>>();

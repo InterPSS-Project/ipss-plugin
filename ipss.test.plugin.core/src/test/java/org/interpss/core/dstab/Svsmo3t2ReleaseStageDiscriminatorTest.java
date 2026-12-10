@@ -114,7 +114,7 @@ public class Svsmo3t2ReleaseStageDiscriminatorTest extends CorePluginTestSetup {
         algorithm.setSimuOutputHandler(new StateMonitor()); Svsmo3t2TestResolution.retainSourceResolution(algorithm);
         assertTrue(algorithm.initialization());
         var bus = context.getDStabilityNet().getDStabBus("Bus3");
-        var model = (Svsmo3t2Model)bus.getDynamicBusDeviceList().stream().filter(Svsmo3t2Model.class::isInstance).findFirst().orElseThrow();
+        var model = (Svsmo3t2Model)bus.getDynamicBusDeviceList().stream().filter(Svsmo3t2Model.class::isInstance).map(org.interpss.core.dstab.JavaFirstSvsmo3t2Ownership::checked).findFirst().orElseThrow();
         bus.setVoltage(new Complex(voltage,0)); model.setScheduledVoltage(reference);
         model.applyStaggeredState(states,0,H); return model;
     }

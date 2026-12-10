@@ -11,6 +11,6 @@ final class Svsmo3t2TestResolution {
     static void retainSourceResolution(DynamicSimuAlgorithm algorithm) {
         for (var bus : algorithm.getNetwork().getBusList())
             for (var device : bus.getDynamicBusDeviceList())
-                if (device instanceof Svsmo3t2Model model) model.setLocalStepCount(1);
+                if (device instanceof Svsmo3t2Model model) { JavaFirstSvsmo3t2Ownership.check(model); model.setLocalStepCount(1); }
     }
 }

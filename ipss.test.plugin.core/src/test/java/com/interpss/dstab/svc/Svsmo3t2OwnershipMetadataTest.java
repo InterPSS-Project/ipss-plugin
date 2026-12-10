@@ -70,12 +70,12 @@ public class Svsmo3t2OwnershipMetadataTest extends CorePluginTestSetup {
         var empty = com.interpss.dstab.DStabObjectFactory.createDStabBus("Bus4", net).orElseThrow();
         var original = (Svsmo3t2Model) net.getDStabBus("Bus3").getDynamicBusDeviceList().getFirst();
         var first = Svsmo3t2PeerRegistry.acquire(net);
-        var added = new Svsmo3t2Model(empty, empty, original.getStaticDevice(), original.getData());
+        var added = org.interpss.core.dstab.JavaFirstSvsmo3t2Ownership.create(empty, empty, original.getStaticDevice(), original.getData());
         empty.getDynamicBusDeviceList().add(added);
         assertThrows(IllegalStateException.class, first::preflight);
         var second = Svsmo3t2PeerRegistry.acquire(net);
         assertNotSame(first, second); second.preflight();
-        var replacement = new Svsmo3t2Model(empty, empty, original.getStaticDevice(), original.getData());
+        var replacement = org.interpss.core.dstab.JavaFirstSvsmo3t2Ownership.create(empty, empty, original.getStaticDevice(), original.getData());
         empty.getDynamicBusDeviceList().remove(added);
         assertEquals(1, empty.getDynamicBusDeviceList().size());
         assertSame(replacement, empty.getDynamicBusDeviceList().getFirst());

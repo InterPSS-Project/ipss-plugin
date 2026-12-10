@@ -108,10 +108,10 @@ public class Svsmo3t2MssBoundaryTest extends CorePluginTestSetup {
         var keys = new ArrayList<>(data(3).mssDevices());
         keys.set(1, keys.getFirst());
         var duplicate = Svsmo3t2MssKernelTest.data(Map.of("mssSwitchingFlag", 1, "mssDevices", keys), 2);
-        assertThrows(IllegalArgumentException.class, () -> new Svsmo3t2Model(bus, bus,
+        assertThrows(IllegalArgumentException.class, () -> org.interpss.core.dstab.JavaFirstSvsmo3t2Ownership.create(bus, bus,
                 bus.getStaticVarCompensatorList().getFirst(), duplicate));
         assertEquals(before, bus.getDynamicBusDeviceList());
-        assertThrows(IllegalArgumentException.class, () -> new Svsmo3t2Model(bus, bus,
+        assertThrows(IllegalArgumentException.class, () -> org.interpss.core.dstab.JavaFirstSvsmo3t2Ownership.create(bus, bus,
                 bus.getStaticVarCompensatorList().getFirst(), data(99)));
         assertEquals(before, bus.getDynamicBusDeviceList());
         assertFalse(bus.getCompensator("S0").isActive());
@@ -124,12 +124,12 @@ public class Svsmo3t2MssBoundaryTest extends CorePluginTestSetup {
             var context = context(Files.createDirectory(temporary.resolve(Boolean.toString(enabled))), 3, .1, false);
             var net = context.getDStabilityNet();
             var bus = net.getDStabBus("Bus3");
-            var old = (Svsmo3t2Model) bus.getDynamicBusDeviceList().stream().filter(Svsmo3t2Model.class::isInstance).findFirst().orElseThrow();
+            var old = (Svsmo3t2Model) bus.getDynamicBusDeviceList().stream().filter(Svsmo3t2Model.class::isInstance).map(org.interpss.core.dstab.JavaFirstSvsmo3t2Ownership::checked).findFirst().orElseThrow();
             old.setDStabBus(null);
             var params = Svsmo3t2MssKernelTest.data(Map.of("mssSwitchingFlag", enabled ? 1 : 0,
                     "mssDevices", data(3).mssDevices(), "mssBreakerTime", 0., "mssSwitchingTime", 0.,
                     "mssUpperCurrent", .2, "mssLowerCurrent", -.5), 1);
-            var model = new Svsmo3t2Model(bus, bus, bus.getStaticVarCompensatorList().getFirst(), params);
+            var model = org.interpss.core.dstab.JavaFirstSvsmo3t2Ownership.create(bus, bus, bus.getStaticVarCompensatorList().getFirst(), params);
             var algo = context.getDynSimuAlgorithm();
             net.setStaticLoadIncludedInYMatrix(true);
             net.setStaticLoadModel(com.interpss.dstab.StaticLoadModel.CONST_Z);
@@ -170,7 +170,7 @@ public class Svsmo3t2MssBoundaryTest extends CorePluginTestSetup {
         var net = context.getDStabilityNet();
         var bus = net.getDStabBus("Bus3");
         var peer = (Svsmo3t2Model) bus.getDynamicBusDeviceList().stream()
-                .filter(Svsmo3t2Model.class::isInstance).findFirst().orElseThrow();
+                .filter(Svsmo3t2Model.class::isInstance).map(org.interpss.core.dstab.JavaFirstSvsmo3t2Ownership::checked).findFirst().orElseThrow();
         var boundary = new Svsmo3t2MssBoundary(net, data(3));
         boundary.initialize();
         var controllerBefore = boundary.getNamedStates();
@@ -212,7 +212,7 @@ public class Svsmo3t2MssBoundaryTest extends CorePluginTestSetup {
         var net = context.getDStabilityNet();
         var bus = net.getDStabBus("Bus3");
         var peer = (Svsmo3t2Model) bus.getDynamicBusDeviceList().stream()
-                .filter(Svsmo3t2Model.class::isInstance).findFirst().orElseThrow();
+                .filter(Svsmo3t2Model.class::isInstance).map(org.interpss.core.dstab.JavaFirstSvsmo3t2Ownership::checked).findFirst().orElseThrow();
         var boundary = new Svsmo3t2MssBoundary(net, data(3)); boundary.initialize();
         var before = boundary.getNamedStates();
         assertTrue(peer.nextStep(.0005, com.interpss.dstab.algo.DynamicSimuMethod.MODIFIED_EULER, 0));
@@ -236,10 +236,10 @@ public class Svsmo3t2MssBoundaryTest extends CorePluginTestSetup {
         var oldBoundary = new Svsmo3t2MssBoundary(net, data(3)); oldBoundary.initialize();
         var host = net.getDStabBus("Bus3");
         var existing = (Svsmo3t2Model) host.getDynamicBusDeviceList().stream()
-                .filter(Svsmo3t2Model.class::isInstance).findFirst().orElseThrow();
+                .filter(Svsmo3t2Model.class::isInstance).map(org.interpss.core.dstab.JavaFirstSvsmo3t2Ownership::checked).findFirst().orElseThrow();
         var previouslyEmpty = net.getDStabBus("Bus1");
         assertTrue(previouslyEmpty.getDynamicBusDeviceList().isEmpty());
-        new Svsmo3t2Model(previouslyEmpty, previouslyEmpty, existing.getStaticDevice(), existing.getData());
+        org.interpss.core.dstab.JavaFirstSvsmo3t2Ownership.create(previouslyEmpty, previouslyEmpty, existing.getStaticDevice(), existing.getData());
         var fresh = new Svsmo3t2MssBoundary(net, data(3)); fresh.initialize();
         var before = oldBoundary.getNamedStates();
         assertThrows(IllegalStateException.class, () -> oldBoundary.advance(0, 1));

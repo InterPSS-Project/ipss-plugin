@@ -32,11 +32,11 @@ public class Svsmo3t2MssTripOrderingTest extends CorePluginTestSetup {
             Files.writeString(folder.resolve("models.dyr"),dyr+"\n"+dyr.substring(dyr.indexOf("'STATCOM A'")).replace("STATCOM A","STATCOM B"));
             var context=new PSSEMultiFileLoader().loadDStab(folder.resolve("network.raw").toString(),folder.resolve("models.dyr").toString());
             var net=context.getDStabilityNet(); var bus=net.getDStabBus("Bus3");
-            var originals=bus.getDynamicBusDeviceList().stream().filter(Svsmo3t2Model.class::isInstance).map(Svsmo3t2Model.class::cast).toList();
+            var originals=bus.getDynamicBusDeviceList().stream().filter(Svsmo3t2Model.class::isInstance).map(org.interpss.core.dstab.JavaFirstSvsmo3t2Ownership::checked).map(Svsmo3t2Model.class::cast).toList();
             assertEquals(2, originals.size());
             bus.getDynamicBusDeviceList().removeAll(originals);
-            var a=new Svsmo3t2Model(bus,bus,originals.get(0).getStaticDevice(),Svsmo3t2MssKernelTest.data(Map.of("tripVoltage",.99,"tripTime",.01),0));
-            var b=new Svsmo3t2Model(bus,bus,originals.get(1).getStaticDevice(),Svsmo3t2MssKernelTest.data(Map.of("mssSwitchingFlag",scenario.equals("mss")?1:0,"mssUpperCurrent",-.1,"mssLowerCurrent",-.5,"mssSwitchingTime",.02,"mssBreakerTime",0.),1));
+            var a=org.interpss.core.dstab.JavaFirstSvsmo3t2Ownership.create(bus,bus,originals.get(0).getStaticDevice(),Svsmo3t2MssKernelTest.data(Map.of("tripVoltage",.99,"tripTime",.01),0));
+            var b=org.interpss.core.dstab.JavaFirstSvsmo3t2Ownership.create(bus,bus,originals.get(1).getStaticDevice(),Svsmo3t2MssKernelTest.data(Map.of("mssSwitchingFlag",scenario.equals("mss")?1:0,"mssUpperCurrent",-.1,"mssLowerCurrent",-.5,"mssSwitchingTime",.02,"mssBreakerTime",0.),1));
             bus.getDynamicBusDeviceList().add(a);bus.getDynamicBusDeviceList().add(b);
             var algo=context.getDynSimuAlgorithm(); net.setStaticLoadIncludedInYMatrix(true);net.setStaticLoadModel(StaticLoadModel.CONST_Z);net.setReactiveStaticLoadModel(StaticLoadModel.CONST_Z);
             algo.getAclfAlgorithm().setTolerance(1e-10);algo.getAclfAlgorithm().getLfAdjAlgo().setLocalContinuousSvcAsPv(true);assertTrue(algo.getAclfAlgorithm().loadflow());

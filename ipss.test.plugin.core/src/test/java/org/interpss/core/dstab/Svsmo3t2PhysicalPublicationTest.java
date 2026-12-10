@@ -50,7 +50,7 @@ public class Svsmo3t2PhysicalPublicationTest extends org.interpss.CorePluginTest
                 @Override public boolean networkSolutionStep() throws com.interpss.dstab.common.DStabSimuException {fail.run();return super.networkSolutionStep();}
             };
             a.setSolver(solver);assertTrue(a.initialization());
-            owner[0]=(Svsmo3t2Model)net.getDStabBus("Bus3").getDynamicBusDeviceList().stream().filter(Svsmo3t2Model.class::isInstance).findFirst().orElseThrow();
+            owner[0]=(Svsmo3t2Model)net.getDStabBus("Bus3").getDynamicBusDeviceList().stream().filter(Svsmo3t2Model.class::isInstance).map(org.interpss.core.dstab.JavaFirstSvsmo3t2Ownership::checked).findFirst().orElseThrow();
             var m=owner[0];old[0]=m.getCurrent();m.setScheduledVoltage(m.getScheduledVoltage()+.007);assertTrue(m.nextStep(0,DynamicSimuMethod.MODIFIED_EULER,0));
             double[] before=states(m);var history=m.getIntegrationHistories();armed[0]=true;
             var failure=assertThrows(Exception.class,()->solver.nextStep(0,.0005,DynamicSimuMethod.MODIFIED_EULER));assertTrue(failure.toString().contains("Synthetic network failure") || (failure.getCause()!=null&&failure.getCause().toString().contains("Synthetic network failure")));assertTrue(observed[0]);

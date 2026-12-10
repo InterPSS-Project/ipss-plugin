@@ -63,7 +63,7 @@ public class PsseSvsmo3t2ModelTest extends CorePluginTestSetup {
         var loader = new PSSEMultiFileLoader();
         var network = loader.loadDStab(FIXTURE.resolve("smib.raw").toString(), repeated.toString()).getDStabilityNet();
         assertEquals(1, network.getDStabBus("Bus3").getDynamicBusDeviceList().stream()
-                .filter(Svsmo3t2Model.class::isInstance).count());
+                .filter(Svsmo3t2Model.class::isInstance).map(org.interpss.core.dstab.JavaFirstSvsmo3t2Ownership::checked).count());
         assertEquals(org.interpss.fadapter.psse.dyr.DynamicModelImportStatus.ERROR,
                 loader.getLastDynamicImportReport().entries().get(3).status());
         assertTrue(loader.getLastDynamicImportReport().entries().get(3).message().contains("Duplicate FACTS controller"));
@@ -95,7 +95,7 @@ public class PsseSvsmo3t2ModelTest extends CorePluginTestSetup {
             algorithm.setSimuOutputHandler(new StateMonitor());
             assertTrue(algorithm.initialization());
             var model = context.getDStabilityNet().getDStabBus("Bus3").getDynamicBusDeviceList().stream()
-                    .filter(Svsmo3t2Model.class::isInstance).map(Svsmo3t2Model.class::cast).findFirst().orElseThrow();
+                    .filter(Svsmo3t2Model.class::isInstance).map(org.interpss.core.dstab.JavaFirstSvsmo3t2Ownership::checked).map(Svsmo3t2Model.class::cast).findFirst().orElseThrow();
             assertEquals(1, model.getData().nonlinearDroopFlag());
             assertEquals(gains[i][0], model.getData().kpr());
             assertEquals(gains[i][1], model.getData().kir());
@@ -124,7 +124,7 @@ public class PsseSvsmo3t2ModelTest extends CorePluginTestSetup {
         algorithm.setSimuOutputHandler(new StateMonitor());
         assertTrue(algorithm.initialization());
         var bus = network.getDStabBus("Bus3");
-        var model = bus.getDynamicBusDeviceList().stream().filter(Svsmo3t2Model.class::isInstance)
+        var model = bus.getDynamicBusDeviceList().stream().filter(Svsmo3t2Model.class::isInstance).map(org.interpss.core.dstab.JavaFirstSvsmo3t2Ownership::checked)
                 .map(Svsmo3t2Model.class::cast).findFirst().orElseThrow();
         assertEquals("STATCOM A", model.getId());
         assertNull(bus.getBusFreqMeasureBlock(), "Voltage-only STATCOM must not retain unused frequency measurement");
