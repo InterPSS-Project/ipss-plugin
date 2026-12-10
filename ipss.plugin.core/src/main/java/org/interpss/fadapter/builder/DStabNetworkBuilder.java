@@ -4132,7 +4132,8 @@ public class DStabNetworkBuilder {
                 if(nominal.putIfAbsent(key,value)!=null)throw new IllegalArgumentException("Duplicate REPCC shunt "+key);
             }
         }
-        var plant=new com.interpss.dstab.renewable.RepccModel(data,converter,nominal);electrical.setRepccController(plant);return plant;
+        var plant=com.interpss.dstab.renewable.family.RenewableModels.createRepcc(
+                com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty(),data,converter,nominal);electrical.setRepccController(plant);return plant;
     }
 
     public Repca1Model addRepca1(String busId, String genId, Repca1Data data) {

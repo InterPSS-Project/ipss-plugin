@@ -24,7 +24,8 @@ import org.junit.jupiter.api.io.TempDir;
 public class RepccRuntimeNativeSmibTest extends CorePluginTestSetup {
     private static double[] snapshot(DynamicSimuAlgorithm algorithm){
         var net=algorithm.getNetwork();var converter=(Regca1Model)((DStabGen)net.getBus("Bus1").getContributeGen("1")).getDynamicGenDevice();
-        var plant=converter.getActiveElectricalController().getRepccController();double[] result=new double[18];
+        var plant=converter.getActiveElectricalController().getRepccController();
+        org.interpss.core.dstab.JavaFirstRepccOwnership.check(plant);double[] result=new double[18];
         for(int i=0;i<3;i++)result[i]=net.getBus("Bus"+(i+1)).getVoltageMag();
         result[3]=result[0]*converter.getIp()/2;result[4]=result[0]*converter.getIq()/2;
         System.arraycopy(plant.getKernel().states(),0,result,5,13);return result;

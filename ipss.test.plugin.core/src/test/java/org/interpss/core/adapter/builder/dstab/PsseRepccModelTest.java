@@ -40,7 +40,8 @@ public class PsseRepccModelTest extends CorePluginTestSetup {
     @Test void exactSchemaAndPlantBeforeConverterOrderingAreAccepted(@TempDir Path dir) throws Exception {
         for(String text:List.of(input(),plant()+"\n"+withoutPlant())){
             var b=builder();assertTrue(parse(b,dir,text).getLastImportReport().isStrictlyComplete());
-            var plant=owner(b).getActiveElectricalController().getRepccController();assertNotNull(plant);
+            var plant=owner(b).getActiveElectricalController().getRepccController();
+            org.interpss.core.dstab.JavaFirstRepccOwnership.check(plant);assertNotNull(plant);
             assertSame(owner(b),plant.getConverter());assertArrayEquals(RepccNativeReference.profiles().getFirst().parameters().constants(),plant.getData().constants());
             assertEquals(10,plant.getData().shunts().size());assertEquals(3,plant.getData().remoteBus());
         }
@@ -85,7 +86,7 @@ public class PsseRepccModelTest extends CorePluginTestSetup {
         var b=builder();assertThrows(InterpssException.class,()->parse(b,dir,plant()));
         assertNull(b.addRepcc("Bus1","1",RepccNativeReference.profiles().getFirst().parameters()));
         var left=builder();var right=builder();parse(left,dir,withoutPlant());parse(right,dir,withoutPlant());
-        assertThrows(IllegalArgumentException.class,()->owner(left).getActiveElectricalController().setRepccController(new RepccModel(RepccNativeReference.profiles().getFirst().parameters(),owner(right))));
+        assertThrows(IllegalArgumentException.class,()->owner(left).getActiveElectricalController().setRepccController(org.interpss.core.dstab.JavaFirstRepccOwnership.create(RepccNativeReference.profiles().getFirst().parameters(),owner(right))));
     }
     @Test void enabledSwitchingImportsFullAdmittanceForInitiallyOpenAndClosedDevices(@TempDir Path dir)throws Exception {
         var profile=RepccShuntNativeReference.profiles().getFirst();
@@ -104,7 +105,8 @@ public class PsseRepccModelTest extends CorePluginTestSetup {
         for(double h:new double[]{.0005,.00025}) {
             var ctx=new PSSEMultiFileLoader().loadDStab(source.toString());var b=new DStabNetworkBuilder(ctx.getDStabilityNet());
             assertTrue(parse(b,dir,profile.input()).getLastImportReport().isStrictlyComplete());
-            var plant=owner(b).getActiveElectricalController().getRepccController();assertNotNull(plant);
+            var plant=owner(b).getActiveElectricalController().getRepccController();
+            org.interpss.core.dstab.JavaFirstRepccOwnership.check(plant);assertNotNull(plant);
             var net=b.getDStabNetwork();var algo=ctx.getDynSimuAlgorithm();net.setAllowGenWithoutMach(true);
             algo.getAclfAlgorithm().getDataCheckConfig().setAllowGenWithoutMachine(true);algo.getAclfAlgorithm().setTolerance(1e-10);
             assertTrue(algo.getAclfAlgorithm().loadflow());algo.setSimuStepSec(h);algo.setSimuMethod(DynamicSimuMethod.MODIFIED_EULER);

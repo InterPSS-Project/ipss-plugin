@@ -85,6 +85,7 @@ public class RepccSwitchingNativeSmibTest extends CorePluginTestSetup {
             var ctx=load(p,dir,changed(p.input(),edits));var net=ctx.getDStabilityNet();var algo=ctx.getDynSimuAlgorithm();
             var supplied=new Hashtable<>(currents);if(hybrid)net.setCustomBusCurrInjHashtable(supplied);
             assertTrue(algo.initialization());var plant=converter(algo).getActiveElectricalController().getRepccController();
+org.interpss.core.dstab.JavaFirstRepccOwnership.check(plant);
             assertFalse(net.getBus("Bus2").getCompensator("C1").isActive(),"Zero-delay origin opens the first capacitor");
             assertTrue(net.getYMatrix().getA(index,index).subtract(y0.subtract(new Complex(0,.01))).abs()<1e-12);
             assertEquals(currents,net.getCustomBusCurrInjHashtable(),"The physical action is not absorbed into compensation");
@@ -124,6 +125,7 @@ public class RepccSwitchingNativeSmibTest extends CorePluginTestSetup {
             var ctx=load(p,dir,p.input());var net=ctx.getDStabilityNet();var algo=ctx.getDynSimuAlgorithm();
             var solver=new ObservedSolver(algo,p.step());algo.setSolver(solver);assertTrue(algo.initialization());
             var plant=converter(algo).getActiveElectricalController().getRepccController();
+            org.interpss.core.dstab.JavaFirstRepccOwnership.check(plant);
             var origin=rows(p.body()).stream().filter(r->r.get("time_s")==0).findFirst().orElseThrow();
             assertEquals(0,plant.getKernel().time());
             assertEquals(origin.get("PLANT_VAR14"),plant.getNamedStates().get("switching.slowStart"));

@@ -48,7 +48,7 @@ public class RepccKernelNativeConformanceTest {
         assertEquals(14,RepccKernelNativeReference.profiles().size());
         for(var profile:RepccKernelNativeReference.profiles()){
             var samples=rows(profile.body());var d=profile.parameters();var initial=samples.stream().filter(r->r.get("time_s")==0).findFirst().orElseThrow();
-            var in=input(initial,d);var k=new RepccKernel(d,true);
+            var in=input(initial,d);var k=org.interpss.core.dstab.JavaFirstRepccOwnership.kernel(d,true);
             k.initialize(new RepccInitialization.Measurements(in.regulatedVoltage(),in.branchCurrent(),in.active(),in.reactive(),2*initial.get("P_PU"),2*initial.get("Q_PU")));
             var previous=initial;double[] max=new double[16],at=new double[16];int history=0,duplicates=0,timerMismatch=0;
             double lastTime=-Double.MAX_VALUE;boolean lastNativeTimer=false;var nativeTransitions=new ArrayList<Double>();var mismatchedTimes=new ArrayList<Double>();
