@@ -30,7 +30,7 @@ public class Chvdc2NetworkPreparationTest extends CorePluginTestSetup {
         var owner=(HvdcLine2TLCC<?>)n.getSpecialBranchList().get(0);owner.setName("Link, O'Brien");
         var p=parameters(owner.getName(),true,0);var r=owner.getRectifier();var i=owner.getInverter();
         var rv=r.getBus().getVoltage();var iv=i.getBus().getVoltage();
-        var b=Chvdc2NetworkPreparation.prepare(n,p,.0005,-.001);
+        var b=JavaFirstChvdc2Ownership.prepare(n,p,.0005,-.001);
         assertSame(owner,b.owner());assertTrue(owner.isActive());assertTrue(n.isLfConverged());
         assertEquals(rv,r.getBus().getVoltage());assertEquals(iv,i.getBus().getVoltage());
         assertTrue(n.getBus(r.getBus().getId()).getDynamicBusDeviceList().isEmpty());
@@ -44,7 +44,7 @@ public class Chvdc2NetworkPreparationTest extends CorePluginTestSetup {
         assertEquals(r.powerIntoConverter().getImaginary(),values[5],1e-7);
         assertEquals(i.powerIntoConverter().getReal(),values[6],1e-8);
         assertEquals(i.powerIntoConverter().getImaginary(),values[7],1e-7);
-        var another=Chvdc2NetworkPreparation.prepare(n,p,.0005,-.001);
+        var another=JavaFirstChvdc2Ownership.prepare(n,p,.0005,-.001);
         var untouched=another.runtime().getIntegrationStates();
         b.runtime().setBoundary(.99,0,1.01,0,900,0);b.runtime().step(.00001,0);b.runtime().step(.00001,1);
         assertEquals(untouched,another.runtime().getIntegrationStates());
@@ -54,7 +54,7 @@ public class Chvdc2NetworkPreparationTest extends CorePluginTestSetup {
         var f=fixture();var n=f.context().getDStabilityNet();
         var owner=(HvdcLine2TLCC<?>)n.getSpecialBranchList().get(0);
         for(boolean dynamic:new boolean[]{false,true}) {
-            var b=Chvdc2NetworkPreparation.prepare(n,parameters(owner.getName(),dynamic,0),.0005,0);
+            var b=JavaFirstChvdc2Ownership.prepare(n,parameters(owner.getName(),dynamic,0),.0005,0);
             var m=b.runtime();int size=m.staggeredStateCount();
             double[] initial=new double[size],x=new double[size],rates=new double[size],old=new double[size];
             m.readStaggeredState(initial,0);m.evaluateStaggered(0,rates,0);
@@ -80,7 +80,7 @@ public class Chvdc2NetworkPreparationTest extends CorePluginTestSetup {
         var flow=f.context().getDynSimuAlgorithm().getAclfAlgorithm();flow.setTolerance(1e-10);
         assertTrue(flow.loadflow());
         for(boolean staggered:new boolean[]{false,true}) {
-            var b=Chvdc2NetworkPreparation.prepare(n,parameters(owner.getName(),true,0),.0005,0);
+            var b=JavaFirstChvdc2Ownership.prepare(n,parameters(owner.getName(),true,0),.0005,0);
             var m=b.runtime();double[] initial=new double[m.staggeredStateCount()],x=initial.clone(),rates=initial.clone(),old=initial.clone(),boundary=new double[10];
             m.readStaggeredState(initial,0);m.evaluateStaggered(0,rates,0);
             for(double rate:rates)assertEquals(0,rate,1e-7);
@@ -102,10 +102,10 @@ public class Chvdc2NetworkPreparationTest extends CorePluginTestSetup {
         var f=fixture();var n=f.context().getDStabilityNet();
         var o=(HvdcLine2TLCC<?>)n.getSpecialBranchList().get(0);var r=o.getRectifier();var i=o.getInverter();
         n.setFrequency(50);var p=parameters(o.getName(),true,1);
-        var fine=Chvdc2NetworkPreparation.prepare(n,p,.0005,0);
+        var fine=JavaFirstChvdc2Ownership.prepare(n,p,.0005,0);
         double inductance=2.5+2*1.75*(r.getCommutingZ().getImaginary()+i.getCommutingZ().getImaginary())/(2*Math.PI*50);
         assertEquals(inductance,fine.effectiveHenries(),1e-14);assertEquals(1e-6,fine.capacitanceFarads(),0);
-        var coarse=Chvdc2NetworkPreparation.prepare(n,p,1,0);assertEquals(0,coarse.capacitanceFarads(),0);
+        var coarse=JavaFirstChvdc2Ownership.prepare(n,p,1,0);assertEquals(0,coarse.capacitanceFarads(),0);
         assertEquals(1,p.value(Chvdc2Parameters.Constant.C_LINE_MICRO_F),0);
         double[] before=new double[10],after=new double[10];fine.runtime().readBoundary(before,0);
         r.setXformerTapSetting(r.getXformerTapSetting()*1.01);i.setCommutingZ(new Complex(0,20));n.setFrequency(60);
@@ -114,12 +114,12 @@ public class Chvdc2NetworkPreparationTest extends CorePluginTestSetup {
     @Test void missingAmbiguousAndUnsolvedOwnersAreRejected()throws Exception {
         var f=fixture();var n=f.context().getDStabilityNet();var o=(HvdcLine2TLCC<?>)n.getSpecialBranchList().get(0);
         var p=parameters(o.getName(),true,0);
-        assertThrows(IllegalArgumentException.class,()->Chvdc2NetworkPreparation.prepare(n,parameters("absent",true,0),.0005,0));
+        assertThrows(IllegalArgumentException.class,()->JavaFirstChvdc2Ownership.prepare(n,parameters("absent",true,0),.0005,0));
         var duplicate=HvdcObjectFactory.createHvdcLine2TLCC();duplicate.setName(o.getName());n.getSpecialBranchList().add(duplicate);
-        assertThrows(IllegalArgumentException.class,()->Chvdc2NetworkPreparation.prepare(n,p,.0005,0));
+        assertThrows(IllegalArgumentException.class,()->JavaFirstChvdc2Ownership.prepare(n,p,.0005,0));
         n.getSpecialBranchList().remove(duplicate);
-        o.setStatus(false);assertThrows(IllegalArgumentException.class,()->Chvdc2NetworkPreparation.prepare(n,p,.0005,0));o.setStatus(true);
-        n.setLfConverged(false);assertThrows(IllegalStateException.class,()->Chvdc2NetworkPreparation.prepare(n,p,.0005,0));
+        o.setStatus(false);assertThrows(IllegalArgumentException.class,()->JavaFirstChvdc2Ownership.prepare(n,p,.0005,0));o.setStatus(true);
+        n.setLfConverged(false);assertThrows(IllegalStateException.class,()->JavaFirstChvdc2Ownership.prepare(n,p,.0005,0));
     }
     @Test void inconsistentPhysicalDataAndUnsupportedEquipmentFailBeforeAnyAttachment()throws Exception {
         var f=fixture();var n=f.context().getDStabilityNet();var o=(HvdcLine2TLCC<?>)n.getSpecialBranchList().get(0);
@@ -133,14 +133,14 @@ public class Chvdc2NetworkPreparationTest extends CorePluginTestSetup {
         double rated=i.getAcRatedVoltage();i.setAcRatedVoltage(Double.NaN);reject(n,p);i.setAcRatedVoltage(rated);
         double resistance=o.getRdc(UnitType.Ohm);o.setRdc(0,UnitType.Ohm);reject(n,p);o.setRdc(resistance,UnitType.Ohm);
         n.setFrequency(0);reject(n,p);n.setFrequency(60);
-        assertThrows(IllegalArgumentException.class,()->Chvdc2NetworkPreparation.prepare(n,p,0,0));
-        assertThrows(IllegalArgumentException.class,()->Chvdc2NetworkPreparation.prepare(n,p,.0005,Double.NaN));
+        assertThrows(IllegalArgumentException.class,()->JavaFirstChvdc2Ownership.prepare(n,p,0,0));
+        assertThrows(IllegalArgumentException.class,()->JavaFirstChvdc2Ownership.prepare(n,p,.0005,Double.NaN));
     }
     private static void reject(com.interpss.dstab.BaseDStabNetwork<?,?> n,Chvdc2Parameters p) {
         var o=(HvdcLine2TLCC<?>)n.getSpecialBranchList().get(0);
         var rv=o.getRectifier().getBus().getVoltage();var iv=o.getInverter().getBus().getVoltage();
         boolean active=o.isActive(),solved=n.isLfConverged();
-        assertThrows(IllegalArgumentException.class,()->Chvdc2NetworkPreparation.prepare(n,p,.0005,0));
+        assertThrows(IllegalArgumentException.class,()->JavaFirstChvdc2Ownership.prepare(n,p,.0005,0));
         assertEquals(active,o.isActive());assertEquals(solved,n.isLfConverged());
         assertEquals(rv,o.getRectifier().getBus().getVoltage());assertEquals(iv,o.getInverter().getBus().getVoltage());
         assertTrue(n.getBus(o.getFromBus().getId()).getDynamicBusDeviceList().isEmpty());

@@ -49,7 +49,7 @@ public class Chvdc2NetworkPreparationReferenceTest extends CorePluginTestSetup {
             var p=new Chvdc2Parameters("1",Chvdc2Parameters.Dialect.CHVDC2U1,
                     JSON.convertValue(manifest.path("settings").path("flags"),int[].class),
                     JSON.convertValue(manifest.path("entered_constants"),double[].class));
-            var b=Chvdc2NetworkPreparation.prepare(n,p,manifest.path("settings").path("step").asDouble(),reference.get("time_s"));
+            var b=JavaFirstChvdc2Ownership.prepare(n,p,manifest.path("settings").path("step").asDouble(),reference.get("time_s"));
             var m=b.runtime();double[] values=new double[10],x=new double[m.staggeredStateCount()];
             m.readBoundary(values,0);m.readPublishedStates(x,0);
             assertEquals(reference.get("VAR15")*p.value(Chvdc2Parameters.Constant.I_DC_RATED_A),b.operatingPoint().currentAmperes(),.01);

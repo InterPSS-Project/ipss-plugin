@@ -240,7 +240,7 @@ public class Chvdc2TerminalReferenceTest extends CorePluginTestSetup {
         double h=manifest.path("settings").path("step").asDouble();
         var p=new Chvdc2Parameters("1",Chvdc2Parameters.Dialect.CHVDC2U1,
                 JSON.convertValue(manifest.path("settings").path("flags"),int[].class),JSON.convertValue(manifest.path("entered_constants"),double[].class));
-        var binding=Chvdc2NetworkPreparation.prepare(n,p,h,-2*h);var ports=new Chvdc2TerminalPorts(binding,clock,localSteps,Chvdc2TerminalPorts.IntegrationOwnership.NATIVE_MODEL);ports.attach();
+        var binding=JavaFirstChvdc2Ownership.prepare(n,p,h,-2*h);var ports=JavaFirstChvdc2Ownership.ports(binding,clock,localSteps,Chvdc2TerminalPorts.IntegrationOwnership.NATIVE_MODEL);ports.attach();
         for(var entry:Map.of("7",binding.owner().getRectifier(),"9",binding.owner().getInverter()).entrySet()) {
             var expected=equipment.path(entry.getKey());var converter=entry.getValue();
             assertEquals(expected.path("TAP").asDouble(),converter.getXformerTapSetting(),1e-7,"Solved converter tap");

@@ -65,13 +65,13 @@ public class Chvdc2DyrImportTest extends CorePluginTestSetup {
     @Test void reprepareIsIdempotentAndFailureRetainsTheAcceptedPair() throws Exception {
         var context = source(folder); parse(context, folder, record(owner(context).getName(), false)); solve(context);
         var network = context.getDStabilityNet(); var model = Chvdc2DyrModel.models(network).getFirst();
-        Chvdc2DyrModel.prepareNetwork(network, .0005); var first = model.getPorts();
-        Chvdc2DyrModel.prepareNetwork(network, .0005); var replacement = model.getPorts();
+        JavaFirstChvdc2Ownership.prepareNetwork(network, .0005); var first = model.getPorts();
+        JavaFirstChvdc2Ownership.prepareNetwork(network, .0005); var replacement = model.getPorts();
         assertNotSame(first, replacement); assertTrue(replacement.rectifierPort().attachmentIntact());
         assertFalse(network.getBus("Bus7").getDynamicBusDeviceList().contains(first.rectifierPort()));
         assertEquals(2, network.getBus("Bus7").getDynamicBusDeviceList().size());
         owner(context).setStatus(false);
-        assertThrows(IllegalArgumentException.class, () -> Chvdc2DyrModel.prepareNetwork(network, .0005));
+        assertThrows(IllegalArgumentException.class, () -> JavaFirstChvdc2Ownership.prepareNetwork(network, .0005));
         assertSame(replacement, model.getPorts());
     }
     @Test void preInitializationStateCopyRetainsSourceAndOwner() throws Exception {
@@ -99,9 +99,9 @@ public class Chvdc2DyrImportTest extends CorePluginTestSetup {
         solve(context);
         Chvdc2NetworkPreparation.Binding typed = null;
         if (!imported) {
-            typed = Chvdc2NetworkPreparation.prepare(network, new Chvdc2Parameters(owner(context).getName(),
+            typed = JavaFirstChvdc2Ownership.prepare(network, new Chvdc2Parameters(owner(context).getName(),
                     Chvdc2Parameters.Dialect.CHVDC2U1, new int[]{0,0,1}, Chvdc2ParametersTest.constants()), .0005, 0);
-            new Chvdc2TerminalPorts(typed).attach();
+            JavaFirstChvdc2Ownership.ports(typed).attach();
         }
         algorithm.setSimuStepSec(.0005); algorithm.setTotalSimuTimeSec(.08); algorithm.setSimuOutputHandler(new StateMonitor());
         if (staggered) algorithm.setSolver(new org.interpss.dstab.algo.StaggeredEulerSolver(algorithm));
@@ -109,6 +109,7 @@ public class Chvdc2DyrImportTest extends CorePluginTestSetup {
                 com.interpss.core.acsc.fault.SimpleFaultCode.GROUND_3P, new Complex(0,.2), null, .03, .02), "fault");
         assertTrue(algorithm.initialization());
         var binding = imported ? Chvdc2DyrModel.models(network).getFirst().getBinding() : typed;
+        JavaFirstChvdc2Ownership.checked(binding);
         var rows = new ArrayList<double[]>();
         do {
             double[] row = new double[28]; row[0] = network.getBus("Bus7").getVoltageMag(); row[1] = network.getBus("Bus9").getVoltageMag();

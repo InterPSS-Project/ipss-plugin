@@ -32,7 +32,7 @@ public class Chvdc2TerminalPortsTest extends CorePluginTestSetup {
         f.ports().rectifierPort().setDStabBus(null);f.ports().inverterPort().setDStabBus(null);
         var o=(HvdcLine2TLCC<?>)n.getSpecialBranchList().get(0);
         var p=new Chvdc2Parameters(o.getName(),Chvdc2Parameters.Dialect.CHVDC2U1,new int[]{0,0,dynamic?1:0},Chvdc2ParametersTest.constants());
-        var b=Chvdc2NetworkPreparation.prepare(n,p,.0005,initialTime);var ports=new Chvdc2TerminalPorts(b,clock,localSteps);ports.attach();
+        var b=JavaFirstChvdc2Ownership.prepare(n,p,.0005,initialTime);var ports=JavaFirstChvdc2Ownership.ports(b,clock,localSteps);ports.attach();
         return new Fixture(f,b,ports);
     }
     private static Context context(String stage,double time){return new Context(stage,time-.0005,time,50,1e-10);}
@@ -44,8 +44,8 @@ public class Chvdc2TerminalPortsTest extends CorePluginTestSetup {
         c[Chvdc2Parameters.Constant.V_AC_UCF_PU.ordinal()]=0;
         c[Chvdc2Parameters.Constant.T_CF_SEC.ordinal()]=.000001;
         var params=new Chvdc2Parameters(f.binding().owner().getName(),Chvdc2Parameters.Dialect.CHVDC2U1,new int[]{0,0,1},c);
-        var binding=Chvdc2NetworkPreparation.prepare(f.network().context().getDStabilityNet(),params,.0005,0);
-        var ports=new Chvdc2TerminalPorts(binding,Chvdc2TerminalPorts.ProtectionClock.CALLER_TIME,1);ports.attach();return new Fixture(f.network(),binding,ports);
+        var binding=JavaFirstChvdc2Ownership.prepare(f.network().context().getDStabilityNet(),params,.0005,0);
+        var ports=JavaFirstChvdc2Ownership.ports(binding,Chvdc2TerminalPorts.ProtectionClock.CALLER_TIME,1);ports.attach();return new Fixture(f.network(),binding,ports);
     }
     private static void initializePorts(Fixture f) {
         var p=f.ports();assertTrue(p.rectifierPort().initStates(p.rectifierPort().getDStabBus()));
@@ -118,7 +118,7 @@ public class Chvdc2TerminalPortsTest extends CorePluginTestSetup {
         assertNotEquals(before,f.ports().rectifierPort().getIntegrationStates(),"Accepted signal reaches controller equations");
     }
     @Test void defaultAttachmentSelectsLocalIntegration()throws Exception {
-        var f=fixture(true);var defaults=new Chvdc2TerminalPorts(f.binding());
+        var f=fixture(true);var defaults=JavaFirstChvdc2Ownership.ports(f.binding());
         assertEquals(Chvdc2TerminalPorts.ProtectionClock.BINARY32,defaults.protectionClock());
         assertEquals(10,defaults.rectifierPort().staggeredLocalStepCount());
         assertEquals(1,defaults.inverterPort().staggeredLocalStepCount());
@@ -311,7 +311,7 @@ public class Chvdc2TerminalPortsTest extends CorePluginTestSetup {
     @Test void structuralAndIntegrationConfigurationGuardsAreExplicit()throws Exception {
         var f=fixture(true);var p=f.ports().rectifierPort();
         assertThrows(IllegalStateException.class,f.ports()::attach);
-        assertThrows(IllegalArgumentException.class,()->new Chvdc2TerminalPorts(f.binding()).attach());
+        assertThrows(IllegalArgumentException.class,()->JavaFirstChvdc2Ownership.ports(f.binding()).attach());
         assertThrows(IllegalArgumentException.class,()->p.configureIntegrationStep(.001));
         initializePorts(f);assertThrows(IllegalStateException.class,()->p.nextStep(.0005,DynamicSimuMethod.MODIFIED_EULER,1));
         f.ports().inverterPort().setDStabBus(null);assertFalse(p.attachmentIntact());
@@ -321,7 +321,7 @@ public class Chvdc2TerminalPortsTest extends CorePluginTestSetup {
         var f=fixture(true);initializePorts(f);var p=f.ports().rectifierPort();var link=f.binding().owner();
         String name=link.getName();link.setName(name+"-changed");
         assertFalse(p.attachmentIntact());
-        assertThrows(IllegalArgumentException.class,()->new Chvdc2TerminalPorts(f.binding()).attach());
+        assertThrows(IllegalArgumentException.class,()->JavaFirstChvdc2Ownership.ports(f.binding()).attach());
         link.setName(name);assertTrue(p.attachmentIntact());
         link.setStatus(false);assertFalse(p.isOperational());assertEquals(Complex.ZERO,p.getOutputObject());
         assertEquals(Complex.ZERO,f.ports().inverterPort().getOutputObject());
@@ -512,20 +512,20 @@ public class Chvdc2TerminalPortsTest extends CorePluginTestSetup {
             else assertThrows(IllegalStateException.class,()->p.nextStep(.0005,DynamicSimuMethod.MODIFIED_EULER,0));
             assertEquals(states,m.getIntegrationStates());assertEquals(history,m.getIntegrationHistories());
         }
-        assertThrows(NullPointerException.class,()->new Chvdc2TerminalPorts(f.binding(),null));
+        assertThrows(NullPointerException.class,()->JavaFirstChvdc2Ownership.ports(f.binding(),null));
         var b=f.binding();var outside=new Chvdc2NetworkPreparation.Binding(b.owner(),
                 new Chvdc2NetworkPreparation.OperatingPoint(b.operatingPoint().rectifierVolts(),b.operatingPoint().inverterVolts(),
                         b.operatingPoint().currentAmperes(),Double.MAX_VALUE),b.networkIntervalSeconds(),b.frequencyHz(),b.effectiveHenries(),b.capacitanceFarads(),b.runtime());
-        assertThrows(IllegalArgumentException.class,()->new Chvdc2TerminalPorts(outside,Chvdc2TerminalPorts.ProtectionClock.BINARY32));
-        assertEquals(Chvdc2TerminalPorts.ProtectionClock.BINARY32,new Chvdc2TerminalPorts(b).protectionClock());
+        assertThrows(IllegalArgumentException.class,()->JavaFirstChvdc2Ownership.ports(outside,Chvdc2TerminalPorts.ProtectionClock.BINARY32));
+        assertEquals(Chvdc2TerminalPorts.ProtectionClock.BINARY32,JavaFirstChvdc2Ownership.ports(b).protectionClock());
         assertEquals(Chvdc2TerminalPorts.ProtectionClock.CALLER_TIME,
-                new Chvdc2TerminalPorts(b,Chvdc2TerminalPorts.ProtectionClock.CALLER_TIME).protectionClock());
+                JavaFirstChvdc2Ownership.ports(b,Chvdc2TerminalPorts.ProtectionClock.CALLER_TIME).protectionClock());
     }
 
     private Fixture nativeFixture(int partitions)throws Exception {
         var f=fixture(true,Chvdc2TerminalPorts.ProtectionClock.CALLER_TIME,0,partitions);
         f.ports().rectifierPort().setDStabBus(null);f.ports().inverterPort().setDStabBus(null);
-        var ports=new Chvdc2TerminalPorts(f.binding(),Chvdc2TerminalPorts.ProtectionClock.CALLER_TIME,partitions,Chvdc2TerminalPorts.IntegrationOwnership.NATIVE_MODEL);ports.attach();
+        var ports=JavaFirstChvdc2Ownership.ports(f.binding(),Chvdc2TerminalPorts.ProtectionClock.CALLER_TIME,partitions,Chvdc2TerminalPorts.IntegrationOwnership.NATIVE_MODEL);ports.attach();
         return new Fixture(f.network(),f.binding(),ports);
     }
     private static void nativeNetwork(Fixture f,String stage,double time,boolean success){
