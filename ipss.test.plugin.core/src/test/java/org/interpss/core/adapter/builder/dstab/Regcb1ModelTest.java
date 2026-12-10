@@ -174,12 +174,14 @@ public class Regcb1ModelTest {
                 CASE.resolve("SMIB_v33_regcb1.raw").toString(), CASE.resolve(dyr).toString());
         DStabGen gen = (DStabGen) context.getDStabilityNet().getBus("Bus1").getContributeGen("1");
         Regcb1Model model = assertInstanceOf(Regcb1Model.class, gen.getDynamicGenDevice());
+        if(com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty().family("REGCB1"))assertInstanceOf(com.interpss.dstab.renewable.FamilyRegcb1.class,model);
         model.initializeWithSignals(1.0, .5, 0.0);
         return model;
     }
 
     private static void step(Regcb1Model model, double dt, double voltage,
             double ipcmd, double iqcmd) {
+        if(com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty().family("REGCB1"))assertInstanceOf(com.interpss.dstab.renewable.FamilyRegcb1.class,model);
         assertTrue(model.nextStepWithSignals(dt, DynamicSimuMethod.MODIFIED_EULER, 0,
                 voltage, ipcmd, iqcmd));
         assertTrue(model.nextStepWithSignals(dt, DynamicSimuMethod.MODIFIED_EULER, 1,

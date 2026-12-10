@@ -3833,7 +3833,8 @@ public class DStabNetworkBuilder {
             log.warn("Generator not found for REGCB1: bus={}, gen={}", busId, genId);
             return null;
         }
-        return new Regcb1Model(gen, bus, genId, data);
+        return com.interpss.dstab.renewable.family.RenewableModels.createRegcb1(
+                com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty(),gen,bus,genId,data);
     }
 
     /** Attach the nine-state PLL converter, retaining the physical source impedance. */

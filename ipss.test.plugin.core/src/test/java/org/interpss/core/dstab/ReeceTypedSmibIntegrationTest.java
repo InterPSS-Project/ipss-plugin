@@ -33,6 +33,7 @@ public class ReeceTypedSmibIntegrationTest extends CorePluginTestSetup {
         algo.getAclfAlgorithm().getDataCheckConfig().setAllowGenWithoutMachine(true);assertTrue(algo.getAclfAlgorithm().loadflow());
         var gen=(DStabGen)net.getBus("Bus1").getContributeGen("1");var device=gen.getDynamicGenDevice();
         var electrical=device instanceof Regca1Model a?a.getActiveElectricalController():assertInstanceOf(Regcb1Model.class,device).getActiveElectricalController();
+        if(com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty().family("REGCB1")&&device instanceof Regcb1Model)assertInstanceOf(FamilyRegcb1.class,device);
         var controller=nativeImport?assertInstanceOf(Reece1Model.class,electrical)
                 :com.interpss.dstab.renewable.family.RenewableModels.createReece(
                         com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty(),net.getDStabBus("Bus1"),ReeceLocalPiNativeReference.profiles().getFirst().parameters());

@@ -67,6 +67,7 @@ public class Regcb1NativeSmibConformanceTest {
 
         DStabGen gen = (DStabGen) network.getBus("Bus1").getContributeGen("1");
         Regcb1Model model = (Regcb1Model) gen.getDynamicGenDevice();
+        if(com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty().family("REGCB1"))org.junit.jupiter.api.Assertions.assertInstanceOf(com.interpss.dstab.renewable.FamilyRegcb1.class,model);
         List<double[]> actual = new ArrayList<>();
         record(actual, algorithm.getSimuTime(), network, model);
         while (algorithm.getSimuTime() < 1.0 - STEP / 2.0) {

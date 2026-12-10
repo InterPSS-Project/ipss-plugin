@@ -10,6 +10,7 @@ class Regcb1StaggeredIntegrationTest {
     private static Regcb1Model model() throws Exception {
         var model = DStabBuilderTestFixture.createBuilder().addRegcb1("Bus1", "1",
                 new Regcb1Data(0, 1, .02, .02, 99, -99, 99, .01, 1.3));
+        if(com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty().family("REGCB1"))assertInstanceOf(com.interpss.dstab.renewable.FamilyRegcb1.class,model);
         model.getDStabBus().setVoltage(1, 0);
         model.initializeWithSignals(1, .5, .2);
         return model;
