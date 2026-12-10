@@ -76,6 +76,29 @@ class JavaFirstEngineIntegrationTest {
         assertEquals(count, monitor.getControllerSamples("Bus1-mach1", role, "First integrator").values().length);
     }
 
+    @Test void importedAutomaticRecordingForcesFaultSidesOnThinnedOutput() throws Exception {
+        var engine = new FamilyDStab(load().getDStabilityNet(), STEP)
+                .busFault("Bus1", new Complex(0.0, 0.2), 0.05, 0.05);
+        var baseline = new FamilyDStab(load().getDStabilityNet(), STEP)
+                .busFault("Bus1", new Complex(0.0, 0.2), 0.05, 0.05);
+        var monitor = new StateMonitor();
+        var role = com.interpss.dstab.engine.ControllerRecording.Role.EXCITER;
+        monitor.addControllerMonitor("Bus1-mach1", role);
+        var recording = monitor.prepareControllerMonitoring(engine, 32);
+        monitor.runControllers(STEP, 0.12, 4);
+        for (int step = 0; step < 24; step++) baseline.step(STEP);
+        assertArrayEquals(new double[] {0, .02, .04, .05, .05, .06, .08, .1, .1, .12}, recording.times());
+        assertEquals(baseline.sample(), engine.sample());
+        assertEquals(baseline.networkSolves(), engine.networkSolves());
+        assertEquals(baseline.factorizations(), engine.factorizations());
+        var error = monitor.getControllerSamples("Bus1-mach1", role, "Voltage error");
+        assertTrue(Math.abs(error.values()[3] - error.values()[4]) > .01);
+        var efd = monitor.getControllerSamples("Bus1-mach1", role,
+                com.interpss.dstab.common.DStabOutSymbol.OUT_SYMBOL_EXC_EFD);
+        assertEquals(engine.sample().get("Bus1-mach1.efd"), efd.values()[9]);
+        monitor.releaseControllerMonitoring();
+    }
+
     @Test void importedFaultCaseMatchesTheReferenceEnvelope() throws Exception {
         var context = load();
         var net = context.getDStabilityNet();

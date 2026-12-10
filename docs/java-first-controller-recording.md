@@ -35,10 +35,14 @@ It does not initialize or advance source controllers, build state tables or
 evaluate outputs. Storage is reserved during preparation; cold exports are
 detached arrays. Existing retained monitor preparation and handler callbacks
 keep their own lifecycle. Caller-selected forced/equal-time samples retain
-their order; automatic sampling is a separate gate.
+their order. The optional `runControllers(step, total, outputPerSteps)` API
+automatically records initial/final, decimated-grid and both discontinuity
+sides on the existing aligned fixed-step engine. Event sides are staged
+privately and committed only after step success; numerical rollback follows
+the existing engine policy, without an extra global state frame.
 
 The focused receiving gate runs `JavaFirstEngineIntegrationTest`,
-`JavaFirstBbsex1EngineIntegrationTest` and `PreparedTdMonitoringTest`: eight
+`JavaFirstBbsex1EngineIntegrationTest` and `PreparedTdMonitoringTest`: nine
 tests pass against the exact qualified Core artifact. The added imported SEXS
 case checks role selection, fault observations, explicit equal-time samples,
 completed-log export and exact monitored/unmonitored trajectories/network work.
@@ -46,5 +50,13 @@ The primitive monitor and script-consumer checks remain green. No broad test
 catalog or elapsed-performance comparison is run for this slice.
 
 Wider model declarations/readers, stage/history-dependent signals, stabilizer/limiter
-roles, automatic event scheduling and full-run performance remain separate
+roles, unaligned event stepping and full-run performance remain separate
 Core qualification work. This page does not expand the supported model set.
+
+
+The automatic imported-case gate checks exact thinned timestamps, both sides
+of fault application/clearing, a positive computed-signal jump and the final
+published output. Monitored/unmonitored trajectories and network work match
+exactly. A terminal event's right side serves the final sample; equal-time
+sides are not deduplicated. Pending events at a starting clock are observed
+when the existing step applies them. Manual recording remains available.
