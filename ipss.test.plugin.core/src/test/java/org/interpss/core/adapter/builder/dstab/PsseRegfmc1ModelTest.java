@@ -22,6 +22,7 @@ public class PsseRegfmc1ModelTest {
     }
     @Test void exactWrapperRetainsAllFieldsAndSemanticMonitoring(@TempDir Path dir) throws Exception {
         var b=DStabBuilderTestFixture.createBuilder();var parser=parse(b,dir,record());var m=assertInstanceOf(Regfmc1Model.class,gen(b).getDynamicGenDevice());
+org.interpss.core.dstab.JavaFirstRegfmc1Ownership.check(m);
         assertTrue(parser.getLastImportReport().isStrictlyComplete());assertArrayEquals(new int[]{1,0,1},m.getData().toNativeIcons());
         assertEquals(.4,m.getData().constants()[0]);assertEquals(1.5,m.getData().constants()[10]);assertEquals(1.2,m.getData().constants()[33]);
         assertEquals(gen(b).getSourceZ(),m.getData().sourceImpedance());assertTrue(m.initStates(m.getDStabBus()));var state=m.getNamedStates();
@@ -48,7 +49,8 @@ public class PsseRegfmc1ModelTest {
     }
     @Test void nonunitMvaNortonBoundaryPreservesPowerAndJointCurrentCap(@TempDir Path dir) throws Exception {
         var b=DStabBuilderTestFixture.createBuilder();gen(b).setMvaBase(50);gen(b).setGen(new Complex(.2,.1));parse(b,dir,record());
-        var m=assertInstanceOf(Regfmc1Model.class,gen(b).getDynamicGenDevice());assertTrue(m.initStates(m.getDStabBus()));
+        var m=assertInstanceOf(Regfmc1Model.class,gen(b).getDynamicGenDevice());
+        org.interpss.core.dstab.JavaFirstRegfmc1Ownership.check(m);assertTrue(m.initStates(m.getDStabBus()));
         Complex v=m.getDStabBus().getVoltage(),ySource=v.divide(gen(b).getPosGenZ().multiply(gen(b).getZMultiFactor()));
         Complex physical=((Complex)m.getOutputObject()).subtract(ySource);assertEquals(0,v.multiply(physical.conjugate()).subtract(new Complex(.2,.1)).abs(),1e-12);
         assertEquals(0,m.getNamedStates().get("GfmPmeas"));assertEquals(.4,m.getActivePower());assertEquals(.2,m.getReactivePower());
@@ -70,7 +72,8 @@ public class PsseRegfmc1ModelTest {
         for(String text:List.of(plant+record(),record()+plant))assertThrows(InterpssException.class,()->parse(DStabBuilderTestFixture.createBuilder(),dir,text));
     }
     @Test void tripFreezesStatesAndInvalidBasesAndMethodsAreRejected(@TempDir Path dir) throws Exception {
-        var b=DStabBuilderTestFixture.createBuilder();parse(b,dir,record());var m=assertInstanceOf(Regfmc1Model.class,gen(b).getDynamicGenDevice());assertTrue(m.initStates(m.getDStabBus()));
+        var b=DStabBuilderTestFixture.createBuilder();parse(b,dir,record());var m=assertInstanceOf(Regfmc1Model.class,gen(b).getDynamicGenDevice());
+org.interpss.core.dstab.JavaFirstRegfmc1Ownership.check(m);assertTrue(m.initStates(m.getDStabBus()));
         assertFalse(m.nextStep(.0005,DynamicSimuMethod.MODIFIED_EULER,3));assertThrows(IllegalArgumentException.class,()->m.setReferenceOffsets(Double.NaN,0,0,0,0,0));
         assertFalse(m.nextStep(.0005,null,0));m.setReferenceOffsets(0,0,0,0,.1,.1);
         var state=m.getNamedStates();gen(b).setStatus(false);assertTrue(m.nextStep(.0005,DynamicSimuMethod.MODIFIED_EULER,0));assertEquals(state,m.getNamedStates());

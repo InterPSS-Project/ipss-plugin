@@ -21,6 +21,7 @@ public class Regfmc1NativeImportSmibTest extends CorePluginTestSetup {
             var net=ctx.getDStabilityNet();net.setAllowGenWithoutMach(true);var algo=ctx.getDynSimuAlgorithm();
             algo.getAclfAlgorithm().getDataCheckConfig().setAllowGenWithoutMachine(true);assertTrue(algo.getAclfAlgorithm().loadflow());
             var model=assertInstanceOf(Regfmc1Model.class,((DStabGen)net.getBus("Bus1").getContributeGen("1")).getDynamicGenDevice());
+            org.interpss.core.dstab.JavaFirstRegfmc1Ownership.check(model);
             algo.setSimuMethod(DynamicSimuMethod.MODIFIED_EULER);algo.setSimuStepSec(h);algo.setTotalSimuTimeSec(.3);algo.setSimuOutputHandler(new StateMonitor());
             if(profile.equals("fault"))net.addDynamicEvent(DStabObjectFactory.createBusFaultEvent("Bus2",net,SimpleFaultCode.GROUND_3P,new Complex(0,1),null,.05,.05),"three-cycle");
             if(profile.equals("trip"))net.addDynamicEvent(DStabObjectFactory.createGeneratorTripEvent("Bus1","1",net,.2),"trip");

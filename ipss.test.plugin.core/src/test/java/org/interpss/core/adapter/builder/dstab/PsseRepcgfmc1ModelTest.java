@@ -27,6 +27,7 @@ public class PsseRepcgfmc1ModelTest {
         for(String text:List.of(input(),lines[1]+"\n"+lines[0]+"\n")){
             var b=DStabBuilderTestFixture.createBuilder();var p=parse(b,dir,text);
             assertTrue(p.getLastImportReport().isStrictlyComplete());var m=assertInstanceOf(Regfmc1Model.class,gen(b).getDynamicGenDevice());
+org.interpss.core.dstab.JavaFirstRegfmc1Ownership.check(m);
             assertNotNull(m.getPlantController());var d=m.getPlantController().getData();assertEquals(54,d.constants().length);
             assertEquals(3,d.frequencyBus());assertEquals(2,d.branchFrom());assertEquals(3,d.branchTo());assertEquals("1",d.circuit());
             assertEquals(.006,d.value(Repcgfmc1Data.Parameter.RLOSS));assertEquals(0,d.value(Repcgfmc1Data.Parameter.PLNTMVA));
@@ -49,10 +50,13 @@ public class PsseRepcgfmc1ModelTest {
         String plant=input().lines().filter(s->s.contains("'REPCGFMC1U'")).findFirst().orElseThrow();
         assertThrows(InterpssException.class,()->parse(DStabBuilderTestFixture.createBuilder(),dir,plant));
         assertThrows(InterpssException.class,()->parse(DStabBuilderTestFixture.createWithMachine(),dir,plant));
-        var b=DStabBuilderTestFixture.createBuilder();parse(b,dir,input());var owner=(Regfmc1Model)gen(b).getDynamicGenDevice();var original=owner.getPlantController();
+        var b=DStabBuilderTestFixture.createBuilder();parse(b,dir,input());var owner=(Regfmc1Model)gen(b).getDynamicGenDevice();
+org.interpss.core.dstab.JavaFirstRegfmc1Ownership.check(owner);var original=owner.getPlantController();
         assertThrows(InterpssException.class,()->parse(b,dir,plant));assertSame(original,owner.getPlantController());
         var left=DStabBuilderTestFixture.createBuilder();var right=DStabBuilderTestFixture.createBuilder();String converterRow=input().lines().findFirst().orElseThrow();
-        parse(left,dir,converterRow);parse(right,dir,converterRow);var l=(Regfmc1Model)gen(left).getDynamicGenDevice();var r=(Regfmc1Model)gen(right).getDynamicGenDevice();
+        parse(left,dir,converterRow);parse(right,dir,converterRow);var l=(Regfmc1Model)gen(left).getDynamicGenDevice();
+org.interpss.core.dstab.JavaFirstRegfmc1Ownership.check(l);var r=(Regfmc1Model)gen(right).getDynamicGenDevice();
+org.interpss.core.dstab.JavaFirstRegfmc1Ownership.check(r);
         assertThrows(IllegalArgumentException.class,()->l.setPlantController(new Repcgfmc1Model(original.getData(),r)));assertNull(l.getPlantController());
         for(boolean gnet:new boolean[]{true,false}){
             var removed=DStabBuilderTestFixture.createBuilder();var parser=new PSSEDStabDirectParser(removed).setIgnoreMissingHosts(false).setStrictImport(true);
@@ -68,7 +72,8 @@ public class PsseRepcgfmc1ModelTest {
             var ctx=new PSSEMultiFileLoader().loadDStab("testData/adpter/psse/v33/renewable/regfma1_native.raw",file.toString());var net=ctx.getDStabilityNet();net.setAllowGenWithoutMach(true);
             var algo=ctx.getDynSimuAlgorithm();algo.setSimuOutputHandler(new com.interpss.dstab.cache.StateMonitor());
             algo.getAclfAlgorithm().getDataCheckConfig().setAllowGenWithoutMachine(true);assertTrue(algo.getAclfAlgorithm().loadflow());assertTrue(algo.initialization());
-            var owner=assertInstanceOf(Regfmc1Model.class,((DStabGen)net.getBus("Bus1").getContributeGen("1")).getDynamicGenDevice());var m=owner.getPlantController();
+            var owner=assertInstanceOf(Regfmc1Model.class,((DStabGen)net.getBus("Bus1").getContributeGen("1")).getDynamicGenDevice());
+            org.interpss.core.dstab.JavaFirstRegfmc1Ownership.check(owner);var m=owner.getPlantController();
             assertEquals(profile.equals("fallback-flat"),m.isBranchFallback());assertEquals(profile.equals("fallback-flat")?"Bus1":"Bus2",m.getRemoteBusId());assertEquals("Bus3",m.getFrequencyBusId());
             var commands=m.commands();assertEquals(0,commands.active(),1e-12);assertEquals(0,commands.reactive(),1e-12);assertEquals(0,commands.voltage(),1e-12);assertEquals(0,commands.speedDeviation(),1e-12);
             var before=owner.getNamedStates();for(int i=0;i<20;i++){owner.getOutputObject();m.commands();}assertEquals(before,owner.getNamedStates());
@@ -99,7 +104,8 @@ public class PsseRepcgfmc1ModelTest {
             var ctx=new PSSEMultiFileLoader().loadDStab("testData/adpter/psse/v33/renewable/regfma1_native.raw",file.toString());
             var net=ctx.getDStabilityNet();net.setAllowGenWithoutMach(true);var algo=ctx.getDynSimuAlgorithm();algo.setSimuOutputHandler(new com.interpss.dstab.cache.StateMonitor());
             algo.getAclfAlgorithm().getDataCheckConfig().setAllowGenWithoutMachine(true);assertTrue(algo.getAclfAlgorithm().loadflow());assertTrue(algo.initialization());
-            var owner=(Regfmc1Model)((DStabGen)net.getBus("Bus1").getContributeGen("1")).getDynamicGenDevice();var plant=owner.getPlantController();
+            var owner=(Regfmc1Model)((DStabGen)net.getBus("Bus1").getContributeGen("1")).getDynamicGenDevice();
+            org.interpss.core.dstab.JavaFirstRegfmc1Ownership.check(owner);var plant=owner.getPlantController();
             assertTrue(plant.getData().arrivingFlow());assertEquals("Bus2",plant.getRemoteBusId());assertEquals("Bus2",plant.getFrequencyBusId());
             var branch=(com.interpss.core.aclf.AclfBranch)net.getBranch("Bus1","Bus2","1");
             Complex expected=branch.powerTo2From(org.interpss.numeric.datatype.Unit.UnitType.PU).negate();

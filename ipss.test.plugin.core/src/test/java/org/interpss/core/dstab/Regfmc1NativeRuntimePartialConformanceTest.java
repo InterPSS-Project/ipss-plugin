@@ -53,7 +53,7 @@ public class Regfmc1NativeRuntimePartialConformanceTest {
         Map<String,double[]> coarseByMode=new HashMap<>();
         for(var profile:profiles) {
             var rows=rows(profile.body()).stream().filter(r->r.get("time_s")>=0).toList();var initial=rows.getFirst();
-            var m=new Regfmc1Kernel(profile.data(),60);
+            var m=org.interpss.core.dstab.JavaFirstRegfmc1Ownership.kernel(profile.data(),60);
             m.initialize(terminal(initial),new Complex(2*initial.get("P_PU"),2*initial.get("Q_PU")),profile.step());
             double[] maximum=new double[11],at=new double[11],boundaryMax=new double[3],boundaryAt=new double[3];
             StringBuilder trace=new StringBuilder("time_s");for(int i=0;i<11;i++)trace.append(",IPSS_STATE").append(i);for(int i=0;i<11;i++)trace.append(",NATIVE_STATE").append(i);trace.append(",IPSS_P,IPSS_Q,NATIVE_P,NATIVE_Q\n");

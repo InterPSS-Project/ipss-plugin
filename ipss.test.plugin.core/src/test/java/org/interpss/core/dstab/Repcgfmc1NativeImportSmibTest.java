@@ -41,6 +41,7 @@ public class Repcgfmc1NativeImportSmibTest extends CorePluginTestSetup {
             if(mode.equals("fault"))net.addDynamicEvent(DStabObjectFactory.createBusFaultEvent("Bus2",net,SimpleFaultCode.GROUND_3P,new Complex(0,1),null,.05,.05),"three-cycle");
             if(mode.equals("trip"))net.addDynamicEvent(DStabObjectFactory.createGeneratorTripEvent("Bus1","1",net,.2),"trip");
             assertTrue(algo.initialization());var owner=assertInstanceOf(Regfmc1Model.class,((DStabGen)net.getBus("Bus1").getContributeGen("1")).getDynamicGenDevice());
+org.interpss.core.dstab.JavaFirstRegfmc1Ownership.check(owner);
             double initial=net.getBus("Bus1").getVoltageMag(),drift=0,minV=1;Map<String,Double> stopped=null;
             StringBuilder trace=new StringBuilder("time_s,V1,V2,V3,P_PU,Q_PU,SPEED_DEV");for(int i=0;i<26;i++)trace.append(",IPSS_STATE").append(i);trace.append('\n');
             List<double[]> actual=new ArrayList<>();
