@@ -31,7 +31,7 @@ public class Repcgfmc1KernelNativeConformanceTest {
         for(var profile:Repcgfmc1KernelNativeReference.profiles()){
             var all=rows(profile.body());assertEquals(profile.samples(),all.size());assertEquals(85,all.getFirst().size());
             assertEquals(2,all.stream().filter(r->r.get("time_s")<0).count());var samples=all.stream().filter(r->r.get("time_s")>=0).toList();
-            var initial=samples.getFirst();var data=profile.parameters();var m=new Repcgfmc1Kernel(data);
+            var initial=samples.getFirst();var data=profile.parameters();var m=JavaFirstRepcgfmc1Ownership.kernel(data);
             m.initialize(new Repcgfmc1Initialization.Measurements(100,50,initial.get("V1"),initial.get("V2"),initial.get("P_PU"),initial.get("Q_PU"),
                     initial.get("PLANT_VAR12")/100,initial.get("PLANT_VAR13")/100,true),profile.step());
             double[] max=new double[15],at=new double[15],outputs=new double[4],outputAt=new double[4];int duplicates=0,timerBoundaryDifferences=0;

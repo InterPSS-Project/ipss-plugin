@@ -3885,7 +3885,8 @@ public class DStabNetworkBuilder {
         var bus=network.getDStabBus(busId);DStabGen gen=bus==null?null:(DStabGen)bus.getContributeGen(genId);
         if(bus==null||!bus.isActive()||gen==null||!gen.isActive()||!(gen.getDynamicGenDevice() instanceof Regfmc1Model converter)
                 ||converter.getPlantController()!=null)return null;
-        var plant=new com.interpss.dstab.renewable.Repcgfmc1Model(data,converter);converter.setPlantController(plant);return plant;
+        var plant=com.interpss.dstab.renewable.family.RenewableModels.createRepcgfmc1(
+                com.interpss.dstab.controller.equation.DynModelSelector.fromSystemProperty(),data,converter);converter.setPlantController(plant);return plant;
     }
 
     public Regfmb1Model addRegfmb1(String busId,String genId,Regfmb1Data data) {
