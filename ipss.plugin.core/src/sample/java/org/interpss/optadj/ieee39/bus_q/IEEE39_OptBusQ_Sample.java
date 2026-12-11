@@ -1,6 +1,5 @@
 package org.interpss.optadj.ieee39.bus_q;
 
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -23,13 +22,9 @@ import com.interpss.optadj.bus_q.result.SensitivityResult;
 
 public class IEEE39_OptBusQ_Sample {
 
-	private static final String CONFIG_PATH =
-			"ipss.plugin.core/src/sample/java/org/interpss/optadj/ieee39/bus_q/ieee39_optadj_busq_config.txt";
-	private static final String DEVICE_SCRIPT_PATH =
-			"ipss.plugin.core/src/sample/java/org/interpss/optadj/ieee39/bus_q/ieee39_optadj_busq_device.gvy";
-
 	public static void main(String args[]) throws Exception {
-		IEEE39_Sample_Data.BusQSampleConfig config = IEEE39_Sample_Data.loadConfig(Path.of(CONFIG_PATH));
+		IEEE39_Sample_Data.BusQSampleConfig config = IEEE39_Sample_Data.loadConfig(
+				IEEE39_Sample_Data.resolveRepoPath(IEEE39_Sample_Data.BUS_Q_CONFIG_PATH));
 		double V_LO = config.vLo();
 		double V_HI = config.vHi();
 		double MONITOR_Q_SCALE = config.monitorQScale();
@@ -51,7 +46,8 @@ public class IEEE39_OptBusQ_Sample {
 		System.out.println("---- Pre-opt monitored voltages ----");
 		printMonitoredVoltages(net,	V_LO, V_HI, MONITOR_BUS_IDS);	
 		
-		String deviceScript = FileUtil.readFileAsString(DEVICE_SCRIPT_PATH);
+		String deviceScript = FileUtil.readFileAsString(
+				IEEE39_Sample_Data.resolveRepoPath(IEEE39_Sample_Data.BUS_Q_DEVICE_SCRIPT_PATH).toString());
 		new AclfNetGvyScriptProcessor(net).evaluate(deviceScript);
 
 		VoltageControlFilterConfig vCtrlConfig = VoltageControlFilterConfig.builder()

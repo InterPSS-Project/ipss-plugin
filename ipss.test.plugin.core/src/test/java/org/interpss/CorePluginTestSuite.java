@@ -602,6 +602,7 @@ import org.interpss.plugin.fstate.AuxFSPluginWeekDclfAlgoRunTest;
 import org.interpss.plugin.fstate.FSPluginDclfAlgoRunTest;
 import org.interpss.plugin.fstate.PowerWorld2PlanMaintainAdapterTest;
 import org.interpss.plugin.fstate.PowerWorld2PlanMaintainWeekAdapterTest;
+import org.interpss.plugin.optadj.ieee39.bus_q.IEEE39_OptBusQ_Test;
 import org.interpss.plugin.optadj.texas2K.Texas2K_SenMatrixHelper_Test;
 import org.interpss.plugin.optadj.texas2K.dense.Texas2K_OptBasecase_SsaResult_Test;
 import org.interpss.plugin.optadj.texas2K.dense.Texas2K_OptN1Scan_SsaResult_Test1;
@@ -742,6 +743,7 @@ import org.junit.platform.suite.api.Suite;
 	IEEE118_EDclf_Test.class,
 
 	// Optimization adjustment
+	IEEE39_OptBusQ_Test.class,
 	Texas2K_SenMatrixHelper_Test.class,
 	Texas2K_OptBasecase_SsaResult_Test.class,
 	Texas2K_OptBasecase_SsaResult_Sparse_Test.class,

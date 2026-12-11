@@ -18,10 +18,33 @@ import com.interpss.core.aclf.AclfLoad;
 import com.interpss.core.aclf.AclfNetwork;
 
 public class IEEE39_Sample_Data {
+	public static final String IEEE39_IEEE_PATH = "ipss.plugin.core/testData/ieee/ieee39.ieee";
+	public static final String BUS_Q_CONFIG_PATH =
+			"ipss.plugin.core/src/sample/java/org/interpss/optadj/ieee39/bus_q/ieee39_optadj_busq_config.txt";
+	public static final String BUS_Q_DEVICE_SCRIPT_PATH =
+			"ipss.plugin.core/src/sample/java/org/interpss/optadj/ieee39/bus_q/ieee39_optadj_busq_device.gvy";
+
+	/**
+	 * Resolve a path written relative to the plugin repo root, whether the process cwd is
+	 * the repo root or a module directory such as {@code ipss.test.plugin.core}.
+	 */
+	public static Path resolveRepoPath(String repoRelativePath) {
+		Path direct = Path.of(repoRelativePath);
+		if (Files.exists(direct)) {
+			return direct;
+		}
+		Path fromParent = Path.of("..").resolve(repoRelativePath).normalize();
+		if (Files.exists(fromParent)) {
+			return fromParent;
+		}
+		throw new IllegalStateException("Path not found from cwd or parent: " + repoRelativePath);
+	}
+
 	public static AclfNetwork createTestCaseNetwork() throws InterpssException {
 		// Load network
-		AclfNetwork net = CorePluginFactory.getFileAdapter(FileFormat.IEEECDF).load("ipss.plugin.core/testData/ieee/ieee39.ieee")
-		.getAclfNet();
+		AclfNetwork net = CorePluginFactory.getFileAdapter(FileFormat.IEEECDF)
+				.load(resolveRepoPath(IEEE39_IEEE_PATH).toString())
+				.getAclfNet();
 
 		return net;
 	}
