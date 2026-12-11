@@ -1,4 +1,4 @@
-package org.interpss.optadj.ieee39.sparse;
+package org.interpss.optadj.ieee39.genp.sparse;
 
 import java.util.ArrayList;
 import java.util.Arrays;

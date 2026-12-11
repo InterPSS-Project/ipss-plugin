@@ -1,4 +1,4 @@
-package org.interpss.optadj.ieee39.dense;
+package org.interpss.optadj.ieee39.genp.sparse;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -21,7 +21,7 @@ import com.interpss.optadj.bus_p.result.SsaResultContainer;
 import com.interpss.core.algo.dclf.ContingencyAnalysisAlgorithm;
 import com.interpss.core.algo.dclf.solver.IDclfSolver.CacheType;
 
-public class IEEE39_OptN1Scan_SsaResult_Sample {
+public class IEEE39_OptN1Scan_SsaResult_Sparse_Sample {
 
 	public static void main(String args[]) throws Exception {
 	    // Load network
@@ -50,11 +50,10 @@ public class IEEE39_OptN1Scan_SsaResult_Sample {
 	
 		SsaResultContainer ssaResult = new AclfNetSsaHelper(dclfAlgo).contingencyScan(contList, 90.0);
 		System.out.println("Total number of branches over limit before OptAdj: " + ssaResult.getCaOverLimitInfo().size());
-		ssaResult.printCaOverLimitInfo();
 
 		OptAdjResultContainer optAdjResult = new OptAdjResultContainer(ssaResult);
 		
-		new AclfNetContigencyOptimizer(false).optimize(dclfAlgo, optAdjResult, 100.0);
+		new AclfNetContigencyOptimizer(true).optimize(dclfAlgo, optAdjResult, 100.0);
 		optAdjResult.getOptAdjResults().forEach((genName, result) -> {
 			System.out.println("GenAdjustResult: " + genName + ", " + result.toString());
 		});
@@ -85,9 +84,9 @@ public class IEEE39_OptN1Scan_SsaResult_Sample {
 			});
 		System.out.println("Total number of branches over limit after OptAdj: " + cntAfter.getCount());
 		*/
-
+		
 		SsaResultContainer ssaResultAfter = new AclfNetSsaHelper(dclfAlgo).contingencyScan(contList, ssaResult.getCaOverLimitInfo());	
 		System.out.println("Total number of branches over limit after OptAdj: " + ssaResultAfter.getCaOverLimitInfo().size());
-		ssaResultAfter.printCaOverLimitInfo(ssaResult.getCaOverLimitInfo());
+		ssaResultAfter.printCaOverLimitInfo(ssaResult.getCaOverLimitInfo());		
 	}
 }
