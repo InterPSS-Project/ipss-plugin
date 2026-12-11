@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 import com.interpss.dstab.algo.DynamicSimuMethod;
 import com.interpss.dstab.mach.Machine;
 
-/** Equation-level checks against the open-source Dynawo IEEEX2 realization. */
+/** Compatibility checks for the retained regulator-feedback extension only. */
 public class Exdc2aOpenSourceEquationConformanceTest extends CorePluginTestSetup {
     private static final int VR = 0;
     private static final int EFD = 1;
