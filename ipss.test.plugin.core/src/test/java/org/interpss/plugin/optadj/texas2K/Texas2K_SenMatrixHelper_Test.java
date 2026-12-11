@@ -1,11 +1,10 @@
-package org.interpss.plugin.optadj;
+package org.interpss.plugin.optadj.texas2K;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.ejml.data.DMatrixSparseCSC;
 import org.interpss.CorePluginTestSetup;
-import org.interpss.plugin.optadj.texas2K.Texas2K_TestCaseInfo;
 import org.junit.jupiter.api.Test;
 
 import com.interpss.core.aclf.AclfNetwork;

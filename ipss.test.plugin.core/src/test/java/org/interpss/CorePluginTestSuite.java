@@ -602,7 +602,7 @@ import org.interpss.plugin.fstate.AuxFSPluginWeekDclfAlgoRunTest;
 import org.interpss.plugin.fstate.FSPluginDclfAlgoRunTest;
 import org.interpss.plugin.fstate.PowerWorld2PlanMaintainAdapterTest;
 import org.interpss.plugin.fstate.PowerWorld2PlanMaintainWeekAdapterTest;
-import org.interpss.plugin.optadj.Texas2K_SenMatrixHelper_Test;
+import org.interpss.plugin.optadj.texas2K.Texas2K_SenMatrixHelper_Test;
 import org.interpss.plugin.optadj.texas2K.dense.Texas2K_OptBasecase_SsaResult_Test;
 import org.interpss.plugin.optadj.texas2K.dense.Texas2K_OptN1Scan_SsaResult_Test1;
 import org.interpss.plugin.optadj.texas2K.dense.Texas2K_OptN1Scan_SsaResult_Test;
