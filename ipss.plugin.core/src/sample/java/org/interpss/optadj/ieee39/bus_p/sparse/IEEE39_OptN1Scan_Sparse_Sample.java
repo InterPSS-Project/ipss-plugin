@@ -1,4 +1,4 @@
-package org.interpss.optadj.ieee39.genp.sparse;
+package org.interpss.optadj.ieee39.bus_p.sparse;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -14,14 +14,12 @@ import com.interpss.core.aclf.AclfNetwork;
 import com.interpss.core.contingency.ContingencyBranchOutageType;
 import com.interpss.core.contingency.dclf.DclfBranchOutage;
 import com.interpss.core.contingency.dclf.DclfOutageBranch;
-import com.interpss.core.funcImpl.dclf.AclfNetSsaHelper;
 import com.interpss.optadj.bus_p.algo.lf.AclfNetContigencyOptimizer;
 import com.interpss.optadj.bus_p.result.OptAdjResultContainer;
-import com.interpss.optadj.bus_p.result.SsaResultContainer;
 import com.interpss.core.algo.dclf.ContingencyAnalysisAlgorithm;
 import com.interpss.core.algo.dclf.solver.IDclfSolver.CacheType;
 
-public class IEEE39_OptN1Scan_SsaResult_Sparse_Sample {
+public class IEEE39_OptN1Scan_Sparse_Sample {
 
 	public static void main(String args[]) throws Exception {
 	    // Load network
@@ -31,7 +29,7 @@ public class IEEE39_OptN1Scan_SsaResult_Sparse_Sample {
 		ContingencyAnalysisAlgorithm dclfAlgo = DclfAlgoObjectFactory.createContingencyAnalysisAlgorithm(net,
 				CacheType.SenNotCached, true);
 		dclfAlgo.calculateDclf();
-
+				
 		// define a contingency list
 		List<DclfBranchOutage> contList = new ArrayList<>();
 		net.getBranchList().stream()
@@ -48,19 +46,35 @@ public class IEEE39_OptN1Scan_SsaResult_Sparse_Sample {
 				contList.add(cont);
 			});
 	
-		SsaResultContainer ssaResult = new AclfNetSsaHelper(dclfAlgo).contingencyScan(contList, 90.0);
-		System.out.println("Total number of branches over limit before OptAdj: " + ssaResult.getCaOverLimitInfo().size());
-
-		OptAdjResultContainer optAdjResult = new OptAdjResultContainer(ssaResult);
+		AtomicCounter cnt = new AtomicCounter();
+		// perform N-1 outage scan
+		contList.parallelStream()
+			.forEach(contingency -> {
+				ContingencyAnalysisMonad.of(dclfAlgo, contingency)
+					.ca(resultRec -> {
+						//System.out.println(resultRec.aclfBranch.getId() + 
+						//		", " + resultRec.contingency.getId() +
+						//		" postContFlow: " + resultRec.getPostFlowMW() +
+						//		" loading: " + resultRec.calLoadingPercent() + "%");
+						double loading = resultRec.calLoadingPercent();
+						if (loading > 100.0) {
+							cnt.increment();
+							// add the over limit branch CA result rec to the SSA result container
+							System.out.println(String.format("OverLimit Branch: %s outage: %s postFlow: %.2f rating: %.2f loading: %.2f",
+									resultRec.aclfBranch.getId(), resultRec.contingency.getId(),
+									resultRec.getPostFlowMW(), resultRec.aclfBranch.getRatingMvaB(), loading));
+						}
+					});
+			});
+		System.out.println("Total number of branches over limit before OptAdj: " + cnt.getCount());
 		
-		new AclfNetContigencyOptimizer(true).optimize(dclfAlgo, optAdjResult, 100.0);
-		optAdjResult.getOptAdjResults().forEach((genName, result) -> {
+		Map<String, OptAdjResultContainer.GenAdjustResult> results = new AclfNetContigencyOptimizer(true).optimize(dclfAlgo, null, 100.0);
+		results.forEach((genName, result) -> {
 			System.out.println("GenAdjustResult: " + genName + ", " + result.toString());
 		});
 
 		dclfAlgo.calculateDclf();
 	
-		/* 
 		AtomicCounter cntAfter = new AtomicCounter();
 		// perform N-1 outage scan
 		contList.parallelStream()
@@ -72,21 +86,15 @@ public class IEEE39_OptN1Scan_SsaResult_Sparse_Sample {
 						//		" postContFlow: " + resultRec.getPostFlowMW() +
 						//		" loading: " + resultRec.calLoadingPercent() + "%");
 						double loading = resultRec.calLoadingPercent();
-						if (loading >= optAdjResult.getOptAdjThreshold()) {
+						if (loading > 100.0) {
 							cntAfter.increment();
 							// add the over limit branch CA result rec to the SSA result container
-							DclfOutageBranch outageBranch = ((DclfBranchOutage)resultRec.contingency).getOutageEquip();
 							System.out.println(String.format("OverLimit Branch: %s outage: %s postFlow: %.2f rating: %.2f loading: %.2f",
-									resultRec.aclfBranch.getId(), outageBranch.getBranch().getId(),
+									resultRec.aclfBranch.getId(), resultRec.contingency.getId(),
 									resultRec.getPostFlowMW(), resultRec.aclfBranch.getRatingMvaB(), loading));
 						}
 					});
 			});
 		System.out.println("Total number of branches over limit after OptAdj: " + cntAfter.getCount());
-		*/
-		
-		SsaResultContainer ssaResultAfter = new AclfNetSsaHelper(dclfAlgo).contingencyScan(contList, ssaResult.getCaOverLimitInfo());	
-		System.out.println("Total number of branches over limit after OptAdj: " + ssaResultAfter.getCaOverLimitInfo().size());
-		ssaResultAfter.printCaOverLimitInfo(ssaResult.getCaOverLimitInfo());		
 	}
 }

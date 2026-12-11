@@ -1,4 +1,4 @@
-package org.interpss.optadj.ieee39.genp.dense;
+package org.interpss.optadj.ieee39.bus_p.dense;
 
 import java.util.ArrayList;
 import java.util.List;

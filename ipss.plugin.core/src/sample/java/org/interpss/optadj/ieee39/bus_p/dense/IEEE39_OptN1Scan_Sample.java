@@ -1,4 +1,4 @@
-package org.interpss.optadj.ieee39.genp.sparse;
+package org.interpss.optadj.ieee39.bus_p.dense;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -19,7 +19,7 @@ import com.interpss.optadj.bus_p.result.OptAdjResultContainer;
 import com.interpss.core.algo.dclf.ContingencyAnalysisAlgorithm;
 import com.interpss.core.algo.dclf.solver.IDclfSolver.CacheType;
 
-public class IEEE39_OptN1Scan_Sparse_Sample {
+public class IEEE39_OptN1Scan_Sample {
 
 	public static void main(String args[]) throws Exception {
 	    // Load network
@@ -68,7 +68,7 @@ public class IEEE39_OptN1Scan_Sparse_Sample {
 			});
 		System.out.println("Total number of branches over limit before OptAdj: " + cnt.getCount());
 		
-		Map<String, OptAdjResultContainer.GenAdjustResult> results = new AclfNetContigencyOptimizer(true).optimize(dclfAlgo, null, 100.0);
+		Map<String, OptAdjResultContainer.GenAdjustResult> results = new AclfNetContigencyOptimizer(false).optimize(dclfAlgo, null, 100.0);
 		results.forEach((genName, result) -> {
 			System.out.println("GenAdjustResult: " + genName + ", " + result.toString());
 		});

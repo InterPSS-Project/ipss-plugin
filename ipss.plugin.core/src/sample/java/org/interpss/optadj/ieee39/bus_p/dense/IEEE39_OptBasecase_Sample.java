@@ -1,4 +1,4 @@
-package org.interpss.optadj.ieee39.genp.dense;
+package org.interpss.optadj.ieee39.bus_p.dense;
 
 import com.interpss.core.DclfAlgoObjectFactory;
 import com.interpss.core.aclf.AclfNetwork;

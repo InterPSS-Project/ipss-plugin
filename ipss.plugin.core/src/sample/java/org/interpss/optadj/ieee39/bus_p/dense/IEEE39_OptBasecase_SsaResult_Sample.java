@@ -1,4 +1,4 @@
-package org.interpss.optadj.ieee39.genp.sparse;
+package org.interpss.optadj.ieee39.bus_p.dense;
 
 import com.interpss.core.DclfAlgoObjectFactory;
 import com.interpss.core.aclf.AclfNetwork;
@@ -14,7 +14,7 @@ import java.util.Map;
 
 import org.interpss.optadj.ieee39.IEEE39_Sample_Data;
 
-public class IEEE39_OptBasecase_SsaResult_Sparse_Sample {
+public class IEEE39_OptBasecase_SsaResult_Sample {
 
 	public static void main(String args[]) throws Exception {
 	    // Load network
@@ -26,12 +26,12 @@ public class IEEE39_OptBasecase_SsaResult_Sparse_Sample {
 		dclfAlgo.calculateDclf();
 
 		SsaResultContainer ssaResult = new AclfNetSsaHelper(dclfAlgo).baseCaseScan(50.0);
-		//ssaResult.printBaseOverLimitInfo();
+		ssaResult.printBaseOverLimitInfo();
 
 		OptAdjResultContainer optAdjResult = new OptAdjResultContainer(ssaResult);
 		
 		// perform basecase loaing limit optimization	
-		new AclfNetLoadFlowOptimizer(true).optimize(dclfAlgo, optAdjResult, 100.0);
+		new AclfNetLoadFlowOptimizer(false).optimize(dclfAlgo, optAdjResult, 100.0);
 		optAdjResult.getOptAdjResults().forEach((genName, result) -> {
 			System.out.println("GenAdjustResult: " + genName + ", " + result.toString());
 		});
@@ -54,10 +54,9 @@ public class IEEE39_OptBasecase_SsaResult_Sparse_Sample {
 							loading);
 					}
 			});
-		*/	
-
+		*/
+		
 		SsaResultContainer ssaResultAfter = new AclfNetSsaHelper(dclfAlgo).calBaseCaseLoading(ssaResult.getBaseOverLimitInfo());	
-		ssaResultAfter.printBaseOverLimitInfo(ssaResult.getBaseOverLimitInfo());
+		ssaResultAfter.printBaseOverLimitInfo(ssaResult.getBaseOverLimitInfo());	
 	}
-	
 }
