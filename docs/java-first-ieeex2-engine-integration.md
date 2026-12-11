@@ -44,3 +44,21 @@ test artifact is installed for the paired workspace but is not on this selected
 runtime classpath. It checks dependency identities before and after and confirms all seven
 methods executed with no skipped gate. Raw restricted reference material is
 not added to Plugin.
+
+
+## Automatic request import boundary
+
+The focused continuation parses three temporary records derived from the
+existing fixture: each zero-request profile and their combined request.
+Every entered coefficient is preserved at import and after engine receiving.
+The prepared Core row exposes its separate effective-coefficient metadata;
+the original transport columns retain their indices. The boundary test checks
+flat receiving, a nonzero response, exact checkpoint replay and absence of
+legacy numerical initialization. Mathematical rules, diagrams and original
+reference trajectories remain in private Core evidence.
+
+Only the new automatic method and the original flat-import method are
+selected for this continuation. The earlier ordinary conformance/fault
+receipts remain at their recorded runtime identities; they are not presented
+as automatic-profile evidence. No broad Plugin regression or performance
+claim is made. Both projects continue to use 1.6.2-SNAPSHOT.

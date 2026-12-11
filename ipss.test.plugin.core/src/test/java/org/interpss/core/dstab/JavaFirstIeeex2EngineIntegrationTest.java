@@ -69,4 +69,29 @@ class JavaFirstIeeex2EngineIntegrationTest {
     @Test void invalidOrTypedBypassRecordsNeverSelectTheNativeBindingImplicitly()throws Exception {
         for(double tf2:new double[]{0,-1,Double.NaN,Double.POSITIVE_INFINITY}){var net=load().getDStabilityNet();((Ieeex2Exciter)net.getMachine("Bus1-mach1").getExciter()).setTf2(tf2);assertThrows(IllegalArgumentException.class,()->engine(net));}
     }
+    @Test void automaticRequestsRemainEnteredWhilePreparedRowsStayFlatAndReplay(
+            @org.junit.jupiter.api.io.TempDir java.nio.file.Path directory)throws Exception {
+        IpssCorePlugin.init();
+        for(int profile=0;profile<3;profile++){
+            var lines=java.nio.file.Files.readAllLines(java.nio.file.Path.of(ROOT+"SMIB_v33_genrou_ieeex2.dyr"));int changed=0;
+            for(int row=0;row<lines.size();row++)if(lines.get(row).contains("'IEEEX2'")){
+                String[] fields=lines.get(row).trim().replace("/","").split("[,\\s]+");assertEquals(19,fields.length);
+                fields[8]=profile==0?"10":"0";fields[10]=profile==1?"1":"0";fields[13]=".5";
+                fields[15]=".8";fields[16]=".1";fields[17]="1.2";fields[18]=".3";
+                lines.set(row,String.join(" ",fields)+" /");changed++;
+            }assertEquals(1,changed);
+            var dyr=directory.resolve("automatic-"+profile+".dyr");java.nio.file.Files.write(dyr,lines);
+            var loader=new PSSEMultiFileLoader().setDynamicRunConfigJson("{\"activeStaticLoadModel\":\"CONST_Z\",\"reactiveStaticLoadModel\":\"CONST_Z\"}");
+            var context=loader.loadDStab(java.nio.file.Path.of(ROOT+"SMIB_v33.raw").toAbsolutePath().toString(),dyr.toString());assertTrue(loader.getLastDynamicImportReport().isStrictlyComplete());
+            var net=context.getDStabilityNet();var c=(Ieeex2Exciter)net.getMachine("Bus1-mach1").getExciter();var d=c.getData();double enteredKe=profile==1?1:0,enteredMaximum=profile==0?10:0;
+            assertEquals(enteredKe,d.getKe());assertEquals(enteredMaximum,d.getVrmax());assertEquals(-10,d.getVrmin());assertEquals(.5,d.getTf());assertEquals(.8,d.getE1());assertEquals(.1,d.getSe_e1());assertEquals(1.2,d.getE2());assertEquals(.3,d.getSe_e2());
+            var flow=context.getDynSimuAlgorithm().getAclfAlgorithm();flow.setTolerance(1e-12);assertTrue(flow.loadflow());var e=engine(net);var f=e.family("IEEEX2");assertEquals(25,f.layout().paramCount());assertEquals(enteredKe,f.store().p[KE][0]);assertEquals(enteredMaximum,f.store().p[VRMAX0][0]);
+            int effective=com.interpss.dstab.controller.exc.ieeex2.Ieeex2EngineEquations.KE_EFFECTIVE;assertEquals("KE_EFFECTIVE",f.layout().paramName(effective));double receivedKe=f.store().p[effective][0];assertTrue(Double.isFinite(receivedKe));if(profile!=1)assertNotEquals(enteredKe,receivedKe);
+            var initial=e.sample();e.run(H,.02,sample->initial.forEach((key,value)->assertEquals(value,sample.get(key),1e-7,key)));
+            f.store().p[VREF][0]+=.01;e.checkpoint();double[] first=new double[100];for(int k=0;k<100;k++){e.step(H);first[k]=f.output(0,0);assertEquals(receivedKe,f.store().p[effective][0]);}
+            e.restore();for(int k=0;k<100;k++){e.step(H);assertEquals(first[k],f.output(0,0));}assertTrue(Math.abs(first[99]-initial.get("Bus1-mach1.efd"))>1e-5);
+            assertEquals(enteredKe,d.getKe());assertEquals(enteredMaximum,d.getVrmax());assertEquals(0,c.reference);assertEquals(0,c.outputSignal);assertEquals(0,c.getLeadLagState());
+        }
+    }
+
 }
