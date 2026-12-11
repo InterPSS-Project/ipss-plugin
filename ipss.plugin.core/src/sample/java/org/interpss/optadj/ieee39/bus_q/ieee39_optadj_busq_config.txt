@@ -1,0 +1,4 @@
+V_LO : 0.99
+V_HI : 1.05
+MONITOR_Q_SCALE : 1.40
+MONITOR_BUS_IDS : "Bus4", "Bus7", "Bus8", "Bus12", "Bus15", "Bus20", "Bus24", "Bus25", "Bus26", "Bus27"
