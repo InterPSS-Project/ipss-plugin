@@ -39,7 +39,8 @@ The one existing IEEEX2 retained full-trajectory conformance test is selected
 alongside these six methods. No unrelated Plugin, full Core or allocation
 suite is repeated. The already-qualified isolated Core output is installed
 without rerunning its tests; class hashes must remain unchanged across that
-packaging step. Plugin execution binds the exact installed library/test JAR
-hashes, checks dependency identities before and after, and confirms all seven
+packaging step. Plugin execution binds the exact installed Core library JAR hash; the Core
+test artifact is installed for the paired workspace but is not on this selected
+runtime classpath. It checks dependency identities before and after and confirms all seven
 methods executed with no skipped gate. Raw restricted reference material is
 not added to Plugin.
