@@ -70,8 +70,27 @@ public class PSSEMultiFileLoader {
     public List<String> getLastRunConfigApplicationGaps(){return lastRunConfigApplicationGaps;}
 
     private List<PsseGovernorBsgProcessor.Entry> lastGovernorBlockingEntries=List.of();
+    private BaseDStabNetwork<?,?> lastFamilyEngineNetwork;
+    private List<PsseGovernorBsgProcessor.Entry> lastFamilyGovernorPolicyReport=List.of();
     /** Registered policy only; retrieve the attached solver's report after initialization for outcomes. */
     public List<PsseGovernorBsgProcessor.Entry> getLastGovernorBlockingEntries(){return lastGovernorBlockingEntries;}
+    /** Explicit physical-engine request; the ordinary retained solver path is unchanged. */
+    public PsseFamilyDStabFactory.Prepared prepareFamilyDStab(SimuContext context,
+            com.interpss.dstab.engine.NetworkSolver.Backend backend,double step,
+            com.interpss.dstab.engine.NetworkIteration iteration) {
+        if(context==null||context.getDStabilityNet()!=lastFamilyEngineNetwork||lastFamilyEngineNetwork==null)
+            throw new IllegalArgumentException("Physical engine context must belong to this loader's latest successful import");
+        lastFamilyGovernorPolicyReport=List.of();
+        try {
+            var prepared=PsseFamilyDStabFactory.prepare(lastFamilyEngineNetwork,backend,step,iteration,lastGovernorBlockingEntries);
+            lastFamilyGovernorPolicyReport=prepared.governorPolicyReport();return prepared;
+        } catch(PsseFamilyDStabFactory.PolicyException failure) {
+            lastFamilyGovernorPolicyReport=failure.report();throw failure;
+        }
+    }
+    /** Source-located outcomes from the most recent explicit physical request. */
+    public List<PsseGovernorBsgProcessor.Entry> getLastFamilyGovernorPolicyReport(){return lastFamilyGovernorPolicyReport;}
+
 
     /** Missing physical/dynamic hosts are skipped with source-located diagnostics by default. */
     public PSSEMultiFileLoader setIgnoreMissingHosts(boolean ignore) {ignoreMissingHosts=ignore;return this;}
@@ -201,6 +220,7 @@ public class PSSEMultiFileLoader {
         lastDynamicImportReport = org.interpss.fadapter.psse.dyr.DynamicModelImportReport.empty();
         lastResponseEntries = java.util.Map.of();
         lastGovernorBlockingEntries=List.of();
+        lastFamilyEngineNetwork=null;lastFamilyGovernorPolicyReport=List.of();
         lastCasePreparationReport=List.of();
         lastRunConfigConversion=null;lastRunConfigApplicationGaps=List.of();
         dsNet.setPositiveSeqDataOnly(true);
@@ -327,6 +347,7 @@ public class PSSEMultiFileLoader {
             } catch(IllegalArgumentException e){throw new InterpssException("Dynamic run configuration: "+e.getMessage());}
         }
         simuCtx.setDynSimuAlgorithm(dynAlgo);
+        lastFamilyEngineNetwork=dsNet;
         return simuCtx;
     }
 
