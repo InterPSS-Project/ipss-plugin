@@ -21,6 +21,8 @@ import com.interpss.dstab.controller.pss.ieee1992pss2a.Pss2aEquations;
 import com.interpss.dstab.engine.*;
 import com.interpss.dstab.mach.Machine;
 import com.interpss.dstab.mach.family.Gentpj1EngineEquations;
+import com.interpss.dstab.mach.family.IeeeVcGenrouEngineEquations;
+import com.interpss.dstab.mach.ieeevc.IeeeVcRoundRotorMachine;
 import com.interpss.dstab.mach.model.Gentpj1Machine;
 import com.interpss.simu.SimuContext;
 
@@ -49,6 +51,11 @@ class JavaFirstSharedPhysicalEngineIntegrationTest {
         assertTrue(loader.getLastDynamicImportReport().isStrictlyComplete(),profile.name());
         var machine=context.getDStabilityNet().getMachine(MACHINE);
         if(profile==Profile.TYPE_J)assertEquals(Gentpj1Machine.class,machine.getClass());
+        else {
+            assertEquals(IeeeVcRoundRotorMachine.class,machine.getClass());
+            assertFalse(((IeeeVcRoundRotorMachine)machine).isNetworkFrequencyDependenceEnabled(),
+                    "The selected physical IEEEVC owner captures the supplied frequency-independent profile");
+        }
         if(profile==Profile.STABILIZER)assertEquals(Ieee1992PSS2AStabilizer.class,machine.getStabilizer().getClass());
         if(profile==Profile.HYDRO)assertEquals(PsseHyg3Governor.class,machine.getGovernor().getClass());
         context.getDynSimuAlgorithm().getAclfAlgorithm().setTolerance(1e-12);
@@ -111,7 +118,8 @@ class JavaFirstSharedPhysicalEngineIntegrationTest {
             assertEquals(Math.hypot(output(machine,"VTR"),output(machine,"VTI")),output(machine,"VBUS"),1e-13);
             assertEquals(parameter(machine,"RA")*(id*id+iq*iq),output(machine,"POWER")-output(machine,"TERMINAL_POWER"),1e-11);
         } else {
-            var machine=engine.family("GENROU");var controller=engine.family(profile.family);
+            var machine=engine.family("IEEEVC_GENROU");var controller=engine.family(profile.family);
+            assertSame(IeeeVcGenrouEngineEquations.INSTANCE,machine.equations());
             if(profile==Profile.STABILIZER) {
                 assertEquals(state(machine,"Speed"),input(controller,"INPUT1"));
                 assertEquals(output(machine,"PE"),input(controller,"INPUT2"),OBSERVATION_TOLERANCE);
@@ -187,17 +195,65 @@ class JavaFirstSharedPhysicalEngineIntegrationTest {
             assertTrue(assertThrows(IllegalArgumentException.class,()->new FamilyDStab(context.getDStabilityNet(),step))
                     .getMessage().contains("selected physical PSS2A requires a configured step"));
         }
-        for(int code:new int[]{2,4,6}) {
+        for(int code:new int[]{6}) {
             var context=load(Profile.STABILIZER);
             ((Ieee1992PSS2AStabilizer)context.getDStabilityNet().getMachine(MACHINE).getStabilizer()).getData().setIcs1(code);
             assertTrue(assertThrows(IllegalArgumentException.class,()->engine(context,Profile.STABILIZER,NetworkSolver.Backend.SPARSE))
                     .getMessage().contains("input code "+code));
         }
+        var frequency=load(Profile.STABILIZER);
+        ((Ieee1992PSS2AStabilizer)frequency.getDStabilityNet().getMachine(MACHINE).getStabilizer()).getData().setIcs1(2);
+        assertDoesNotThrow(()->engine(frequency,Profile.STABILIZER,NetworkSolver.Backend.SPARSE));
+        for(int channel=0;channel<2;channel++)for(double step:new double[]{.0012501,.0025}) {
+            var context=load(Profile.STABILIZER);var machine=context.getDStabilityNet().getMachine(MACHINE);var nativeBefore=nativePoint(machine);
+            var data=((Ieee1992PSS2AStabilizer)machine.getStabilizer()).getData();data.setIcs1(channel==0?4:1);data.setIcs2(channel==1?4:3);
+            assertTrue(assertThrows(IllegalArgumentException.class,()->new FamilyDStab(context.getDStabilityNet(),step)).getMessage().contains("power-balance input 4"));
+            assertArrayEquals(nativeBefore,nativePoint(machine));
+        }
+    }
+
+    private static SimuContext powerBalanceContext()throws Exception {
+        var context=load(Profile.STABILIZER);
+        var source=(Ieee1992PSS2AStabilizer)context.getDStabilityNet().getMachine(MACHINE).getStabilizer();
+        var entered=signature(source.getData());var selected=new TreeMap<>(entered);selected.put("getIcs1",4);
+        source.getData().setIcs1(4);
+        assertEquals(selected,signature(source.getData()),"Only input selection changes; supplied gains/times/limits remain exact");
+        return context;
+    }
+    private static FamilyDStab powerBalanceEngine(SimuContext context,NetworkSolver.Backend backend) {
+        return new FamilyDStab(context.getDStabilityNet(),backend,.00125,POLICY);
+    }
+    private static void powerBalancePoint(FamilyDStab engine) {
+        var machine=engine.family("IEEEVC_GENROU");var balance=engine.family("MACHINE_POWER_DIFFERENCE");var pss=engine.family("PSS2A");
+        assertSame(IeeeVcGenrouEngineEquations.INSTANCE,machine.equations());assertSame(PowerDifferenceEquations.INSTANCE,balance.equations());
+        assertEquals(1,balance.size());assertEquals(0,balance.layout().stateCount());
+        assertEquals(input(machine,"PM")-output(machine,"PE"),output(balance,"POWER_DIFFERENCE"),OBSERVATION_TOLERANCE);
+        assertEquals(output(balance,"POWER_DIFFERENCE"),input(pss,"INPUT1"));
+        assertEquals(output(machine,"PE"),input(pss,"INPUT2"),OBSERVATION_TOLERANCE);
+        assertEquals(output(pss,"VS"),input(exciter(engine),"VS"),OBSERVATION_TOLERANCE);
+    }
+    @Test void importedPowerBalanceSelectionUsesSharedCommandRowsAndFrozenReplay()throws Exception {
+        var context=powerBalanceContext();var machine=context.getDStabilityNet().getMachine(MACHINE);
+        var actual=fault(powerBalanceEngine(context,NetworkSolver.Backend.SPARSE));
+        var twin=fault(powerBalanceEngine(powerBalanceContext(),NetworkSolver.Backend.SPARSE));
+        var dense=fault(powerBalanceEngine(powerBalanceContext(),NetworkSolver.Backend.DENSE));
+        powerBalancePoint(actual);var initial=actual.sample();
+        machine.setPm(Double.NaN);machine.setPe(Double.NaN);machine.setSpeed(Double.NaN);machine.setH(Double.NaN);
+        ((IeeeVcRoundRotorMachine)machine).setNetworkFrequencyDependenceEnabled(true);
+        var nativePss=(Ieee1992PSS2AStabilizer)machine.getStabilizer();nativePss.getData().setIcs1(6);nativePss.getData().setKs1(Double.NaN);
+        actual.checkpoint();var accepted=new ArrayList<Map<String,Double>>();double movement=0;
+        for(int k=0;k<200;k++) {
+            actual.step(.00125);twin.step(.00125);dense.step(.00125);var sample=actual.sample();var reference=dense.sample();
+            assertEquals(twin.sample(),sample,"Post-preparation native poison cannot supply the shared power input");
+            sample.forEach((key,value)->{assertTrue(Double.isFinite(value));assertEquals(reference.get(key),value,1e-10,key);});
+            powerBalancePoint(actual);accepted.add(sample);movement=Math.max(movement,Math.abs(sample.get(MACHINE+".angle")-initial.get(MACHINE+".angle")));
+        }
+        assertTrue(movement>1e-6);actual.restore();for(var point:accepted){actual.step(.00125);assertEquals(point,actual.sample());}
     }
 
     @Test void physicalOwnersResolveToOneInstalledCoreArtifact()throws Exception {
         var origin=FamilyDStab.class.getProtectionDomain().getCodeSource().getLocation();
-        for(Class<?> type:List.of(Gentpj1EngineEquations.class,Hyg3EngineEquations.class,Pss2aEquations.class,PhysicalMachinePorts.class))
+        for(Class<?> type:List.of(Gentpj1EngineEquations.class,IeeeVcGenrouEngineEquations.class,Hyg3EngineEquations.class,Pss2aEquations.class,PhysicalMachinePorts.class,MachineSignalBinding.class,PowerDifferenceEquations.class))
             assertEquals(origin,type.getProtectionDomain().getCodeSource().getLocation(),type.getName());
         Path artifact=Path.of(origin.toURI());assertTrue(Files.isRegularFile(artifact));assertTrue(artifact.getFileName().toString().endsWith(".jar"));
         String expected=System.getProperty("ipss.qualification.expectedCoreSha");
