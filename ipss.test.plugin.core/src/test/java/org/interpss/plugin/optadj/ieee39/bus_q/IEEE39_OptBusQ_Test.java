@@ -29,13 +29,13 @@ import com.interpss.optadj.bus_q.result.SensitivityResult;
 
 /**
  * Regression mirror of {@link org.interpss.optadj.ieee39.bus_q.IEEE39_OptBusQ_Sample}:
- * config-driven stressed Q, Groovy switched-shunt/SVC injection, band reactive opt.
+ * config-driven band, Groovy switched-shunt/SVC injection, band reactive opt.
  */
 public class IEEE39_OptBusQ_Test extends CorePluginTestSetup {
 
 	/**
-	 * Slack for sensitivity linearization vs post-opt NR (stressed Bus25 can sit near
-	 * the high band edge).
+	 * Slack for sensitivity linearization vs post-opt NR (Bus25 can sit near the high
+	 * band edge).
 	 */
 	private static final double BAND_TOL = 5e-4;
 
@@ -45,22 +45,19 @@ public class IEEE39_OptBusQ_Test extends CorePluginTestSetup {
 				IEEE39_Sample_Data.resolveRepoPath(IEEE39_Sample_Data.BUS_Q_CONFIG_PATH));
 		double vLo = config.vLo();
 		double vHi = config.vHi();
-		double monitorQScale = config.monitorQScale();
 		List<String> monitorBusIds = config.monitorBusIds();
 
-		assertEquals(0.99, vLo, 1e-9);
+		assertEquals(1.0, vLo, 1e-9);
 		assertEquals(1.05, vHi, 1e-9);
-		assertEquals(1.40, monitorQScale, 1e-9);
 		assertEquals(10, monitorBusIds.size());
 
 		AclfNetwork net = IEEE39_Sample_Data.createBusQTestCaseNetwork();
-		IEEE39_Sample_Data.scaleMonitoredReactiveLoad(net, monitorBusIds, monitorQScale);
 
 		LoadflowAlgorithm lfAlgo = LoadflowAlgoObjectFactory.createLoadflowAlgorithm(net);
-		assertTrue(lfAlgo.loadflow(), "stressed base load flow should converge");
+		assertTrue(lfAlgo.loadflow(), "base load flow should converge");
 		assertTrue(net.isLfConverged());
 		assertFalse(allMonitoredInBand(net, monitorBusIds, vLo, vHi),
-				"Q-scaled IEEE39 should leave at least one monitored bus outside the band");
+				"stock IEEE39 should leave at least one monitored bus outside the band");
 
 		String deviceScript = FileUtil.readFileAsString(
 				IEEE39_Sample_Data.resolveRepoPath(IEEE39_Sample_Data.BUS_Q_DEVICE_SCRIPT_PATH).toString());

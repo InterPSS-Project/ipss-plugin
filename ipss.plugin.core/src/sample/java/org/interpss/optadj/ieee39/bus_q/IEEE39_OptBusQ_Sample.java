@@ -27,15 +27,13 @@ public class IEEE39_OptBusQ_Sample {
 				IEEE39_Sample_Data.resolveRepoPath(IEEE39_Sample_Data.BUS_Q_CONFIG_PATH));
 		double V_LO = config.vLo();
 		double V_HI = config.vHi();
-		double MONITOR_Q_SCALE = config.monitorQScale();
 		List<String> MONITOR_BUS_IDS = config.monitorBusIds();
 
-		System.out.printf("V_LO=%.3f  V_HI=%.3f  MONITOR_Q_SCALE=%.2f  monitorBuses=%s%n",
-				V_LO, V_HI, MONITOR_Q_SCALE, MONITOR_BUS_IDS);
+		System.out.printf("V_LO=%.3f  V_HI=%.3f  monitorBuses=%s%n",
+				V_LO, V_HI, MONITOR_BUS_IDS);
 
 		// Load network
 		AclfNetwork net = IEEE39_Sample_Data.createBusQTestCaseNetwork();
-		IEEE39_Sample_Data.scaleMonitoredReactiveLoad(net, MONITOR_BUS_IDS, MONITOR_Q_SCALE);
 
 		LoadflowAlgorithm lfAlgo = LoadflowAlgoObjectFactory.createLoadflowAlgorithm(net);
 		if (!lfAlgo.loadflow()) {

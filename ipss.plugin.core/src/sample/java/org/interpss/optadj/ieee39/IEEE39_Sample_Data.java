@@ -93,7 +93,6 @@ public class IEEE39_Sample_Data {
 	public static BusQSampleConfig loadConfig(Path path) throws Exception {
 		double vLo = Double.NaN;
 		double vHi = Double.NaN;
-		double monitorQScale = Double.NaN;
 		List<String> monitorBusIds = null;
 
 		for (String raw : Files.readAllLines(path, StandardCharsets.UTF_8)) {
@@ -110,19 +109,16 @@ public class IEEE39_Sample_Data {
 			switch (key) {
 				case "V_LO" -> vLo = Double.parseDouble(value);
 				case "V_HI" -> vHi = Double.parseDouble(value);
-				case "MONITOR_Q_SCALE" -> monitorQScale = Double.parseDouble(value);
 				case "MONITOR_BUS_IDS" -> monitorBusIds = parseQuotedCsv(value);
 				default -> throw new IllegalArgumentException("Unknown config key: " + key);
 			}
 		}
 
-		if (Double.isNaN(vLo) || Double.isNaN(vHi) || Double.isNaN(monitorQScale)
-				|| monitorBusIds == null || monitorBusIds.isEmpty()) {
+		if (Double.isNaN(vLo) || Double.isNaN(vHi) || monitorBusIds == null || monitorBusIds.isEmpty()) {
 			throw new IllegalStateException(
-					"Config incomplete: require V_LO, V_HI, MONITOR_Q_SCALE, and non-empty MONITOR_BUS_IDS in "
-							+ path);
+					"Config incomplete: require V_LO, V_HI, and non-empty MONITOR_BUS_IDS in " + path);
 		}
-		return new BusQSampleConfig(vLo, vHi, monitorQScale, monitorBusIds);
+		return new BusQSampleConfig(vLo, vHi, monitorBusIds);
 	}
 
 	private static List<String> parseQuotedCsv(String value) {
@@ -174,7 +170,6 @@ public class IEEE39_Sample_Data {
 		return new Complex(pq.getReal(), pq.getImaginary() * scale);
 	}
 
-	public static record BusQSampleConfig(double vLo, double vHi, double monitorQScale,
-			List<String> monitorBusIds) {
+	public static record BusQSampleConfig(double vLo, double vHi, List<String> monitorBusIds) {
 	}
 }
