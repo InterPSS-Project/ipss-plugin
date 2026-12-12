@@ -14,6 +14,8 @@ import com.interpss.dstab.controller.equation.ModelFamily;
 import com.interpss.dstab.controller.gov.tgov1.*;
 import com.interpss.dstab.controller.gov.weccwsieg1.Wsieg1Governor;
 import com.interpss.dstab.controller.pss.ieee1992pss2b.*;
+import com.interpss.dstab.controller.pss.ieee2016pss2c.*;
+import com.interpss.dstab.controller.gov.hygov2.*;
 import com.interpss.dstab.engine.*;
 import com.interpss.dstab.mach.Machine;
 import com.interpss.dstab.mach.model.GenqecMachine;
@@ -29,6 +31,8 @@ class JavaFirstHybridPhysicalEngineIntegrationTest {
     @TempDir Path temporary;
     private enum Profile {
         STABILIZER("SMIB/SMIB_v33.raw","HspModels/pss2b.dyr",.0025,"PSS2B_ACCEPTED"),
+        STABILIZER_C("SMIB/SMIB_v33.raw","SMIB/SMIB_v33_genrou_esst1a_pss2c.dyr",.0025,"PSS2C"),
+        HYDRAULIC("SMIB/SMIB_v33.raw","SMIB/SMIB_v33_genrou_hygov2d.dyr",.0025,"HYGOV2D"),
         DUAL_SHAFT("HspModels/dual-network.raw","HspModels/wsieg1-dual.dyr",.0025,"WSIEG1"),
         MACHINE_CURVE("SMIB/SMIB_v33.raw","SMIB/SMIB_v33_genqec.dyr",.00025,"GENQEC_0");
         final String raw,dyr,family;final double step;
@@ -63,6 +67,8 @@ class JavaFirstHybridPhysicalEngineIntegrationTest {
         var m=loaded.context.getDStabilityNet().getMachine(MACHINE);
         return switch(loaded.profile) {
             case STABILIZER -> ((Ieee1992PSS2BStabilizer)m.getStabilizer()).getData();
+            case STABILIZER_C -> ((Ieee2016PSS2CStabilizer)m.getStabilizer()).getData();
+            case HYDRAULIC -> ((PsseHygov2dGovernor)m.getGovernor()).getData();
             case DUAL_SHAFT -> ((Wsieg1Governor)m.getGovernor()).getConstants();
             case MACHINE_CURVE -> ((GenqecMachine)m).getGenqecData();
         };
@@ -102,6 +108,17 @@ class JavaFirstHybridPhysicalEngineIntegrationTest {
                 assertEquals(output(machine,0,"TERMINAL_P"),input(selected,0,"RAW2"),OBSERVATION);
                 assertEquals(output(selected,0,"VS"),input(exciter(engine),0,"VS"),OBSERVATION);
             }
+            case STABILIZER_C -> {
+                var machine=engine.family("IEEEVC_GENROU");
+                assertEquals(state(machine,0,"Speed")-1,input(selected,0,"RAW1"));
+                assertEquals(output(machine,0,"TERMINAL_P"),input(selected,0,"RAW2"),OBSERVATION);
+                assertEquals(output(selected,0,"VS"),input(exciter(engine),0,"VS"),OBSERVATION);
+            }
+            case HYDRAULIC -> {
+                var machine=engine.family("IEEEVC_GENROU");
+                assertEquals(state(machine,0,"Speed"),input(selected,0,"SPEED"));
+                assertEquals(output(selected,0,"PM"),input(machine,0,"PM"),OBSERVATION);
+            }
             case DUAL_SHAFT -> {
                 assertEquals(1,selected.size(),"One shared turbine owns both shafts");var machine=engine.family("IEEEVC_GENROU");assertEquals(2,machine.size());
                 assertEquals(output(selected,0,"PRIMARY"),input(machine,0,"PM"),OBSERVATION);
@@ -119,6 +136,8 @@ class JavaFirstHybridPhysicalEngineIntegrationTest {
         var machine=loaded.context.getDStabilityNet().getMachine(MACHINE);
         switch(loaded.profile) {
             case STABILIZER -> {var source=(Ieee1992PSS2BStabilizer)machine.getStabilizer();source.getData().setKs1(Double.NaN);source.getData().setIcs1(6);}
+            case STABILIZER_C -> {var source=(Ieee2016PSS2CStabilizer)machine.getStabilizer();source.getData().setKs1(Double.NaN);source.getData().setIcs1(6);}
+            case HYDRAULIC -> machine.getGovernor().setRefPoint(99);
             case DUAL_SHAFT -> {var source=(Wsieg1Governor)machine.getGovernor();source.setRefPoint(99);}
             case MACHINE_CURVE -> {machine.getMachData().setXd(Double.NaN);((GenqecMachine)machine).setNetworkFrequencyDependenceEnabled(true);}
         }
@@ -136,12 +155,22 @@ class JavaFirstHybridPhysicalEngineIntegrationTest {
             assertEquals(2,recording.channels().size());var first=recording.channels().get(0);var second=recording.channels().get(1);
             assertEquals(first.family(),second.family());assertEquals(first.row(),second.row());assertEquals("PRIMARY",first.declaration().coordinate());assertEquals("SECONDARY",second.declaration().coordinate());
         }
+        ControllerRecording stabilizerRecording=profile==Profile.STABILIZER_C?sparse.prepareControllerRecording(steps+1,
+                ControllerRecording.Selection.all(MACHINE,ControllerRecording.Role.STABILIZER)):null;
+        if(stabilizerRecording!=null)assertFalse(stabilizerRecording.channels().isEmpty());
         for(var engine:List.of(sparse,twin,dense))engine.busFault("Bus1",FAULT,.02,.02);
         poison(loaded);var poisoned=nativePoints(loaded);sparse.checkpoint();var trace=new ArrayList<Map<String,Double>>();double initial=sparse.sample().get(MACHINE+".angle"),movement=0;
         for(int k=0;k<steps;k++) {
             sparse.step(profile.step);twin.step(profile.step);dense.step(profile.step);var sample=sparse.sample();var reference=dense.sample();
             assertEquals(twin.sample(),sample,"Prepared graph must ignore later native source changes");
             sample.forEach((key,value)->{assertTrue(Double.isFinite(value));assertEquals(reference.get(key),value,1e-10,key);});semanticPoint(sparse,profile);
+            if(stabilizerRecording!=null){
+                stabilizerRecording.record();
+                for(int c=0;c<stabilizerRecording.channels().size();c++)assertTrue(Double.isFinite(stabilizerRecording.value(c,k)));
+                var channel=stabilizerRecording.channels().getFirst();
+                assertEquals("VS",channel.declaration().coordinate());
+                assertEquals(output(sparse.family("PSS2C"),0,"VS"),stabilizerRecording.value(0,k));
+            }
             if(recording!=null){recording.record();var family=sparse.family("WSIEG1");assertEquals(output(family,0,"PRIMARY"),recording.value(0,k));assertEquals(output(family,0,"SECONDARY"),recording.value(1,k));}
             movement=Math.max(movement,Math.abs(sample.get(MACHINE+".angle")-initial));trace.add(sample);
         }
@@ -161,6 +190,8 @@ class JavaFirstHybridPhysicalEngineIntegrationTest {
         sparse.restore();for(var expected:trace){sparse.step(profile.step);assertEquals(expected,sparse.sample());semanticPoint(sparse,profile);}
         sameNative(poisoned,loaded);System.out.println("IMPORTED_HYBRID_PHYSICAL profile="+profile+" steps="+steps+" movement="+movement);
     }
+    @Test void importedPss2cUsesSharedSignalsRecordingAndReplay()throws Exception {pairedBatch(Profile.STABILIZER_C);}
+    @Test void importedHydraulicUsesSharedMachinePortsAndReplay()throws Exception {pairedBatch(Profile.HYDRAULIC);}
     @Test void importedPss2bAcceptedHistoryUsesSharedInputsAndReplay()throws Exception {pairedBatch(Profile.STABILIZER);}
     @Test void importedWsieg1SharesOneTurbineAndDistinctShaftViews()throws Exception {pairedBatch(Profile.DUAL_SHAFT);}
     @Test void importedGenqecCurveKeepsDistinctOwnerAndReplay()throws Exception {pairedBatch(Profile.MACHINE_CURVE);}
@@ -186,7 +217,7 @@ class JavaFirstHybridPhysicalEngineIntegrationTest {
                 "com.interpss.dstab.controller.equation.ModifiedEulerScheme","com.interpss.dstab.controller.pss.ieee1992pss2b.Pss2bEngineEquations",
                 "com.interpss.dstab.controller.pss.ieee1992pss2b.Pss2bAcceptedEngineEquations","com.interpss.dstab.controller.gov.weccwsieg1.Wsieg1EngineEquations",
                 "com.interpss.dstab.mach.family.GenqecCoherentStator","com.interpss.dstab.mach.family.GenqecEngineEquations","com.interpss.dstab.mach.family.GenqecWindingEquations",
-                "com.interpss.dstab.mach.family.GenqecPhysicalEquations"))assertEquals(origin,Class.forName(name).getProtectionDomain().getCodeSource().getLocation(),name);
+                "com.interpss.dstab.mach.family.GenqecPhysicalEquations","com.interpss.dstab.controller.pss.ieee2016pss2c.Pss2cEngineEquations","com.interpss.dstab.controller.gov.hygov2.Hygov2dEngineEquations","com.interpss.dstab.controller.equation.PhysicalTimeProjection"))assertEquals(origin,Class.forName(name).getProtectionDomain().getCodeSource().getLocation(),name);
         String expected=System.getProperty("ipss.qualification.expectedCoreSha");
         if(expected!=null)assertEquals(expected,HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(artifact))));
     }

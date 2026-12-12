@@ -91,3 +91,32 @@ Evidence is retained privately under
 in the sibling Core checkout. The selected paired import profiles do not
 establish complete imported-system coverage or an external-reference
 trajectory result.
+
+## 2026-12-12 shared C/hydraulic delivery
+
+Core source `4f95d57bdeda06f48cd04f2ac0e8921322797dbd` was compiled from an
+isolated committed export and passed 59 tests in 14 affected classes. Its
+installed library SHA-256 is
+`22b094f865808ff58a2947bc48be7bbdc13339ea6d37756273f8162f1038dcae`;
+all 4,678 packaged main-class payloads match the tested output. Installation
+ran no tests and preserved the installed Core test artifact.
+
+Three selected Plugin methods pass on that actual library, without Core
+class overlays: imported PSS2C shared signals/role recording/replay,
+representative imported HYGOV2D shared machine ports/replay, and numerical
+class-origin verification. They use the existing original SMIB records,
+strict load flow, a moving 20--40 ms fault, 80 ms total time, 2.5 ms steps,
+sparse/dense agreement at `1e-10`, exact checkpoint replay and post-prepare
+native source poisoning. All fixture and runtime JAR bytes remain unchanged.
+The 32-step PSS2C trace records finite stored role channels with VS mapped to
+the prepared output. The hydraulic trace checks speed and shaft-PM through
+the shared binding interface.
+
+The mixed HYGOV2D/WPIDHYD/WESGOVD equation/history/reference evidence remains
+in Core; this representative Plugin check does not claim three separate
+import profiles. C code6/code7, tail and gate evidence also remains in the
+Core component/owner tests. See the Core block maps
+`docs/dynamic-models/java-first-engine-pss2c-coupled.md` and
+the individual HYGOV2D/WPIDHYD/WESGOVD model maps. Earlier seven-method Plugin evidence keeps
+its original Core `5b412610e` identity. No full suite, performance result or
+all-model release qualification is claimed here.
