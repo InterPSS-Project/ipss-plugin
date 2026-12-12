@@ -28,10 +28,10 @@ public class PsseLegacyControllerMappingTest extends CorePluginTestSetup {
     private static final double TOL = 1.0e-9;
 
     @Test
-    void mapsEveryIeeet1FieldAndAcceptsUnusedSwitch(@TempDir Path tempDir) throws Exception {
+    void mapsEveryIeeet1FieldWithZeroSwitch(@TempDir Path tempDir) throws Exception {
         DStabNetworkBuilder builder = DStabBuilderTestFixture.createWithMachine();
         Path dyr = tempDir.resolve("ieeet1.dyr");
-        Files.writeString(dyr, "1 'IEEET1' '1' .01 101 .02 5 -4 .6 .7 .8 .9 7 3 .1 4 .2 1 /\n");
+        Files.writeString(dyr, "1 'IEEET1' '1' .01 101 .02 5 -4 .6 .7 .8 .9 0 3 .1 4 .2 1 /\n");
 
         PSSEDStabDirectParser parser = new PSSEDStabDirectParser(builder).setStrictImport(true);
         parser.parseDynFile(dyr.toString());

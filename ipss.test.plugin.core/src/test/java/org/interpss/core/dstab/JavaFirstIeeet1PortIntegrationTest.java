@@ -41,7 +41,7 @@ class JavaFirstIeeet1PortIntegrationTest {
         if(profile==5)p[14]=1;
         // A stable fast-time profile isolates correction without a stiff washout loop.
         if(profile==6){p[0]=p[2]=p[6]=p[8]=.0001;p[1]=.1;p[7]=0;}
-        if(profile==7){p[3]=.75;p[4]=-.75;p[9]=1;}
+        if(profile==7){p[3]=.75;p[4]=-.75;}
         var row=new StringJoiner(" ","1 'IEEET1' '1' "," /");for(double value:p)row.add(Double.toString(value));
         Path result=dir.resolve("IEEET1-"+profile+".dyr");Files.writeString(result,match.replaceFirst(Matcher.quoteReplacement(row.toString())));return result;
     }

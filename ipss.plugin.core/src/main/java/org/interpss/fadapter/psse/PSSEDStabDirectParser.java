@@ -425,6 +425,26 @@ public class PSSEDStabDirectParser {
                 }
                 record=applyParameterOverrides(record,report);
                 record=autoCorrectReeca1Limits(record,report);
+                // IEEET1 Switch=1 selects IEEET2 in the reference model
+                // library. Preserve record cardinality, but never discard a
+                // selector and attach different equations under the same name.
+                if (type.equals("IEEET1")) {
+                    double selector;
+                    try { selector = record.doubleParameter(9); }
+                    catch (IllegalArgumentException invalid) {
+                        report.add(record, DynamicModelImportStatus.REJECTED, invalid.getMessage());
+                        continue;
+                    }
+                    if (!Double.isFinite(selector)) {
+                        report.add(record, DynamicModelImportStatus.REJECTED, "IEEET1 Switch must be finite");
+                        continue;
+                    }
+                    if (selector != 0) {
+                        report.add(record, DynamicModelImportStatus.UNSUPPORTED,
+                                "IEEET1 requires Switch=0; Switch=1 selects unsupported IEEET2; other nonzero selectors are unqualified");
+                        continue;
+                    }
+                }
                 boolean deferred = type.equals("WSIEG1") || type.equals("ST2CUT") || type.equals("IEEEST")
                         || type.equals("REPCA1") || type.equals("REPCC") || type.equals("REPCGFMC1U") || type.equals("REECE") || type.equals("LCFB1")
                         || type.equals("IEEEVC") || type.equals("UEL1")
