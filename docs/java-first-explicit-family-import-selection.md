@@ -114,3 +114,37 @@ Two setup-only attempts are retained: a status-parser whitespace error before
 any build, and the wording check finding one earlier integration-test comment.
 That comment now uses neutral wording; no test behavior, model fixture or
 numerical acceptance threshold changed.
+## Reproducible original-profile port test
+
+[OriginalIeee9NativeFamilyPortTest](../ipss.test.plugin.core/src/test/java/org/interpss/core/dstab/OriginalIeee9NativeFamilyPortTest.java)
+preserves the unchanged original source profile and checks all thirty channels
+across genuinely distinct native and Family owners. It runs from the normal
+test-module directory and reads the original `testData/adpter/psse/v30/IEEE9Bus`
+fixtures by default. No private input path or enablement flag is required.
+Optional `interpss.ieee9Port.evidence` exports private diagnostic receipts and
+complete traces with a 512 MiB per-file limit; omitting it writes no evidence
+files and changes no comparison or acceptance check.
+
+The maintained form passes one isolated test on actual Maven-built Core and
+Plugin production classes, with no production overlays: 30 channels × 603
+actual points per arm, zero raw-bit/time/index/flag differences and nine
+initialized active owners in each arm. The module-default fixture paths are
+verified without an input override or private full-run flag. All bound
+dependencies, compiled classes and original input bytes remain unchanged.
+Private receipt: Core
+`.verification-build/original-ieee9-maintained-port-v2/receipt.json`.
+A setup-only directory-cardinality guard rejected the first launcher before
+compilation; it incorrectly treated the normal fixture directory's other public
+variants as unexpected inputs. Those files remain untouched, and the corrected
+launcher binds exactly the three original named inputs. No numerical trial or
+test threshold was changed or discarded.
+
+Run this focused retained-runtime port gate normally:
+
+```text
+mvn -B -pl ipss.test.plugin.core -am "-Dtest=OriginalIeee9NativeFamilyPortTest" "-Dsurefire.failIfNoSpecifiedTests=false" "-DargLine=-Xmx2g" test
+```
+
+The original physical-engine case and its coupled physical/reference and
+whole-run performance gates remain pending separately. A passing retained port
+test is not evidence that the physical arm or other public-system variants pass.
