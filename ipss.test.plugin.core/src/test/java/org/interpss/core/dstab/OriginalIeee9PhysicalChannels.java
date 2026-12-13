@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.TreeMap;
 import com.interpss.dstab.DStabGen;
 import com.interpss.dstab.engine.FamilyDStab;
+import com.interpss.dstab.engine.EngineRecording;
 import com.interpss.dstab.engine.NetworkSolver;
 import com.interpss.dstab.engine.PhysicalMachinePorts;
 import com.interpss.dstab.controller.equation.ModelFamily;
@@ -24,6 +25,7 @@ final class OriginalIeee9PhysicalChannels {
     private record MachineRow(String id,ModelFamily<?> family,int row,
             PhysicalMachinePorts ports,double vMult,double xad,double rating) { }
     private final List<MachineRow> machines=new ArrayList<>();
+    private final FamilyDStab engine;
     private final ModelFamily<?> frequencies;
     private final Map<String,Integer> frequencyRows;
     private final NetworkSolver network;
@@ -33,6 +35,7 @@ final class OriginalIeee9PhysicalChannels {
 
     @SuppressWarnings("unchecked")
     OriginalIeee9PhysicalChannels(FamilyDStab engine) throws ReflectiveOperationException {
+        this.engine=engine;
         Object owners=field(engine,"machines");
         Method declaration=owners.getClass().getDeclaredMethod("machinePorts",ModelFamily.class);
         declaration.setAccessible(true);
@@ -99,9 +102,9 @@ final class OriginalIeee9PhysicalChannels {
     /** Primitive capture shares the existing automatic recorder implementation.
      * Nine passive frequency rows expose all nine terminal VR/VI pairs; these
      * extra observations are not connected to a controller. */
-    FamilyRecorder prepareRecorder() {
+    EngineRecording prepareRecording() {
         if(!captured.isEmpty())throw new IllegalStateException("Recorder already prepared");
-        var selections=new ArrayList<FamilyRecorder.Selection>();
+        var selections=new ArrayList<FamilyDStab.RecordChannel>();
         for(var r:machines) {
             for(Signal s:List.of(Signal.ANGLE,Signal.SPEED,Signal.CONTROLLER_OBSERVATION_POWER,
                     Signal.FIELD_CURRENT_EXCITER,Signal.VOLTAGE_REAL,Signal.VOLTAGE_IMAG,
@@ -121,13 +124,13 @@ final class OriginalIeee9PhysicalChannels {
             for(String name:List.of("VR","VI"))add(selections,id+"/"+name,frequencies,row,FamilyRecorder.Kind.INPUT,name);
             if(BUSES.contains(id))add(selections,id+"/FREQ",frequencies,row,FamilyRecorder.Kind.OUTPUT,"FREQ");
         }
-        return new FamilyRecorder(640,selections.toArray(FamilyRecorder.Selection[]::new));
+        return engine.prepareRecording(640,selections.toArray(FamilyDStab.RecordChannel[]::new));
     }
-    private void add(List<FamilyRecorder.Selection> selections,String key,ModelFamily<?> f,int row,FamilyRecorder.Kind kind,String name) {
-        captured.put(key,selections.size());selections.add(new FamilyRecorder.Selection(f,row,kind,name));
+    private void add(List<FamilyDStab.RecordChannel> selections,String key,ModelFamily<?> f,int row,FamilyRecorder.Kind kind,String name) {
+        captured.put(key,selections.size());selections.add(new FamilyDStab.RecordChannel(f.name(),row,kind,name));
     }
-    double raw(FamilyRecorder recorder,int point,String key){return recorder.value(captured.get(key),point);}
-    Map<String,Double> decoded(FamilyRecorder recorder,int point) {
+    double raw(EngineRecording recorder,int point,String key){return recorder.value(captured.get(key),point);}
+    Map<String,Double> decoded(EngineRecording recorder,int point) {
         var out=new TreeMap<String,Double>();double reference=raw(recorder,point,"Bus2-mach1/ANGLE");
         for(var r:machines) {
             out.put(r.id+".angle",raw(recorder,point,r.id+"/ANGLE")-reference);
@@ -146,7 +149,7 @@ final class OriginalIeee9PhysicalChannels {
     double ifdRail(String id){return .03/machines.stream().filter(r->r.id.equals(id)).findFirst().orElseThrow().xad;}
     /** Separate accepted settled-terminal physics, never substituted by the
      * source-compatible stage observation selected for original.qgen. */
-    Map<String,Double> freshTerminalQ(FamilyRecorder recorder,int point) {
+    Map<String,Double> freshTerminalQ(EngineRecording recorder,int point) {
         var out=new TreeMap<String,Double>();for(var r:machines)
             out.put(r.id,(raw(recorder,point,r.id+"/VOLTAGE_IMAG")*raw(recorder,point,r.id+"/CURRENT_REAL")
                     -raw(recorder,point,r.id+"/VOLTAGE_REAL")*raw(recorder,point,r.id+"/CURRENT_IMAG"))/r.vMult);

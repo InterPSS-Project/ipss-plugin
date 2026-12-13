@@ -106,3 +106,59 @@ Surefire reports remain unchanged. Direct metadata/packaging goals perform no
 compilation, test execution, installation or deployment. Receipt: Core
 `.verification-build/plugin-physical-selection-package-v1/receipt.json`.
 This is a local binary handoff, not a release or a new performance qualification.
+
+## Public raw recording in the original LG workflow
+
+The physical arm now prepares an owner-bound `EngineRecording` through
+`FamilyDStab.prepareRecording(640, RecordChannel...)`, then runs the unchanged
+profile with `recording.run(.005, 15., 5)`. Each raw descriptor retains the
+existing family name, row, column kind and column name. The public
+`channels().get(k)` descriptor contains a family-name string; it does not expose
+or replace the numerical family object.
+
+```text
+public multi-file loader and explicit physical selections
+  -> FamilyDStab (cold physical owners and original event selection)
+  -> OriginalIeee9PhysicalChannels (54 unchanged raw descriptors)
+  -> prepareRecording / EngineRecording.run
+  -> shared automatic event-side batch and accepted clock
+  -> 603 primitive records
+  -> unchanged unit/reference conversion, 30 original channels,
+     settled VI and independent nine-bus KCL checks
+```
+
+`OriginalIeee9PhysicalChannels` no longer attaches the private automatic recorder
+or constructs its private transaction wrapper. Its remaining cold reflection
+resolves source-owned machine ports, parameter bases and network metadata for
+the independent checker. Those separate fixture assumptions have not become a
+new public typed machine, branch or network-observation API.
+
+The focused receiving gate selects only
+`OriginalIeee9PhysicalEngineLgTest#originalFiveMillisecondPhysicalArmRetainsAllThirtyChannelsAndEventSides`.
+It runs its own original native reference and physical arm; no factory-policy or
+full catalog rerun is required for these two test-only changes. The 15-second,
+5 ms Modified Euler, Bus5 LG application/clear, Bus2 reference, channel order,
+603 event-side points, input hashes and acceptance bounds remain unchanged.
+The earlier thirteen failed Q observations remain FAILED under their original
+receipt. No pending static-load-change variant is included.
+
+Receiving result: **PASS: one selected method; zero failures/errors/skips**. Receipt:
+`.verification-build/plugin-public-raw-maven-v1/receipt.json`. The source commit is recorded in the receiving-slice receipt.
+The gate binds installed Core `b3ed02c5b`, main JAR SHA-256
+`3852379413fc0ee9a734d1d700aea371507782ca364ee71856a1e5cd529af6ae`.
+The main-only install uses exactly 5,152 tested class payloads, with no test
+rerun; Core test JAR, parent and dependencies remain unchanged. Core receipt:
+`.verification-build/off-grid-core-install-v1/receipt.json`.
+This does not qualify the other public-system variants, external references,
+whole-run allocation/performance or release gates; the selected ledger remains
+170/172.
+
+Offline full-capture comparison also passes: all 54 raw columns and 603
+ordered records, the 30-channel trajectory and reference comparisons match
+the prior qualified BASIC capture exactly (71,246 numeric values compared as
+raw double bits). Per-run source images remain exact. Cross-process object
+identity and cold-metadata strings are kept outside that mathematical equality;
+no physical column, event side, unit conversion or tolerance is excluded.
+Comparison: `.verification-build/plugin-public-raw-recording-v1/raw-migration-comparison.json`.
+The initial Windows newline preflight rejected before Maven or simulation;
+its setup receipt remains retained.

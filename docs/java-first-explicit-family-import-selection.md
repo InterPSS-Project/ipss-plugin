@@ -234,3 +234,37 @@ These receipts do not qualify the remaining system inventory, unavailable extern
 references, or whole-run performance requirements. The model ledger remains
 170 of 172 selected equation-model profiles; the history-policy decision for
 REECD and attached inertia remains open.
+
+## Public recording after physical preparation
+
+The existing longest loader preparation overload and its explicit
+measurement/fault/physical-policy selections remain unchanged. After successful
+cold preparation, the original LG fixture uses the returned `FamilyDStab` to
+prepare an `EngineRecording` from immutable `RecordChannel` descriptors and calls
+`recording.run(h, total, outputPerSteps)`. The wrapper owns the existing automatic
+recording schedule and event-side batch; no private recorder attachment is
+needed. Raw columns retain model units and published-output semantics. Display
+names and physical unit/reference conversion remain explicit fixture logic.
+
+The receiving check is the one original physical LG method, preserving all
+30 original channels and 603 actual nominal/event-side points, independent
+nine-bus KCL and settled terminal VI. Result: **PASS: one selected method; zero failures/errors/skips**;
+receipt `.verification-build/plugin-public-raw-maven-v1/receipt.json`.
+It uses installed Core main JAR
+`3852379413fc0ee9a734d1d700aea371507782ca364ee71856a1e5cd529af6ae`
+from `b3ed02c5b`. The earlier twelve-method preparation gate and its older
+packaged artifacts retain their historical scope. Cold metadata and independent
+circuit reflection remain test instrumentation; this change removes only the
+private automatic-recording attachment, not every reflected fixture access.
+See the public recording workflow in
+[the original-system map](java-first-original-ieee9-physical-qualification.md).
+
+Offline full-capture comparison also passes: all 54 raw columns and 603
+ordered records, the 30-channel trajectory and reference comparisons match
+the prior qualified BASIC capture exactly (71,246 numeric values compared as
+raw double bits). Per-run source images remain exact. Cross-process object
+identity and cold-metadata strings are kept outside that mathematical equality;
+no physical column, event side, unit conversion or tolerance is excluded.
+Comparison: `.verification-build/plugin-public-raw-recording-v1/raw-migration-comparison.json`.
+The initial Windows newline preflight rejected before Maven or simulation;
+its setup receipt remains retained.
