@@ -148,3 +148,31 @@ mvn -B -pl ipss.test.plugin.core -am "-Dtest=OriginalIeee9NativeFamilyPortTest" 
 The original physical-engine case and its coupled physical/reference and
 whole-run performance gates remain pending separately. A passing retained port
 test is not evidence that the physical arm or other public-system variants pass.
+
+
+## Retained reactive observation contract
+
+`Ieee9ReactiveObservationContractTest` checks the retained reactive-power
+observation contract without advancing simulation time. The two passing methods,
+`freshElectricalObservationDoesNotPublishCachedReactivePowerAtZeroTime` and
+`explicitNetworkChangeAveragingIsSeparateFromFalseStagePublication`, cover all
+three original machine owners using the unchanged IEEE9 inputs and monitor
+configuration. A fresh electrical-current observation refreshes the physical
+terminal point, while the reported `Qgen` remains the last value published by
+`MachineImpl.updateAttributes`: `false` publishes the current value and `true`
+averages the previous and current values. The integration-stage publication
+occurs before its following network solve (`DStabSolverImpl`1388 and
+`AbstractDStabSolver`499–506); final network and zero-time event observations do
+not republish that cached scalar. `DynamicMachineImpl`371 exports the cache.
+These are distinct observation phases, rather than a fitted time delay. The
+contract tests preserve rotor states and the simulation clock and do not replace
+independent settled-terminal VI/KCL checks. The separate physical full-case
+comparison remains failed on its retained Qgen differences; these focused
+contracts do not change its30-channel criteria or results.
+
+
+Focused command: `mvn -B -pl ipss.test.plugin.core -am "-Dtest=Ieee9ReactiveObservationContractTest" "-Dsurefire.failIfNoSpecifiedTests=false" test`.
+Private source/runtime receipt: Core `.verification-build/native-q-plugin-adaptation-v1/run-v1/receipt.json`.
+
+
+The maintained-source Maven gate executes only these two methods, both passing with zero failures/errors/skips. No simulation step, full-suite run or installation occurs. Installed Core/dependency bytes are unchanged. Private receipt: Core `.verification-build/native-q-plugin-maven-v1/receipt.json`.
