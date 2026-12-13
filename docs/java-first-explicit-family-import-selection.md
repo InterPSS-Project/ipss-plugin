@@ -145,8 +145,10 @@ Run this focused retained-runtime port gate normally:
 mvn -B -pl ipss.test.plugin.core -am "-Dtest=OriginalIeee9NativeFamilyPortTest" "-Dsurefire.failIfNoSpecifiedTests=false" "-DargLine=-Xmx2g" test
 ```
 
-The original physical-engine case and its coupled physical/reference and
-whole-run performance gates remain pending separately. A passing retained port
+At that retained-port checkpoint, the original physical-engine coupled
+physical/reference gate and whole-run performance gate remained pending. The
+newest explicit-selection section below records the later numerical delivery;
+whole-run performance remains separate. A passing retained port
 test is not evidence that the physical arm or other public-system variants pass.
 
 
@@ -176,3 +178,55 @@ Private source/runtime receipt: Core `.verification-build/native-q-plugin-adapta
 
 
 The maintained-source Maven gate executes only these two methods, both passing with zero failures/errors/skips. No simulation step, full-suite run or installation occurs. Installed Core/dependency bytes are unchanged. Private receipt: Core `.verification-build/native-q-plugin-maven-v1/receipt.json`.
+
+
+## Explicit physical-engine selections and original-system gate
+
+The loader now forwards three independent cold selections through the physical
+factory. Existing overloads retain empty observation/fault selections and the
+retained model-domain policy. All overloads preserve the latest-successful-import
+ownership check, registered governor travel replay, and source-located reports.
+
+| Selection | Default | Explicit purpose |
+| --- | --- | --- |
+| `EngineMeasurementSelection` | No additional observations | Bus frequencies and a distinct corrector-stage machine reactive-power monitor |
+| `EngineFaultSelection` | No selected fault equivalents | Original-source single-line-to-ground equivalents at requested buses |
+| `PhysicalModelPolicies` | Retained profiles | Audited domain selections, including IEEEVC salient Modified Euler at exactly 5 ms |
+
+The longest public overload is
+`prepareFamilyDStab(context, backend, step, iteration, measurements, faults, physicalPolicies)`.
+The six-method `JavaFirstPhysicalSelectionApiTest` checks default equivalence,
+forwarding, policy replay, foreign/obsolete contexts, admission failures and atomic
+reports. Its first private gate passes all six methods on actual Core Maven
+classes: Core `.verification-build/plugin-physical-selection-api-run-v1/receipt.json`.
+
+The maintained system fixture shares one original profile across
+`OriginalIeee9NativeFamilyPortTest` and `OriginalIeee9PhysicalEngineLgTest`:
+15 s, 5 ms Modified Euler, Bus5 single-line-to-ground fault at 1 s for 50 ms,
+original loader settings and Bus2 reference machine. Both methods pass using
+normal module fixture paths and the public loader API: 30 channels at all 603
+actual nominal/event-side points, nine initialized active owners per arm, exact
+native/Family port comparison, and independent physical-network KCL/fresh-terminal
+VI checks. Private receipt: Core
+`.verification-build/ieee9-physical-plugin-candidate-v1/run-v1/receipt.json`.
+The corrector-stage reactive-power monitor is a separate source-compatible
+observation; settled physical VI remains independently checked. The earlier
+failed full-case Q comparison remains retained as a historical failed attempt.
+
+The supported reproducer selects only
+`JavaFirstPhysicalSelectionApiTest,OriginalIeee9NativeFamilyPortTest,OriginalIeee9PhysicalEngineLgTest,JavaFirstFamilyGovernorPolicyIntegrationTest`
+with `-Dsurefire.failIfNoSpecifiedTests=false` in the normal Plugin Maven reactor.
+The exact maintained-source Maven export now passes all twelve selected methods:
+six API contracts, the native/Family port, the physical-engine LG comparison and
+four existing governor-policy controls, with zero failures, errors or skips.
+Private receipt: Core
+`.verification-build/plugin-physical-selection-maven-v1/receipt.json`.
+This gate uses the installed Core main JAR from commit `afe10780e`, SHA-256
+`510ca3e28d51615abb62fca7eb36ac60d722e2e7a39d9eed94fd7c6463bbffe5`;
+all cached dependency bytes stay unchanged during the gate. It uses normal public
+preparation methods and fixture paths, with no Core production overlay or private
+preparation wrapper. The paired Plugin main JAR packaging remains a separate gate.
+These receipts do not qualify the remaining system inventory, unavailable external
+references, or whole-run performance requirements. The model ledger remains
+170 of 172 selected equation-model profiles; the history-policy decision for
+REECD and attached inertia remains open.

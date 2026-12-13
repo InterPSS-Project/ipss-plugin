@@ -34,8 +34,30 @@ public final class PsseFamilyDStabFactory {
 
     public static Prepared prepare(BaseDStabNetwork<?,?> network,NetworkSolver.Backend backend,
             double step,NetworkIteration iteration,List<Entry> registered) {
+        return prepare(network,backend,step,iteration,registered,
+                com.interpss.dstab.engine.EngineMeasurementSelection.none(),
+                com.interpss.dstab.engine.EngineFaultSelection.none());
+    }
+    /** Independent observation and fault capabilities; imported governor policy
+     * follows the same post-receiving replay as the existing overload. */
+    public static Prepared prepare(BaseDStabNetwork<?,?> network,NetworkSolver.Backend backend,
+            double step,NetworkIteration iteration,List<Entry> registered,
+            com.interpss.dstab.engine.EngineMeasurementSelection measurements,
+            com.interpss.dstab.engine.EngineFaultSelection faults) {
+        return prepare(network,backend,step,iteration,registered,measurements,faults,
+                com.interpss.dstab.engine.PhysicalModelPolicies.retained());
+    }
+    /** Selected physical policies are explicit and retain registered-policy replay. */
+    public static Prepared prepare(BaseDStabNetwork<?,?> network,NetworkSolver.Backend backend,
+            double step,NetworkIteration iteration,List<Entry> registered,
+            com.interpss.dstab.engine.EngineMeasurementSelection measurements,
+            com.interpss.dstab.engine.EngineFaultSelection faults,
+            com.interpss.dstab.engine.PhysicalModelPolicies physicalPolicies) {
         var policy=List.copyOf(registered);
-        var engine=new FamilyDStab(network,backend,step,iteration);
+        var engine=new FamilyDStab(network,backend,step,iteration,16,
+                com.interpss.dstab.controller.equation.FamilyNumerics.ordinary(),
+                com.interpss.dstab.engine.LccElectricalPolicy.RETAIN_EXISTING_OWNERS,
+                physicalPolicies,com.interpss.dstab.engine.TerminalStatusSelection.none(),measurements,faults);
         if(policy.isEmpty())return new Prepared(engine,List.of());
         var report=new ArrayList<Entry>();var requests=new ArrayList<InitialGovernorTravelCaps.Request>();var indices=new ArrayList<Integer>();
         for(var entry:policy) {

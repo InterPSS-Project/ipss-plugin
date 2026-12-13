@@ -87,11 +87,31 @@ public class PSSEMultiFileLoader {
     public PsseFamilyDStabFactory.Prepared prepareFamilyDStab(SimuContext context,
             com.interpss.dstab.engine.NetworkSolver.Backend backend,double step,
             com.interpss.dstab.engine.NetworkIteration iteration) {
+        return prepareFamilyDStab(context,backend,step,iteration,
+                com.interpss.dstab.engine.EngineMeasurementSelection.none(),
+                com.interpss.dstab.engine.EngineFaultSelection.none());
+    }
+    /** Explicit observations and fault equivalents; default model policies remain unchanged. */
+    public PsseFamilyDStabFactory.Prepared prepareFamilyDStab(SimuContext context,
+            com.interpss.dstab.engine.NetworkSolver.Backend backend,double step,
+            com.interpss.dstab.engine.NetworkIteration iteration,
+            com.interpss.dstab.engine.EngineMeasurementSelection measurements,
+            com.interpss.dstab.engine.EngineFaultSelection faults) {
+        return prepareFamilyDStab(context,backend,step,iteration,measurements,faults,
+                com.interpss.dstab.engine.PhysicalModelPolicies.retained());
+    }
+    /** Explicit model-domain selection; registered governor replay and latest-import ownership are unchanged. */
+    public PsseFamilyDStabFactory.Prepared prepareFamilyDStab(SimuContext context,
+            com.interpss.dstab.engine.NetworkSolver.Backend backend,double step,
+            com.interpss.dstab.engine.NetworkIteration iteration,
+            com.interpss.dstab.engine.EngineMeasurementSelection measurements,
+            com.interpss.dstab.engine.EngineFaultSelection faults,
+            com.interpss.dstab.engine.PhysicalModelPolicies physicalPolicies) {
         if(context==null||context.getDStabilityNet()!=lastFamilyEngineNetwork||lastFamilyEngineNetwork==null)
             throw new IllegalArgumentException("Physical engine context must belong to this loader's latest successful import");
         lastFamilyGovernorPolicyReport=List.of();
         try {
-            var prepared=PsseFamilyDStabFactory.prepare(lastFamilyEngineNetwork,backend,step,iteration,lastGovernorBlockingEntries);
+            var prepared=PsseFamilyDStabFactory.prepare(lastFamilyEngineNetwork,backend,step,iteration,lastGovernorBlockingEntries,measurements,faults,physicalPolicies);
             lastFamilyGovernorPolicyReport=prepared.governorPolicyReport();return prepared;
         } catch(PsseFamilyDStabFactory.PolicyException failure) {
             lastFamilyGovernorPolicyReport=failure.report();throw failure;
