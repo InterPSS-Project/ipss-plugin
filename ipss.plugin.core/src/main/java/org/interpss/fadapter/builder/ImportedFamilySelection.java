@@ -26,7 +26,7 @@ public final class ImportedFamilySelection {
     public static ImportedFamilySelection from(DynModelSelector requested){
         java.util.Objects.requireNonNull(requested,"requested");
         var copy=DynModelSelector.legacy();
-        for(String key:new String[]{"IEEEVC_GENROU","IEEEVC_SALIENT","IEEET1","TCDR"})
+        for(String key:new String[]{"IEEEVC_GENROU","IEEEVC_SALIENT","IEEEVC_GENCLS","IEEET1","TCDR","GAST","TGOV1","IEESGO"})
             copy.use(key,requested.implementation(key));
         return new ImportedFamilySelection(copy);
     }
@@ -41,6 +41,13 @@ public final class ImportedFamilySelection {
             familyModel.setExponentialSaturation(exponential);
         else throw new IllegalArgumentException("GENROU characteristic requires its declared imported factory owner");
     }
+    com.interpss.dstab.mach.impl.EConstMachineImpl createGencls(BaseDStabNetwork<?,?> network){return com.interpss.dstab.mach.family.IeeeVcGenclsModels.create(selector,network);}
+    boolean familyGast(){return selector.family("GAST");}
+    boolean familyTgov1(){return selector.family("TGOV1");}
+    boolean familyIeesgo(){return selector.family("IEESGO");}
+    MachineController installGast(String id,com.interpss.dstab.controller.gov.gast.PsseGASTGasTurGovernorData data,Machine machine){return (MachineController)com.interpss.dstab.controller.gov.gast.GastModels.install(selector,id,data,machine);}
+    MachineController installTgov1(String id,com.interpss.dstab.controller.gov.tgov1.PsseTGov1SteamTurGovernorData data,Machine machine){return (MachineController)com.interpss.dstab.controller.gov.tgov1.Tgov1Models.install(selector,id,data,machine);}
+    MachineController installIeesgo(String id,com.interpss.dstab.controller.gov.ieesgo.PsseIEESGOSteamTurGovernorData data,Machine machine){return (MachineController)com.interpss.dstab.controller.gov.ieesgo.IeesgoModels.install(selector,id,data,machine);}
     boolean familyIeeet1(){return selector.family("IEEET1");}
     boolean familyTcdr(){return selector.family("TCDR");}
     MachineController installIeeet1(String id,Ieee1968Type1ExciterData data,Machine machine){

@@ -268,3 +268,33 @@ no physical column, event side, unit conversion or tolerance is excluded.
 Comparison: `.verification-build/plugin-public-raw-recording-v1/raw-migration-comparison.json`.
 The initial Windows newline preflight rejected before Maven or simulation;
 its setup receipt remains retained.
+
+## Original IEEE39 explicit selections and retained port
+
+The common cold selector now forwards IEEEVC_GENCLS, GAST, TGOV1 and IEESGO
+through their existing Core factories, in addition to the earlier
+IEEEVC_GENROU/IEEEVC_SALIENT/IEEET1/TCDR selections. Native defaults and concrete
+legacy governor factories/extended aliases remain unchanged. Plain-record
+entered values and original machine/controller attachment are preserved;
+the plain IEESGO parser now rejects a null factory result honestly.
+
+The original OnlyGen source workflow now has a distinct native/Family gate:
+5ms Modified Euler/10s, original Bus17 fault, Bus39 reference and unchanged
+four-machine/five-bus monitors. Ten initialized owners per arm yield all
+41 actual channels×403 actual nominal/event-side points with exact value/time
+bits, indices and measured flags. Classical39 EFD/IFD are explicitly absent,
+not fabricated zero channels. A copied-value corruption control rejects.
+
+The initial cold gate retains seven passes and a negative-fixture failure from
+the existing ignoreMissingHosts=true default. The corrected test explicitly
+requests false; the production default is unchanged. Only that method and the
+new actual port are executed in the passing two-method continuation, on the
+installed Core385 artifact. Earlier seven-pass equivalence/reuse proof passes, yielding nine distinct
+successful methods. Production/helper class/resource payloads and dependencies
+are identical; the old IEEE9 test class is byte-identical and the IEEE39 change
+is confined to the repaired method's two parser-policy calls. Proof: Core
+`.verification-build/original-ieee39-port-maven-v1/aggregate-receipt.json`.
+Receipt: Core `.verification-build/original-ieee39-port-maven-v1/receipt.json`.
+See [the original IEEE39 model/data/workflow map](java-first-original-ieee39-qualification.md).
+This is not the physical-engine arm, fullModel trajectory or eight external
+flat/fault tuples; those scopes and historical failed channels remain open.

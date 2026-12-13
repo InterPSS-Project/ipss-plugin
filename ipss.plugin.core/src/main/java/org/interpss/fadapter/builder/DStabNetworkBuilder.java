@@ -1272,7 +1272,7 @@ public class DStabNetworkBuilder {
             log.warn("Bus not found for GENCLS: {}", busId);
             return null;
         }
-        IeeeVcEConstMachine mach = new IeeeVcEConstMachine();
+        var mach = modelSelection.createGencls(network);
         configureMachineIdentity(mach, "GENCLS", MachineModelType.ECONSTANT, busId, genId);
 
         mach.setRating(ratingMva, UnitType.mVA, network.getBaseKva());
@@ -3143,6 +3143,40 @@ public class DStabNetworkBuilder {
         target.setDbH(source.getDbH()); target.setDbL(source.getDbL());
     }
 
+    /** Cold explicit TGOV1: R,T1,VMAX,VMIN,T2,T3,Dt.
+     * Entered record data is attached through the existing Core factory; no
+     * dynamic initialization or state copy occurs. Native selection delegates to
+     * the unchanged concrete factory. Returns null when its host/admission fails. */
+    public com.interpss.dstab.mach.MachineController addGovTgov1Source(String busId,String genId,double r, double t1, double vmax, double vmin, double t2, double t3, double dt) {
+        if(!modelSelection.familyTgov1())return addGovTgov1(busId,genId,r,t1,vmax,vmin,t2,t3,dt);
+        if(r<=0.0)return null;
+        Machine mach=findMachine(busId,genId);if(mach==null)return null;
+        var data=new com.interpss.dstab.controller.gov.tgov1.PsseTGov1SteamTurGovernorData();
+        data.setR(r);data.setT1(t1);data.setvMax(vmax);data.setvMin(vmin);data.setT2(t2);data.setT3(t3);data.setDt(dt);
+        return modelSelection.installTgov1(mach.getId()+"_Gov",data,mach);
+    }
+    /** Cold explicit GAST: R,T1,T2,T3,AT,KT,VMAX,VMIN,DTURB.
+     * Entered record data is attached through the existing Core factory; no
+     * dynamic initialization or state copy occurs. Native selection delegates to
+     * the unchanged concrete factory. Returns null when its host/admission fails. */
+    public com.interpss.dstab.mach.MachineController addGovGastSource(String busId,String genId,double r, double t1, double t2, double t3, double at, double kt, double vmax, double vmin, double dturb) {
+        if(!modelSelection.familyGast())return addGovGast(busId,genId,r,t1,t2,t3,at,kt,vmax,vmin,dturb);
+        Machine mach=findMachine(busId,genId);if(mach==null)return null;
+        var data=new com.interpss.dstab.controller.gov.gast.PsseGASTGasTurGovernorData();
+        data.setR(r);data.setT1(t1);data.setT2(t2);data.setT3(t3);data.setLoadLimit(at);data.setKt(kt);data.setVMax(vmax);data.setVMin(vmin);data.setDturb(dturb);
+        return modelSelection.installGast(mach.getId()+"_Gov",data,mach);
+    }
+    /** Cold explicit IEESGO: T1,T2,T3,T4,T5,T6,K1,K2,K3,PMAX,PMIN.
+     * Entered record data is attached through the existing Core factory; no
+     * dynamic initialization or state copy occurs. Native selection delegates to
+     * the unchanged concrete factory. Returns null when its host/admission fails. */
+    public com.interpss.dstab.mach.MachineController addGovIeesgoSource(String busId,String genId,double t1, double t2, double t3, double t4, double t5, double t6, double k1, double k2, double k3, double pmax, double pmin) {
+        if(!modelSelection.familyIeesgo())return addGovIeesgo(busId,genId,t1,t2,t3,t4,t5,t6,k1,k2,k3,pmax,pmin);
+        Machine mach=findMachine(busId,genId);if(mach==null)return null;
+        var data=new com.interpss.dstab.controller.gov.ieesgo.PsseIEESGOSteamTurGovernorData();
+        data.setT1(t1);data.setT2(t2);data.setT3(t3);data.setT4(t4);data.setT5(t5);data.setT6(t6);data.setK1(k1);data.setK2(k2);data.setK3(k3);data.setPmax(pmax);data.setPmin(pmin);
+        return modelSelection.installIeesgo(mach.getId()+"_Gov",data,mach);
+    }
     /**
      * PSS/E TGOV1 steam turbine governor.
      * Parameters: R, T1, VMAX, VMIN, T2, T3, Dt

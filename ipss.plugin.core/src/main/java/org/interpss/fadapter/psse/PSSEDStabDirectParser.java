@@ -3029,7 +3029,7 @@ public class PSSEDStabDirectParser {
         double t2 = getDouble(f, 7, 0);
         double t3 = getDouble(f, 8, 0);
         double dt = getDouble(f, 9, 0);
-        return builder.addGovTgov1(busId, genId, r, t1, vmax, vmin, t2, t3, dt) != null;
+        return builder.addGovTgov1Source(busId, genId, r, t1, vmax, vmin, t2, t3, dt) != null;
     }
 
     // TGOV1D: IBUS 'TGOV1D' ID R T1 VMAX VMIN T2 T3 Dt dbH dbL Trate
@@ -3056,7 +3056,7 @@ public class PSSEDStabDirectParser {
         double vmax = getDouble(f, 9, 0);
         double vmin = getDouble(f, 10, 0);
         double dturb = getDouble(f, 11, 0);
-		return builder.addGovGast(busId, genId, r, t1, t2, t3,
+		return builder.addGovGastSource(busId, genId, r, t1, t2, t3,
 		        at, kt, vmax, vmin, dturb) != null;
 	}
 
@@ -4494,8 +4494,7 @@ public class PSSEDStabDirectParser {
         double k3 = getDouble(f, 11, 0);
         double pmax = getDouble(f, 12, 0);
         double pmin = getDouble(f, 13, 0);
-        builder.addGovIeesgo(busId, genId, t1, t2, t3, t4, t5, t6, k1, k2, k3, pmax, pmin);
-        return true;
+        return builder.addGovIeesgoSource(busId, genId, t1, t2, t3, t4, t5, t6, k1, k2, k3, pmax, pmin) != null;
     }
 
     private boolean procGovIeesgod(String busId, String genId, String[] f) throws InterpssException {
