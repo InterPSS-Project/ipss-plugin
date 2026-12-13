@@ -48,6 +48,15 @@ public class PSSEMultiFileLoader {
     private String dynamicRunConfigJson;
     private boolean requireMatchedRunSettings;
     private boolean staggeredIntegrationEnabled;
+    private org.interpss.fadapter.builder.ImportedFamilySelection modelSelection=
+            org.interpss.fadapter.builder.ImportedFamilySelection.nativeModels();
+    /** Select audited imported factories explicitly; copy caller choices now.
+     * The default stays native and ignores ambient family system properties
+     * for these four seams. Other source factories retain their own contracts. */
+    public PSSEMultiFileLoader setDynamicModelSelector(com.interpss.dstab.controller.equation.DynModelSelector selector) {
+        modelSelection=org.interpss.fadapter.builder.ImportedFamilySelection.from(selector);return this;
+    }
+
     /** Select the opt-in staggered runtime before loading. Import, preparation,
      * governor policy and JSON settings follow the same path in both modes. */
     public PSSEMultiFileLoader setStaggeredIntegrationEnabled(boolean enabled) {
@@ -356,7 +365,7 @@ public class PSSEMultiFileLoader {
             Set<PsseGnetIdvProcessor.GeneratorKey> modelRemovedGenerators,
             Set<PsseModelRemoveIdvProcessor.Directive> removalDirectives)
             throws InterpssException {
-        DStabNetworkBuilder builder = new DStabNetworkBuilder(dsNet);
+        DStabNetworkBuilder builder = new DStabNetworkBuilder(dsNet,modelSelection);
         var parser = new PSSEDStabDirectParser(builder)
                 .setIgnoreMissingHosts(ignoreMissingHosts)
                 .setDynamicModelParameterOverrides(parameterOverrides)

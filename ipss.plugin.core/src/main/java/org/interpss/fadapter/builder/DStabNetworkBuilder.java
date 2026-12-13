@@ -308,8 +308,14 @@ public class DStabNetworkBuilder {
     private final BaseDStabNetwork<?, ?> network;
     private final Map<Integer, com.interpss.dstab.wind.Plntbu1Control> plntbu1Controllers = new HashMap<>();
 
+    private final ImportedFamilySelection modelSelection;
     public DStabNetworkBuilder(BaseDStabNetwork<?, ?> network) {
+        this(network,ImportedFamilySelection.nativeModels());
+    }
+    /** Explicit cold factory capability; the ordinary constructor stays native. */
+    public DStabNetworkBuilder(BaseDStabNetwork<?, ?> network,ImportedFamilySelection selection) {
         this.network = network;
+        this.modelSelection=java.util.Objects.requireNonNull(selection,"selection");
     }
 
     /**
@@ -974,7 +980,7 @@ public class DStabNetworkBuilder {
             log.warn("Bus not found for GENROU: {}", busId);
             return null;
         }
-        IeeeVcRoundRotorMachine mach = new IeeeVcRoundRotorMachine();
+        var mach = modelSelection.createGenrou(network);
         configureMachineIdentity(mach, "GENROU", MachineModelType.EQ11_ED11_ROUND_ROTOR,
                 busId, genId);
 
@@ -1146,7 +1152,7 @@ public class DStabNetworkBuilder {
             log.warn("Bus not found for GENSAL: {}", busId);
             return null;
         }
-        SalientPoleMachine mach = exponential?new com.interpss.dstab.mach.model.GensaeMachine():new IeeeVcSalientPoleMachine();
+        SalientPoleMachine mach = exponential?new com.interpss.dstab.mach.model.GensaeMachine():modelSelection.createGensal(network);
         configureMachineIdentity(mach, exponential?"GENSAE":"GENSAL", MachineModelType.EQ11_SALIENT_POLE,
                 busId, genId);
 
@@ -1904,6 +1910,41 @@ public class DStabNetworkBuilder {
         exc.getData().setSeE2(se2);
         exc.getData().setSpdmlt(spdmlt);
         return exc;
+    }
+
+    /** Assign the entered GENROU/GENROE characteristic without a parser cast.
+     * This is a cold setup operation, never an initialization or numerical callback. */
+    public void setGenrouSaturation(RoundRotorMachine machine,boolean exponential) {
+        modelSelection.setGenrouSaturation(machine,exponential);
+    }
+
+    /** Selector-aware parser entry; legacy typed API above remains native. */
+    public com.interpss.dstab.mach.MachineController addExcIeeet1Selected(String busId, String genId,
+            double tr, double ka, double ta, double vrmax, double vrmin,
+            double ke, double te, double kf, double tf,
+            double e1, double se1, double e2, double se2, double spdmlt) {
+        if(!modelSelection.familyIeeet1())return addExcIeeet1(busId,genId,tr,ka,ta,vrmax,vrmin,ke,te,kf,tf,e1,se1,e2,se2,spdmlt);
+        Machine mach = findMachine(busId, genId);
+        if (mach == null) {
+            log.warn("Machine not found for IEEET1 exciter: bus={}, gen={}", busId, genId);
+            return null;
+        }
+        var data = new com.interpss.dstab.controller.exc.ieee1968type1.Ieee1968Type1ExciterData();
+        data.setTr(tr);
+        data.setKa(ka);
+        data.setTa(ta);
+        data.setVrmax(vrmax);
+        data.setVrmin(vrmin);
+        data.setKe(ke);
+        data.setTe(te);
+        data.setKf(kf);
+        data.setTf(tf);
+        data.setE1(e1);
+        data.setSeE1(se1);
+        data.setE2(e2);
+        data.setSeE2(se2);
+        data.setSpdmlt(spdmlt);
+        return modelSelection.installIeeet1(mach.getId()+"_Exc",data,mach);
     }
 
     /**
@@ -3226,6 +3267,38 @@ public class DStabNetworkBuilder {
         gov.getData().setPmax(pmax);
         gov.getData().setPmin(pmin);
         return gov;
+    }
+
+    /** Selector-aware parser entry; legacy typed API above remains native. */
+    public com.interpss.dstab.mach.MachineController addGovIeeeg1Selected(String busId, String genId,
+            double k, double t1, double t2, double t3,
+            double fvhp, double fhp, double tch,
+            double fip, double trh1, double flp, double trh2, double tco,
+            double vclose, double vopen, double pmax, double pmin) {
+        if(!modelSelection.familyTcdr())return addGovIeeeg1(busId,genId,k,t1,t2,t3,fvhp,fhp,tch,fip,trh1,flp,trh2,tco,vclose,vopen,pmax,pmin);
+        Machine mach = findMachine(busId, genId);
+        if (mach == null) {
+            log.warn("Machine not found for IEEEG1 governor: bus={}, gen={}", busId, genId);
+            return null;
+        }
+        var data = new com.interpss.dstab.controller.gov.ieeesteamtcdr.IeeeSteamTCDRGovernorData();
+        data.setK(k);
+        data.setT1(t1);
+        data.setT2(t2);
+        data.setT3(t3);
+        data.setFvhp(fvhp);
+        data.setFhp(fhp);
+        data.setTch(tch);
+        data.setFip(fip);
+        data.setTrh1(trh1);
+        data.setFlp(flp);
+        data.setTrh2(trh2);
+        data.setTco(tco);
+        data.setPdown(vclose);
+        data.setPup(vopen);
+        data.setPmax(pmax);
+        data.setPmin(pmin);
+        return modelSelection.installTcdr(mach.getId()+"_Gov",data,mach);
     }
 
     /**

@@ -1369,7 +1369,7 @@ public class PSSEDStabDirectParser {
                 td10, td110, tq10, tq110, h, d, xd, xq, xd1, xq1, xd11, xl,
                 s100, s120);
         if (machine == null) return false;
-        ((com.interpss.dstab.mach.ieeevc.IeeeVcRoundRotorMachine)machine).setExponentialSaturation(exponential);
+        builder.setGenrouSaturation(machine,exponential);
         if (exponential) machine.setName("GENROE");
         return true;
     }
@@ -1415,7 +1415,7 @@ public class PSSEDStabDirectParser {
         double e2 = getDouble(f, 15, 0);
         double seE2 = getDouble(f, 16, 0);
         double spdmlt = getDouble(f, 17, 0);
-        builder.addExcIeeet1(busId, genId, tr, ka, ta, vrmax, vrmin,
+        builder.addExcIeeet1Selected(busId, genId, tr, ka, ta, vrmax, vrmin,
                 ke, te, kf, tf, e1, seE1, e2, seE2, spdmlt);
         return true;
     }
@@ -3014,7 +3014,7 @@ public class PSSEDStabDirectParser {
             return false;
         }
 
-        builder.addGovIeeeg1(busId, genId, k, t1, t2, t3,
+        builder.addGovIeeeg1Selected(busId, genId, k, t1, t2, t3,
                 k1, k3, t4, k5, t5, k7, t6, t7, uc, uo, pmax, pmin);
         return true;
     }

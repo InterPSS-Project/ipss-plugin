@@ -1,0 +1,116 @@
+# Explicit Family selection for imported synchronous models
+
+The multi-file dynamic loader can explicitly select the existing Core Family adapters for
+four audited factory seams. Its default remains native. This selects the
+retained solver's model implementation; it does not select the new physical
+engine or change a model equation, input record, integration method or event.
+
+```java
+var selected = DynModelSelector.legacy()
+        .use("IEEEVC_GENROU", DynModelSelector.Implementation.FAMILY)
+        .use("IEEEVC_SALIENT", DynModelSelector.Implementation.FAMILY)
+        .use("IEEET1", DynModelSelector.Implementation.FAMILY)
+        .use("TCDR", DynModelSelector.Implementation.FAMILY);
+var loader = new PSSEMultiFileLoader().setDynamicModelSelector(selected);
+var context = loader.loadDStab(rawFile, sequenceFile, dynamicFile);
+```
+
+The loader copies these choices when configured. Later edits to the caller's
+selector cannot change an import. These four seams do not infer selection from
+an ambient `ipss.dynmodel.family` property. Other model factories keep their
+existing contracts and are outside this initial explicit selection.
+
+## Source aliases and block ownership
+
+| Entered source | Explicit Core key | Unchanged model boundary |
+| --- | --- | --- |
+| GENROU / GENROE | IEEEVC_GENROU | Round-rotor states, Flux0 swing and stator/IEEEVC observations; GENROE retains its separate exponential-saturation flag |
+| GENSAL | IEEEVC_SALIENT | Salient field and damper states, Flux0 swing and IEEEVC observation |
+| IEEET1 | IEEET1 | Voltage sensor, regulator, exciter field and feedback washout; original switch/cardinality validation stays in the parser |
+| IEEEG1 | TCDR | Speed/droop filter, rate-limited valve and turbine/reheater stages with the original source weights and travel limits |
+
+IEEEG1's actual Core adapter key is TCDR; it is not WSIEG1. Source aliases and
+entered data remain visible in import reports. The importer preserves identity,
+machine bases, parameter assignment order, controller attachment, source
+reference choice and network-local Family registries. No native initialization,
+post-import device replacement or numerical model-name dispatch is introduced.
+
+The shared cold implementation is
+[ImportedFamilySelection](../ipss.plugin.core/src/main/java/org/interpss/fadapter/builder/ImportedFamilySelection.java).
+[DStabNetworkBuilder](../ipss.plugin.core/src/main/java/org/interpss/fadapter/builder/DStabNetworkBuilder.java)
+uses the existing Core machine factories. Its existing typed native controller
+methods retain their signatures and behavior; additive selected parser entries
+return the common `MachineController` interface, because Family controllers are
+siblings of the native implementation classes. The
+[direct parser](../ipss.plugin.core/src/main/java/org/interpss/fadapter/psse/PSSEDStabDirectParser.java)
+assigns GENROU/GENROE saturation through the shared cold boundary, without a
+native-class cast. The
+[loader](../ipss.plugin.core/src/main/java/org/interpss/fadapter/psse/PSSEMultiFileLoader.java)
+passes the explicit selection into each new builder.
+
+This change is independent of physical-engine fault/measurement selection and
+registered governor-policy replay. Those APIs and policies are not modified.
+
+## Focused qualification
+
+[OriginalIeee9FamilyImportSelectionTest](../ipss.test.plugin.core/src/test/java/org/interpss/core/dstab/OriginalIeee9FamilyImportSelectionTest.java)
+has four cold-import checks: native defaults under ambient ALL, actual distinct
+Family owners and unchanged entered primitive metadata, copied selection and
+network-local registries, and native/Family GENROU/GENROE characteristic control.
+Every load requires all nine original dynamic records ATTACHED, no errors or
+skips, exact model counts, and the expected concrete owner classes. A source
+record count alone is not accepted as an initialized inventory.
+
+The four checks pass in the isolated source-bound candidate gate
+`original-ieee9-lg-v1/family-import-run-v3`: actual Core ground-LG build classes,
+frozen Plugin dependencies, AP2 and modeling CPU partition, with no Plugin write
+or Maven installation. The first candidate's missing dependency and the second
+candidate's caught native GENROU cast errors remain retained. Its three green
+assertions were explicitly marked unqualified; the stricter report checks close
+that test gap.
+
+The unchanged original IEEE9 BASIC retained native/true-Family port also passes:
+ordinary modified Euler, 5 ms, 15 seconds, Bus5 GROUND_LG at 1 s for 50 ms,
+default loader solver, reference Bus2-mach1 and output every five steps. All
+30 original monitor channels match at 603 actual points per arm: 601 nominal
+points plus two event-side points, with zero raw-bit, time, index or flag
+differences. Both arms report nine initialized active model owners. The full
+profile test is
+`OriginalIeee9NativeFamilyPortTest#originalFiveMillisecondFifteenSecondLgProfilePreservesThirtyChannelsAcrossDistinctOwners`;
+the source/runtime-bound receipt is Core
+`.verification-build/original-ieee9-port-run-v1/receipt.json`. No source fixture,
+channel selection or acceptance threshold changed to obtain the result.
+
+This is retained-runtime port evidence. The original physical-engine arm remains
+pending its coupled system gate. GENSAL's default owner interval remains at most
+2.5 ms; a separate explicit 5 ms integration selection is implemented in the Core
+follow-on, with twelve affected checks passing and focused Maven qualification
+in progress. This importer slice does not qualify that physical selection.
+Independent physical-equation, source-owned KCL/VI, all-channel reference and
+whole-run performance gates remain separate. The port result does not qualify
+other public system variants or unselected model families.
+
+An affected Maven gate, using a matching Core 1.6.2 dependency, is:
+
+```text
+mvn -B -pl ipss.test.plugin.core -am "-Dtest=OriginalIeee9FamilyImportSelectionTest,PSSEDStabDirectParserReportTest,Ieeet1SwitchImportTest,DStabNetworkBuilderIeeeg1dTest" "-Dsurefire.failIfNoSpecifiedTests=false" test
+```
+
+Check the named Surefire summaries. This is a targeted importer/default-path
+gate; it does not rerun the complete model catalog or establish performance.
+
+
+## Executed maintained-source Maven gate
+
+The exact maintained-source export passes all 30 selected Maven tests: four
+new selection checks, twenty existing direct-parser report checks, five
+exciter-switch import checks and one governor-builder control. There are zero
+failures, errors or skips. The maintained neutral-wording check also passes.
+The existing Core 1.6.2 dependency and all cached dependency bytes remain
+unchanged; no artifact is installed and no complete model catalog is rerun.
+Private receipt: Core `.verification-build/original-ieee9-plugin-maven-v3/receipt.json`.
+
+Two setup-only attempts are retained: a status-parser whitespace error before
+any build, and the wording check finding one earlier integration-test comment.
+That comment now uses neutral wording; no test behavior, model fixture or
+numerical acceptance threshold changed.
