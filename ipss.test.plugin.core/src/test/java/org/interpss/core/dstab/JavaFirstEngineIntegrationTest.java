@@ -27,8 +27,14 @@ class JavaFirstEngineIntegrationTest {
     @Test void importedModelsInitializeOnTheNewEngine() throws Exception {
         var net = load().getDStabilityNet();
         var engine = new FamilyDStab(net, STEP);
-        assertEquals(1, engine.family("GENROU").size());
-        assertEquals(1, engine.family("GENCLS").size());
+        // PSS/E records use the existing IEEEVC owners, including zero
+        // compensation. Assert the actual imported source and physical family.
+        assertInstanceOf(com.interpss.dstab.mach.ieeevc.IeeeVcRoundRotorMachine.class,
+                net.getMachine("Bus1-mach1"));
+        assertInstanceOf(com.interpss.dstab.mach.ieeevc.IeeeVcEConstMachine.class,
+                net.getMachine("Bus2-mach1"));
+        assertEquals(1, engine.family("IEEEVC_GENROU").size());
+        assertEquals(1, engine.family("IEEEVC_GENCLS").size());
         assertEquals(1, engine.family("SEXS").size());
         var initial = engine.sample();
         engine.run(STEP, 0.2, sample -> {
