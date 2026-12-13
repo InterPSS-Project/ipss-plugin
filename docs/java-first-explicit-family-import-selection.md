@@ -225,7 +225,11 @@ This gate uses the installed Core main JAR from commit `afe10780e`, SHA-256
 `510ca3e28d51615abb62fca7eb36ac60d722e2e7a39d9eed94fd7c6463bbffe5`;
 all cached dependency bytes stay unchanged during the gate. It uses normal public
 preparation methods and fixture paths, with no Core production overlay or private
-preparation wrapper. The paired Plugin main JAR packaging remains a separate gate.
+preparation wrapper. The paired Plugin main JAR is now packaged from exactly the tested output;
+all 985 class payloads match, without recompilation, test reruns or installation.
+SHA-256: `410d51e95bb2f64f3365ecb97f620301ee482f8365c5a80c3849655cc575c27c`.
+Receipt: Core `.verification-build/plugin-physical-selection-package-v1/receipt.json`.
+See the [original-system block and test map](java-first-original-ieee9-physical-qualification.md).
 These receipts do not qualify the remaining system inventory, unavailable external
 references, or whole-run performance requirements. The model ledger remains
 170 of 172 selected equation-model profiles; the history-policy decision for
