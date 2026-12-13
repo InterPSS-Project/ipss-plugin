@@ -103,6 +103,55 @@ public class PsseWtgibffraModelTest extends CorePluginTestSetup {
             var gen=(DStabGen)b.getDStabNetwork().getBus("Bus1").getContributeGen("1");assertNull(gen.getDynamicGenDevice());
         }
     }
+    /** Builder metadata must certify actual source roles before any numerical initialization. */
+    @Test void typedBuilderCertifiesActualColdFrequencyRolesForNativeAndFamilySources(@TempDir Path directory) throws Exception {
+        String prior=System.getProperty(com.interpss.dstab.controller.equation.DynModelSelector.PROPERTY);
+        try {
+            for(boolean family:new boolean[]{false,true})for(int frequencyBus:new int[]{0,2,9999}) {
+                System.setProperty(com.interpss.dstab.controller.equation.DynModelSelector.PROPERTY,family?"REECD1,WTGIBFFRA":"");
+                var builder=DStabBuilderTestFixture.createBuilder();var network=builder.getDStabNetwork();
+                new AclfNetworkBuilder(network).addBus("Bus2","Remote",2L,16500,1,0,null,null,null);
+                parse(builder,directory,host()+record(frequencyBus,constants()));
+                var controller=control(builder);var child=controller.getInertialResponseController();
+                assertEquals(family,controller instanceof FamilyReecd1);assertEquals(family,child instanceof FamilyWtgibffra);
+                var roles=controller.inertiaFrequencySource();assertNotNull(roles);
+                assertSame(network.getDStabBus("Bus1"),roles.local());
+                assertSame(frequencyBus==2?network.getDStabBus("Bus2"):null,roles.remote());
+                assertEquals(frequencyBus,child.getData().frequencyBus());
+                double[] before=child.getNativeStates();
+                for(int repeat=0;repeat<3;repeat++)assertSame(roles,controller.inertiaFrequencySource());
+                assertArrayEquals(before,child.getNativeStates(),0);
+                if(child instanceof FamilyWtgibffra selected)assertEquals(0,selected.getFamily().store().t[selected.getRow()]);
+                // Metadata keeps the actual remote identity even when the callback falls back locally.
+                network.getBus("Bus2").setStatus(false);assertSame(roles,controller.inertiaFrequencySource());
+                assertSame(frequencyBus==2?network.getDStabBus("Bus2"):null,roles.remote());
+            }
+        } finally {
+            if(prior==null)System.clearProperty(com.interpss.dstab.controller.equation.DynModelSelector.PROPERTY);
+            else System.setProperty(com.interpss.dstab.controller.equation.DynModelSelector.PROPERTY,prior);
+        }
+    }
+
+    /** Preserve the existing occupied-port check before a selected child row can be allocated. */
+    @Test void duplicateTypedBuilderAttachmentRetainsSourceRolesAndSelectedRowCount(@TempDir Path directory) throws Exception {
+        String prior=System.getProperty(com.interpss.dstab.controller.equation.DynModelSelector.PROPERTY);
+        try {
+            for(boolean family:new boolean[]{false,true}) {
+                System.setProperty(com.interpss.dstab.controller.equation.DynModelSelector.PROPERTY,family?"REECD1,WTGIBFFRA":"");
+                var builder=DStabBuilderTestFixture.createBuilder();parse(builder,directory,host()+record(0,constants()));
+                var controller=control(builder);var first=controller.getInertialResponseController();
+                var roles=controller.inertiaFrequencySource();assertNotNull(roles);
+                int rows=first instanceof FamilyWtgibffra selected?selected.getFamily().size():0;
+                assertNull(builder.addWtgibffraSource("Bus1","1",first.getData()));
+                assertSame(first,controller.getInertialResponseController());assertSame(roles,controller.inertiaFrequencySource());
+                if(first instanceof FamilyWtgibffra selected)assertEquals(rows,selected.getFamily().size());
+            }
+        } finally {
+            if(prior==null)System.clearProperty(com.interpss.dstab.controller.equation.DynModelSelector.PROPERTY);
+            else System.setProperty(com.interpss.dstab.controller.equation.DynModelSelector.PROPERTY,prior);
+        }
+    }
+
     private static String host() throws Exception {
         return Files.readString(Path.of("testData/adpter/psse/v33/renewable/regca_reecd_paux_bus1062.dyr"))
                 .lines().filter(s->!s.startsWith("3 ")).reduce("",(a,b)->a+b+"\n");

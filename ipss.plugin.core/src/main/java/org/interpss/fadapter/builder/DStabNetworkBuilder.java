@@ -4243,8 +4243,7 @@ public class DStabNetworkBuilder {
                 : network.getDStabBus("Bus" + data.frequencyBus());
         reecd.validateInertialResponseAttachment();
         WtgibffraModel model = com.interpss.dstab.renewable.family.RenewableModels.createWtgibffra(selector,local,data);
-        reecd.setInertialResponseController(model,
-                () -> remote != null && remote.isActive() ? remote.getFreq() : local.getFreq());
+        reecd.setInertialResponseController(model,local,remote);
         return model;
     }
 
