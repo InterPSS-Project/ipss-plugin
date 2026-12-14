@@ -29,10 +29,10 @@ import com.interpss.dstab.relay.IRelayModel;
  * breaker delay is latched and runs to completion.</p>
  */
 public abstract class AbstractGeneratorTripRelayModel extends DynamicBusDeviceImpl
-        implements IRelayModel, ICMLStateProvider, com.interpss.dstab.controller.runtime.AcceptedStepDevice {
+        implements IRelayModel, ICMLStateProvider, com.interpss.dstab.controller.runtime.AcceptedStepDevice,
+        com.interpss.dstab.relay.model.GeneratorTripProtectionSource {
     @Override public final long getAcceptedNetworkActionVersion() { return physicalTripPerformed ? 1L : 0L; }
     private static final Logger log = LoggerFactory.getLogger(AbstractGeneratorTripRelayModel.class);
-    private static final double TIME_EPS = 1.0e-12;
 
     public static final String STATE_TIMER_MEMORY = "Timer memory";
     public static final String STATUS_PICKED_UP = "RelayPickedUp";
@@ -41,18 +41,15 @@ public abstract class AbstractGeneratorTripRelayModel extends DynamicBusDeviceIm
 
     private final String modelName;
     private final GeneratorTripRelayData data;
+    private final com.interpss.dstab.relay.model.GeneratorTripProtectionData timingData;
+    private final com.interpss.dstab.relay.model.GeneratorTripTiming.Memory timing =
+            new com.interpss.dstab.relay.model.GeneratorTripTiming.Memory();
     private final BaseDStabBus<?, ?> monitoredBus;
     private final BaseDStabBus<?, ?> targetBus;
     private final DStabGen targetGenerator;
     private final Hashtable<String, Object> states = new Hashtable<>();
 
-    private double timerMemory;
-    private double elapsedTime;
-    private double breakerElapsedTime;
-    private double lastAcceptedStep;
     private double actionTime = Double.NaN;
-    private boolean intervalBeganInBand;
-    private boolean pickedUp;
     private boolean tripped;
     private boolean physicalTripPerformed;
 
@@ -67,6 +64,7 @@ public abstract class AbstractGeneratorTripRelayModel extends DynamicBusDeviceIm
         this.targetBus = targetBus;
         this.targetGenerator = targetGenerator;
         this.data = data;
+        this.timingData = data.toCoreData();
         String relayId = modelName + "_" + sourceBusNumber + "_"
                 + monitoredBus.getId() + "_" + targetBus.getId() + "_" + targetGenerator.getId();
         setId(relayId);
@@ -95,7 +93,7 @@ public abstract class AbstractGeneratorTripRelayModel extends DynamicBusDeviceIm
     }
 
     public final boolean isPickedUp() {
-        return pickedUp;
+        return timing.pickedUp();
     }
 
     /** An operation can be a no-op when another relay or event already removed
@@ -107,7 +105,7 @@ public abstract class AbstractGeneratorTripRelayModel extends DynamicBusDeviceIm
     }
 
     public final double getTimerMemory() {
-        return timerMemory;
+        return timing.timerMemory();
     }
 
     public final double getActionTime() {
@@ -139,74 +137,24 @@ public abstract class AbstractGeneratorTripRelayModel extends DynamicBusDeviceIm
     @Override
     public boolean nextStep(double dt, DynamicSimuMethod method, int flag) {
         if (!Double.isFinite(dt) || dt < 0.0) return false;
-        if (flag == 0 && dt > 0.0 && !pickedUp && !tripped) {
+        if (flag == 0 && dt > 0.0 && !timing.pickedUp() && !tripped) {
             // The predictor starts from the accepted or post-event sample. If
             // the next outside sample occurs at the corrector endpoint, pickup
             // starts there and the preceding interval contributes no time.
-            intervalBeganInBand = !isOutsideBand(getMonitoredValue());
+            com.interpss.dstab.relay.model.GeneratorTripTiming.beginInterval(timingData,timing,getMonitoredValue());
         }
         return true;
-    }
-
-    private boolean isOutsideBand(double value) {
-        return value < data.lowerThreshold() || value > data.upperThreshold();
     }
 
     @Override
     public boolean afterStep(double dt) {
         if (!Double.isFinite(dt) || dt < 0.0) return false;
-        // Algebraic event-side solves do not integrate a relay or consume its
-        // next positive time interval. Predictor/corrector calls likewise leave
-        // the timer untouched; only an accepted physical step reaches here.
         if (dt == 0.0 || tripped) return true;
         double value = getMonitoredValue();
         if (!Double.isFinite(value)) return false;
-        elapsedTime += dt;
-        lastAcceptedStep = dt;
-        boolean outsideBand = isOutsideBand(value);
-        boolean beganInBand = intervalBeganInBand;
-        intervalBeganInBand = false;
-
-        if (!pickedUp) {
-            if (!outsideBand || beganInBand) {
-                timerMemory = 0.0;
-                breakerElapsedTime = 0.0;
-                if (!outsideBand || data.pickupTime() > 0.0) return true;
-            }
-            double outsideInterval = beganInBand ? 0.0 : dt;
-            timerMemory += outsideInterval;
-            if (!delayReached(timerMemory, data.pickupTime(), dt)) return true;
-            pickedUp = true;
-            // A positive pickup stage ends at this accepted endpoint. Its
-            // rounding remainder is not elapsed breaker time. With zero
-            // pickup, credit only the time since the first outside sample.
-            breakerElapsedTime = data.pickupTime() == 0.0 ? outsideInterval : 0.0;
-        } else {
-            timerMemory += dt;
-            breakerElapsedTime += dt;
-        }
-
-        if (data.breakerTime() == 0.0
-                || breakerElapsedTime > 0.0
-                    && delayReached(breakerElapsedTime, data.breakerTime(), dt)) {
-            return action(elapsedTime);
-        }
+        if (com.interpss.dstab.relay.model.GeneratorTripTiming.advanceAccepted(timingData,timing,value,dt))
+            return action(timing.elapsedTime());
         return true;
-    }
-
-    /**
-     * The sampled relay selects the nearest accepted tick independently for
-     * pickup and breaker delay. Strictly waiting until elapsed >= delay adds a
-     * whole tick for 6 * 0.0033333 < 0.02, and summing both entered delays also
-     * changes two independently rounded stages (20.4+20.4 ms at 1 ms is 40 ms;
-     * 20.6+20.6 ms is 42 ms). The half-current-step comparison implements that
-     * sampled contract without modifying either source parameter or advancing
-     * time during an algebraic solve. TIME_EPS only covers double arithmetic;
-     * it is not a tunable timer tolerance. A positive stage still needs one
-     * accepted interval even when its entered delay is less than half a step.
-     */
-    private static boolean delayReached(double elapsed, double delay, double dt) {
-        return elapsed + 0.5 * dt + TIME_EPS >= delay;
     }
 
     @Override
@@ -251,23 +199,21 @@ public abstract class AbstractGeneratorTripRelayModel extends DynamicBusDeviceIm
 
     @Override
     public boolean isActionTime(double time) {
-        return !tripped && pickedUp
-                && (data.breakerTime() == 0.0 || breakerElapsedTime > 0.0
-                    && delayReached(breakerElapsedTime, data.breakerTime(), lastAcceptedStep));
+        return !tripped && com.interpss.dstab.relay.model.GeneratorTripTiming.operationReady(timingData,timing);
     }
 
     @Override
     public boolean reset() {
-        timerMemory = 0.0;
-        elapsedTime = 0.0;
-        breakerElapsedTime = 0.0;
-        lastAcceptedStep = 0.0;
+        timing.reset();
         actionTime = Double.NaN;
-        intervalBeganInBand = false;
-        pickedUp = false;
         tripped = false;
         physicalTripPerformed=false;
         return true;
+    }
+
+    /** Custom subclass observation policies require an explicit cold descriptor. */
+    @Override public com.interpss.dstab.relay.model.GeneratorTripSource coldConfiguration() {
+        throw new UnsupportedOperationException("Generator protection source policy is not declared");
     }
 
     @Override
@@ -283,14 +229,14 @@ public abstract class AbstractGeneratorTripRelayModel extends DynamicBusDeviceIm
     @Override
     public Map<String, Double> getNamedStates() {
         Map<String, Double> snapshot = new LinkedHashMap<>();
-        snapshot.put(STATE_TIMER_MEMORY, timerMemory);
+        snapshot.put(STATE_TIMER_MEMORY, timing.timerMemory());
         return Map.copyOf(snapshot);
     }
 
     @Override
     public Hashtable<String, Object> getStates(Object ref) {
-        states.put(STATE_TIMER_MEMORY, timerMemory);
-        states.put(STATUS_PICKED_UP, pickedUp);
+        states.put(STATE_TIMER_MEMORY, timing.timerMemory());
+        states.put(STATUS_PICKED_UP, timing.pickedUp());
         states.put(STATUS_TRIPPED, tripped);
         states.put(STATUS_ACTION_TIME, actionTime);
         return states;

@@ -15,4 +15,9 @@ public final class FrqtpatRelayModel extends AbstractGeneratorTripRelayModel {
     public double getMonitoredValue() {
         return getMonitoredBus().getFreq() * getMonitoredBus().getNetwork().getFrequency();
     }
+    @Override public com.interpss.dstab.relay.model.GeneratorTripSource coldConfiguration() {
+        return new com.interpss.dstab.relay.model.GeneratorTripSource(getId(),
+                com.interpss.dstab.relay.model.GeneratorTripSource.Metric.FREQUENCY_HZ,
+                getMonitoredBus(),getTargetBus(),getTargetGenerator(),getData().toCoreData());
+    }
 }

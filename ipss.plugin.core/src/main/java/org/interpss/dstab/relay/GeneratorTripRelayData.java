@@ -19,4 +19,9 @@ public record GeneratorTripRelayData(
                     "generator-trip relay pickup and breaker times must be finite and nonnegative");
         }
     }
+    /** Immutable Core conversion preserves entered values and this constructor API. */
+    public com.interpss.dstab.relay.model.GeneratorTripProtectionData toCoreData() {
+        return new com.interpss.dstab.relay.model.GeneratorTripProtectionData(
+                lowerThreshold,upperThreshold,pickupTime,breakerTime);
+    }
 }

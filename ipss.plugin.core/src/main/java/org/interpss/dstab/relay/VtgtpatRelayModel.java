@@ -15,4 +15,9 @@ public final class VtgtpatRelayModel extends AbstractGeneratorTripRelayModel {
     public double getMonitoredValue() {
         return getMonitoredBus().getVoltageMag();
     }
+    @Override public com.interpss.dstab.relay.model.GeneratorTripSource coldConfiguration() {
+        return new com.interpss.dstab.relay.model.GeneratorTripSource(getId(),
+                com.interpss.dstab.relay.model.GeneratorTripSource.Metric.VOLTAGE_PU,
+                getMonitoredBus(),getTargetBus(),getTargetGenerator(),getData().toCoreData());
+    }
 }
