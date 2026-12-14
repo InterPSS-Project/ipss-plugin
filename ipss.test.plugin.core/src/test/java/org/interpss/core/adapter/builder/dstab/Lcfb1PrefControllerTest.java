@@ -331,6 +331,14 @@ public class Lcfb1PrefControllerTest extends CorePluginTestSetup {
     @Test
     void participatesInFullDynamicAlgorithmWithoutReplacingGovernor() throws Exception {
         DStabNetworkBuilder builder = DStabBuilderTestFixture.createWithMachine();
+        // The positive integration fixture needs the same declared matching
+        // demand as createBuilderWithBalancedLoad; the bare mapping fixture
+        // has a contributor schedule but no physical sink.
+        new org.interpss.fadapter.builder.AclfNetworkBuilder(builder.getDStabNetwork())
+                .addContributeLoad("Bus1", "1", true,
+                        new org.apache.commons.math3.complex.Complex(
+                                DStabBuilderTestFixture.GEN_P_PU, DStabBuilderTestFixture.GEN_Q_PU),
+                        null, null, null, false);
         Machine machine = builder.getDStabNetwork().getMachine("Bus1-mach1");
         var governor = builder.addGovTgov1("Bus1", "1", .05, .1, 1, 0, .2, .5, 0);
         Lcfb1PrefController controller = builder.addLcfb1("Bus1", "1",
@@ -344,10 +352,36 @@ public class Lcfb1PrefControllerTest extends CorePluginTestSetup {
 
         assertTrue(algorithm.getAclfAlgorithm().loadflow());
         assertTrue(algorithm.initialization());
+        org.junit.jupiter.api.Assertions.assertNull(builder.getDStabNetwork().getCustomBusCurrInjHashtable());
+        assertTrue(((com.interpss.dstab.algo.defaultImpl.DStabSolverImpl) algorithm.getSolver())
+                .getInitialNetworkBalanceDiagnostics().balanced());
         assertTrue(algorithm.performSimulation());
         assertSame(governor, machine.getGovernor());
         assertTrue(Math.abs(controller.getReferenceBias()) <= .05 + TOL);
         assertTrue(Double.isFinite(controller.getGovernorReference()));
+    }
+
+    @Test
+    void rejectsUnbalancedMappingFixtureBeforeAnyPositiveStep() throws Exception {
+        var builder = DStabBuilderTestFixture.createWithMachine();
+        var network = builder.getDStabNetwork();
+        var machine = network.getMachine("Bus1-mach1");
+        var governor = builder.addGovTgov1("Bus1", "1", .05, .1, 1, 0, .2, .5, 0);
+        builder.addLcfb1("Bus1", "1", new Lcfb1Data(1, 1, 10, .1, 0, .1, 1, 1, .05));
+        var algorithm = DStabObjectFactory.createDynamicSimuAlgorithm(network);
+        algorithm.setSimuMethod(DynamicSimuMethod.MODIFIED_EULER);
+        algorithm.setSimuStepSec(.005); algorithm.setTotalSimuTimeSec(.02);
+        algorithm.setSimuOutputHandler(new StateMonitor());
+        assertTrue(algorithm.getAclfAlgorithm().loadflow());
+        org.junit.jupiter.api.Assertions.assertFalse(algorithm.initialization());
+        var solver = (com.interpss.dstab.algo.defaultImpl.DStabSolverImpl) algorithm.getSolver();
+        var report = solver.getInitialNetworkBalanceDiagnostics();
+        assertNotNull(report); assertTrue(report.checked().powerChecked());
+        assertEquals(DStabBuilderTestFixture.GEN_P_PU, report.checked().maxPowerMismatchPu(), TOL);
+        assertEquals(algorithm.getAclfAlgorithm().getTolerance(), report.checked().powerTolerancePu(), 0);
+        org.junit.jupiter.api.Assertions.assertNull(network.getCustomBusCurrInjHashtable());
+        org.junit.jupiter.api.Assertions.assertFalse(algorithm.solveDEqnStep(true));
+        assertEquals(0, algorithm.getSimuTime(), 0); assertSame(governor, machine.getGovernor());
     }
 
     private static DStabNetworkBuilder classicalMachineBuilder() throws Exception {

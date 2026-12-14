@@ -3,8 +3,6 @@ package com.interpss.dstab.algo.dynamic;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.Hashtable;
-
 import org.apache.commons.math3.complex.Complex;
 import com.interpss.dstab.controller.gov.ggov1.PsseGgov1GovernorData;
 import org.interpss.fadapter.builder.AclfNetworkBuilder;
@@ -44,14 +42,42 @@ class PsseDStabSolverTest {
     }
 
     @Test
-    void retainsSubThresholdInitialConditionCompensation() {
-        Hashtable<String, Complex> compensation = new Hashtable<>();
-        DynamicSimulationSolverBase.retainNonzeroCompensation(compensation, "Bus1",
-                new Complex(5.0e-11, -4.0e-11));
-        DynamicSimulationSolverBase.retainNonzeroCompensation(compensation, "Bus2", Complex.ZERO);
-
-        assertEquals(new Complex(5.0e-11, -4.0e-11), compensation.get("Bus1"));
-        assertTrue(!compensation.containsKey("Bus2"));
+    void usesLoadFlowPowerToleranceWithoutCreatingStartupCompensation() throws Exception {
+        for (double tolerance : new double[] {1e-4, 1e-7}) {
+            var network = com.interpss.simu.util.sample.SampleDStabTestingCases.sample3BusDStab_StaticLoads();
+            network.setStaticLoadIncludedInYMatrix(true);
+            network.setStaticLoadModel(com.interpss.dstab.StaticLoadModel.CONST_Z);
+            network.setReactiveStaticLoadModel(com.interpss.dstab.StaticLoadModel.CONST_Z);
+            var loadflow = com.interpss.core.LoadflowAlgoObjectFactory.createLoadflowAlgorithm(network);
+            loadflow.setTolerance(tolerance);
+            assertTrue(loadflow.loadflow());
+            var machine = network.getBusList().stream()
+                    .flatMap(bus -> bus.getContributeGenList().stream()).map(gen -> gen.getMach())
+                    .filter(java.util.Objects::nonNull).findFirst().orElseThrow();
+            // Deliberately inconsistent data distinguish the two unchanged LF
+            // power rails; no current source may conceal the mismatch.
+            var generator = machine.getParentGen();
+            generator.setGen(generator.getGen().subtract(new Complex(2.5e-5, 0)));
+            var algorithm = DStabObjectFactory.createDynamicSimuAlgorithm(network);
+            algorithm.setSimuMethod(com.interpss.dstab.algo.DynamicSimuMethod.MODIFIED_EULER);
+            algorithm.setSimuStepSec(.001); algorithm.setTotalSimuTimeSec(.01);
+            var monitor = new com.interpss.dstab.cache.StateMonitor();
+            monitor.prepareMonitoring(); algorithm.setSimuOutputHandler(monitor);
+            var solver = new PsseDStabSolver(algorithm); algorithm.setSolver(solver);
+            boolean accepted = tolerance == 1e-4;
+            assertEquals(accepted, algorithm.initialization());
+            assertEquals(0, algorithm.getSimuTime(), 0);
+            var diagnostics = solver.getInitialNetworkBalanceDiagnostics();
+            org.junit.jupiter.api.Assertions.assertNotNull(diagnostics);
+            assertTrue(diagnostics.checked().powerChecked());
+            assertEquals(tolerance, diagnostics.checked().powerTolerancePu(), 0);
+            assertEquals("SUCCESSFUL_LOAD_FLOW", diagnostics.powerToleranceProvenance());
+            org.junit.jupiter.api.Assertions.assertNull(network.getCustomBusCurrInjHashtable());
+            if (!accepted) {
+                org.junit.jupiter.api.Assertions.assertFalse(algorithm.solveDEqnStep(true));
+                assertEquals(0, algorithm.getSimuTime(), 0);
+            }
+        }
     }
 
     @Test
