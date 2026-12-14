@@ -298,3 +298,28 @@ Receipt: Core `.verification-build/original-ieee39-port-maven-v1/receipt.json`.
 See [the original IEEE39 model/data/workflow map](java-first-original-ieee39-qualification.md).
 This is not the physical-engine arm, fullModel trajectory or eight external
 flat/fault tuples; those scopes and historical failed channels remain open.
+
+
+## Original IEEE39 FullModel retained port
+
+The separate original FullModel profile now passes one self-contained retained
+native/Family method: 5 ms Modified Euler for 10 s, original RAW+SEQ+full DYR,
+actual Bus28 three-phase fault at 1 s for 70 ms, output every ten steps and the
+original five-machine/five-bus monitor lists. No rotor reference is introduced;
+the original null reference and absolute rotor-angle convention remain.
+
+All 28 machine/controller owners initialize in each distinct arm. All 48 actual
+channels and 204 nominal/event-side records agree in raw value/time bits, record
+indices and measured flags, and the detached corruption control rejects. The
+classical EFD/IFD fields remain absent. The test runs with normal module fixture
+paths and needs no opt-in property or private reference bundle.
+
+Receipt: Core .verification-build/original-ieee39-full-model-port-run-v1/receipt.json.
+The ordinary offline single-method Maven gate also passes; its receipt and
+cross-runtime exact channel proof are under Core
+`.verification-build/original-ieee39-full-model-port-maven-v1/`.
+See
+[java-first-original-ieee39-full-model-qualification.md](java-first-original-ieee39-full-model-qualification.md)
+for the original profile, block/API map and single-method reproducer. This is
+retained-port qualification; the physical FullModel arm, OnlyGen reference-policy
+question and eight external tuples are not replaced or marked passing here.
