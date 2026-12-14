@@ -6,16 +6,16 @@ import org.interpss.dstab.validation.DynamicParameterValidator;
 import org.interpss.dstab.validation.ParameterValidatingSolver;
 
 /**
- * Compatibility solver that preserves a solved RAW initial condition
- * when the load-flow and dynamic network representations differ slightly.
+ * Compatibility entry point for imported dynamic studies.
  *
- * <p>The ordinary dynamic network is a Norton {@code YV=I} system and may not
- * use control and zero-impedance-branch equations present in the load-flow
- * solution but absent from the dynamic Norton matrix. Rounded RAW data can
- * therefore leave a small, but
- * dynamically visible, KCL residual when the representation changes. Capture
- * that residual as a fixed Norton compensation current before the first
- * integration step.</p>
+ * <p>Initialization delegates to Core's standard dynamic lifecycle. Core
+ * checks the actual time-zero operator and device currents, rejecting large
+ * or nonfinite mismatches before positive-time integration. Residuals are
+ * diagnostics; no automatic startup current is installed. Genuine explicit
+ * current owners remain counted once. Imported model and governor policies
+ * retain their established initialization order.</p>
+ *
+ *
  * @deprecated Use {@link org.interpss.dstab.algo.DefaultDynamicSimulationSolver}.
  */
 @Deprecated(since="1.4.8",forRemoval=false)
