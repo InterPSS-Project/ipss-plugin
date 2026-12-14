@@ -29,6 +29,15 @@ public final class Lds3blRelayModel extends AbstractStagedLoadSheddingRelayModel
         this.transferBreakerTime = transferBreakerTime;
     }
 
+    /** Cold entered metadata only; numerical and action callbacks remain unchanged. */
+    @Override public com.interpss.dstab.relay.model.StagedLoadSheddingSource coldConfiguration() {
+        var metric=com.interpss.dstab.relay.model.StagedLoadSheddingSource.Metric.FREQUENCY_HZ;
+        var transfer=com.interpss.dstab.relay.model.StagedLoadSheddingSource.GeneratorTransfer.capture(
+                transferBus,transferGeneratorId,transferBreakerTime);
+        return new com.interpss.dstab.relay.model.StagedLoadSheddingSource(getId(),loadBus(),getLoadId(),
+                wildcardTarget(),getData(),metric,transfer,java.util.List.of());
+    }
+
     @Override protected double monitoredValue() {
         return loadBus().getFreq() * loadBus().getNetwork().getFrequency();
     }

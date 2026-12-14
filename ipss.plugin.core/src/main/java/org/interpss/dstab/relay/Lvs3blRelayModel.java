@@ -26,6 +26,15 @@ public final class Lvs3blRelayModel extends AbstractStagedLoadSheddingRelayModel
         transferBreakerTimes = new double[] { firstTime, secondTime };
     }
 
+    /** Cold entered metadata only; numerical and action callbacks remain unchanged. */
+    @Override public com.interpss.dstab.relay.model.StagedLoadSheddingSource coldConfiguration() {
+        var metric=com.interpss.dstab.relay.model.StagedLoadSheddingSource.Metric.VOLTAGE_PU;
+        return new com.interpss.dstab.relay.model.StagedLoadSheddingSource(getId(),loadBus(),getLoadId(),
+                wildcardTarget(),getData(),metric,null,java.util.List.of(
+                new com.interpss.dstab.relay.model.StagedLoadSheddingSource.BranchTransfer(transferBranches[0],transferBreakerTimes[0]),
+                new com.interpss.dstab.relay.model.StagedLoadSheddingSource.BranchTransfer(transferBranches[1],transferBreakerTimes[1])));
+    }
+
     @Override protected double monitoredValue() { return loadBus().getVoltageMag(); }
     @Override protected boolean violates(LoadSheddingStage stage, double value) {
         return value < stage.threshold();
