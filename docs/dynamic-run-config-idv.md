@@ -74,6 +74,16 @@ not consume these subsystem cutoffs. Independent initialization discriminators
 establish that distinction; a universal dynamic-load-disable rule would change
 the source behavior. Thresholds are inactive when omitted.
 
+Apply `DStabRunConfigRec` after import and before preparing the physical
+simulation. It supplies `loadModelThresholds` to both the attached solver
+and the network's imported load models. This lets physical preparation
+use the same limits even when it precedes solver initialization. Applying
+the limits alone neither creates a feeder nor decides which loads to bypass.
+
+`DynamicRunConfigTest` checks that the screening preview at the solved
+voltage leaves the load bus uncreated and matches the subsequent solver
+report for a bypassed assignment.
+
 Inspect `getLoadModelScreeningReport()` and
 `getSourceImpedanceReconciliationReport()` on the attached solver after
 initialization. These reports remain separate from DYR import coverage: an
