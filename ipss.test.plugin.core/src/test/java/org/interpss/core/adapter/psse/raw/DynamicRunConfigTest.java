@@ -155,10 +155,15 @@ public class DynamicRunConfigTest {
     @Test void subsystemScreeningRetainsSourceStaticLoadWithoutFeederOrMotor()throws Exception {
         var c=load("cmldznu2","{\"loadModelThresholds\":{\"minimumMw\":50,\"minimumAbsPOverQ\":0,\"minimumVoltagePu\":0}}");
         var net=c.getDStabilityNet();var bus=net.getDStabBus("Bus2");var source=bus.getContributeLoad("1");var cp=source.getLoadCP();var ci=source.getLoadCI();var cz=source.getLoadCZ();int n=net.getNoBus();
+        var composite=(Cmldznu2Model)bus.getInfoOnlyDynModel();
+        var preview=composite.previewInitializationScreen();
+        assertEquals(java.util.List.of("MW_BELOW_THRESHOLD"),preview.violations());
+        assertNull(composite.getInitializationScreen());
+        assertNull(composite.getLoadBus());
         assertTrue(c.getDynSimuAlgorithm().initialization());assertEquals(n,net.getNoBus());
         assertSame(source,bus.getContributeLoad("1"));assertTrue(source.isActive());assertEquals(cp,source.getLoadCP());assertEquals(ci,source.getLoadCI());assertEquals(cz,source.getLoadCZ());
         var report=((PsseDStabSolver)c.getDynSimuAlgorithm().getSolver()).getLoadModelScreeningReport();
-        assertEquals(1,report.size());assertTrue(report.get(0).bypassed());assertEquals(40,report.get(0).pMw(),1e-8);
+        assertEquals(1,report.size());assertEquals(preview,report.get(0));assertTrue(report.get(0).bypassed());assertEquals(40,report.get(0).pMw(),1e-8);
         assertEquals(com.interpss.dstab.StaticLoadModel.CONST_I,net.getStaticLoadModel());
         assertEquals(com.interpss.dstab.StaticLoadModel.CONST_Z,net.getReactiveStaticLoadModel());
         assertFalse(net.isStaticLoadIncludedInYMatrix());

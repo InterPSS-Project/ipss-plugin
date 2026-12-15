@@ -121,7 +121,12 @@ public final class DStabRunConfigRec {
         if(networkRelaxationFactor!=null)solver.setNetworkRelaxationFactor(networkRelaxationFactor);
         if(allowGeneratorsWithoutMachine!=null)algorithm.getNetwork().setAllowGenWithoutMach(allowGeneratorsWithoutMachine);
         if(sourceImpedanceReconciliationEnabled!=null)solver.setSourceImpedanceReconciliationEnabled(sourceImpedanceReconciliationEnabled);
-        if(loadModelThresholds!=null)imported.setLoadModelThresholds(loadModelThresholds);
+        if(loadModelThresholds!=null) {
+            imported.setLoadModelThresholds(loadModelThresholds);
+            // Physical preparation runs before the native solver's initialization hook.
+            // Publish the same limits now. Each receiver screens at the solved voltage.
+            org.interpss.dstab.algo.ImportedLoadModelSupport.applyThresholds(network,loadModelThresholds);
+        }
         if(activeStaticLoadModel!=null||reactiveStaticLoadModel!=null) {
             if(activeStaticLoadModel!=null)network.setStaticLoadModel(activeStaticLoadModel);
             if(reactiveStaticLoadModel!=null)network.setReactiveStaticLoadModel(reactiveStaticLoadModel);
