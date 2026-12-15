@@ -107,11 +107,24 @@ public class PSSEMultiFileLoader {
             com.interpss.dstab.engine.EngineMeasurementSelection measurements,
             com.interpss.dstab.engine.EngineFaultSelection faults,
             com.interpss.dstab.engine.PhysicalModelPolicies physicalPolicies) {
+        return prepareFamilyDStab(context,backend,step,iteration,measurements,faults,physicalPolicies,
+                com.interpss.dstab.engine.LccElectricalPolicy.RETAIN_EXISTING_OWNERS);
+    }
+
+    /** Explicit LCC electrical ownership for this preparation only. The selected
+     * Core model validates its own operating domain before time can advance. */
+    public PsseFamilyDStabFactory.Prepared prepareFamilyDStab(SimuContext context,
+            com.interpss.dstab.engine.NetworkSolver.Backend backend,double step,
+            com.interpss.dstab.engine.NetworkIteration iteration,
+            com.interpss.dstab.engine.EngineMeasurementSelection measurements,
+            com.interpss.dstab.engine.EngineFaultSelection faults,
+            com.interpss.dstab.engine.PhysicalModelPolicies physicalPolicies,
+            com.interpss.dstab.engine.LccElectricalPolicy lccPolicy) {
         if(context==null||context.getDStabilityNet()!=lastFamilyEngineNetwork||lastFamilyEngineNetwork==null)
             throw new IllegalArgumentException("Physical engine context must belong to this loader's latest successful import");
         lastFamilyGovernorPolicyReport=List.of();
         try {
-            var prepared=PsseFamilyDStabFactory.prepare(lastFamilyEngineNetwork,backend,step,iteration,lastGovernorBlockingEntries,measurements,faults,physicalPolicies);
+            var prepared=PsseFamilyDStabFactory.prepare(lastFamilyEngineNetwork,backend,step,iteration,lastGovernorBlockingEntries,measurements,faults,physicalPolicies,lccPolicy);
             lastFamilyGovernorPolicyReport=prepared.governorPolicyReport();return prepared;
         } catch(PsseFamilyDStabFactory.PolicyException failure) {
             lastFamilyGovernorPolicyReport=failure.report();throw failure;

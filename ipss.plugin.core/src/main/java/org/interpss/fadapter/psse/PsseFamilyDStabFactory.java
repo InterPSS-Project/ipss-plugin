@@ -53,10 +53,22 @@ public final class PsseFamilyDStabFactory {
             com.interpss.dstab.engine.EngineMeasurementSelection measurements,
             com.interpss.dstab.engine.EngineFaultSelection faults,
             com.interpss.dstab.engine.PhysicalModelPolicies physicalPolicies) {
+        return prepare(network,backend,step,iteration,registered,measurements,faults,physicalPolicies,
+                com.interpss.dstab.engine.LccElectricalPolicy.RETAIN_EXISTING_OWNERS);
+    }
+
+    /** Explicit LCC electrical ownership for this preparation only. The selected
+     * Core model validates its own operating domain before time can advance. */
+    public static Prepared prepare(BaseDStabNetwork<?,?> network,NetworkSolver.Backend backend,
+            double step,NetworkIteration iteration,List<Entry> registered,
+            com.interpss.dstab.engine.EngineMeasurementSelection measurements,
+            com.interpss.dstab.engine.EngineFaultSelection faults,
+            com.interpss.dstab.engine.PhysicalModelPolicies physicalPolicies,
+            com.interpss.dstab.engine.LccElectricalPolicy lccPolicy) {
         var policy=List.copyOf(registered);
         var engine=new FamilyDStab(network,backend,step,iteration,16,
                 com.interpss.dstab.controller.equation.FamilyNumerics.ordinary(),
-                com.interpss.dstab.engine.LccElectricalPolicy.RETAIN_EXISTING_OWNERS,
+                java.util.Objects.requireNonNull(lccPolicy,"lccPolicy"),
                 physicalPolicies,com.interpss.dstab.engine.TerminalStatusSelection.none(),measurements,faults);
         if(policy.isEmpty())return new Prepared(engine,List.of());
         var report=new ArrayList<Entry>();var requests=new ArrayList<InitialGovernorTravelCaps.Request>();var indices=new ArrayList<Integer>();

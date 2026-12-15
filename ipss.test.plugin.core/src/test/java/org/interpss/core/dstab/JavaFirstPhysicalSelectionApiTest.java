@@ -107,4 +107,19 @@ class JavaFirstPhysicalSelectionApiTest {
         assertTrue(loaded.loader().getLastFamilyGovernorPolicyReport().isEmpty());
         assertFalse(loaded.context().getDStabilityNet().isDStabNetInitialized());
     }
+    @Test void lccSelectionIsPerRequestAndPreservesGovernorReplay()throws Exception {
+        var loaded=load();
+        var selected=loaded.loader().prepareFamilyDStab(loaded.context(),NetworkSolver.Backend.SPARSE,H,ITERATION,
+                measurements(),EngineFaultSelection.none(),PhysicalModelPolicies.retained(),
+                LccElectricalPolicy.CONSISTENT_HELD_GAMMA_CONDUCTING_RL);
+        assertEquals(List.of(APPLIED),statuses(selected));
+        assertThrows(NullPointerException.class,()->loaded.loader().prepareFamilyDStab(loaded.context(),
+                NetworkSolver.Backend.SPARSE,H,ITERATION,measurements(),EngineFaultSelection.none(),
+                PhysicalModelPolicies.retained(),null));
+        assertTrue(loaded.loader().getLastFamilyGovernorPolicyReport().isEmpty());
+        var again=loaded.loader().prepareFamilyDStab(loaded.context(),NetworkSolver.Backend.SPARSE,H,ITERATION,
+                measurements(),EngineFaultSelection.none(),PhysicalModelPolicies.retained());
+        assertEquals(selected.engine().sample(),again.engine().sample());
+        assertEquals(statuses(selected),statuses(again));
+    }
 }
