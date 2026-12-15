@@ -130,6 +130,23 @@ public class PSSEMultiFileLoader {
             lastFamilyGovernorPolicyReport=failure.report();throw failure;
         }
     }
+
+    /** Check the latest import at time zero without preparing a runnable simulation. */
+    public PsseFamilyDStabFactory.Checked checkFamilyInitialPoint(SimuContext context,
+            com.interpss.dstab.engine.NetworkSolver.Backend backend,double step,
+            com.interpss.dstab.engine.NetworkIteration iteration,
+            com.interpss.dstab.engine.PhysicalModelPolicies physicalPolicies,
+            com.interpss.dstab.engine.LccElectricalPolicy lccPolicy) {
+        if(context==null||context.getDStabilityNet()!=lastFamilyEngineNetwork||lastFamilyEngineNetwork==null)
+            throw new IllegalArgumentException("Physical engine context must belong to this loader's latest successful import");
+        lastFamilyGovernorPolicyReport=List.of();
+        try {
+            var prepared=PsseFamilyDStabFactory.checkInitialPoint(lastFamilyEngineNetwork,backend,step,iteration,lastGovernorBlockingEntries,physicalPolicies,lccPolicy);
+            lastFamilyGovernorPolicyReport=prepared.governorPolicyReport();return prepared;
+        } catch(PsseFamilyDStabFactory.PolicyException failure) {
+            lastFamilyGovernorPolicyReport=failure.report();throw failure;
+        }
+    }
     /** Source-located outcomes from the most recent explicit physical request. */
     public List<PsseGovernorBsgProcessor.Entry> getLastFamilyGovernorPolicyReport(){return lastFamilyGovernorPolicyReport;}
 

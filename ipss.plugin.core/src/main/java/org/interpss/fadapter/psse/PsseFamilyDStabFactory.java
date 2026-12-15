@@ -71,6 +71,32 @@ public final class PsseFamilyDStabFactory {
                 java.util.Objects.requireNonNull(lccPolicy,"lccPolicy"),
                 physicalPolicies,com.interpss.dstab.engine.TerminalStatusSelection.none(),measurements,faults);
         if(policy.isEmpty())return new Prepared(engine,List.of());
+        var plan=resolve(network,policy);
+        var report=plan.report();var indices=plan.indices();var requests=plan.requests();
+        List<InitialGovernorTravelCaps.Outcome> outcomes;
+        try { outcomes=engine.applyInitialGovernorTravelPolicy(requests); }
+        catch(RuntimeException failure) {throw rejected(report,indices,"Physical initial policy failed: "+failure.getMessage());}
+        return new Prepared(engine,finish(plan,outcomes));
+    }
+
+    /** Receiving and policy replay only. No simulator or event authority escapes. */
+    public record Checked(FamilyDStab.InitialPoint point,List<Entry> governorPolicyReport) {
+        public Checked { governorPolicyReport=List.copyOf(governorPolicyReport); }
+    }
+
+    public static Checked checkInitialPoint(BaseDStabNetwork<?,?> network,NetworkSolver.Backend backend,
+            double step,NetworkIteration iteration,List<Entry> registered,
+            com.interpss.dstab.engine.PhysicalModelPolicies physicalPolicies,
+            com.interpss.dstab.engine.LccElectricalPolicy lccPolicy) {
+        var plan=resolve(network,List.copyOf(registered));
+        var checked=FamilyDStab.checkInitialPoint(network,backend,step,iteration,lccPolicy,physicalPolicies,plan.requests());
+        return new Checked(checked.point(),finish(plan,checked.outcomes()));
+    }
+
+    private record Resolution(ArrayList<Entry> report,List<InitialGovernorTravelCaps.Request> requests,
+            List<Integer> indices) { }
+
+    private static Resolution resolve(BaseDStabNetwork<?,?> network,List<Entry> policy) {
         var report=new ArrayList<Entry>();var requests=new ArrayList<InitialGovernorTravelCaps.Request>();var indices=new ArrayList<Integer>();
         for(var entry:policy) {
             var row=entry.resolvedTo(null);
@@ -99,16 +125,18 @@ public final class PsseFamilyDStabFactory {
             report.add(row.outcome(Status.REGISTERED,model,null,null,null,"Physical target resolved; no retained state sampled"));
         }
         if(report.stream().anyMatch(e->e.status()==Status.ERROR))throw rejected(report,indices,"Batch not applied because an entry is invalid");
-        List<InitialGovernorTravelCaps.Outcome> outcomes;
-        try { outcomes=engine.applyInitialGovernorTravelPolicy(requests); }
-        catch(RuntimeException failure) {throw rejected(report,indices,"Physical initial policy failed: "+failure.getMessage());}
+        return new Resolution(report,requests,indices);
+    }
+
+    private static List<Entry> finish(Resolution plan,List<InitialGovernorTravelCaps.Outcome> outcomes) {
+        var report=plan.report();var indices=plan.indices();
         if(outcomes.size()!=indices.size())throw rejected(report,indices,"Physical initial policy result cardinality mismatch");
         for(int k=0;k<outcomes.size();k++) {
             int index=indices.get(k);var row=report.get(index);var result=outcomes.get(k);
             report.set(index,row.outcome(Status.valueOf(result.status().name()),row.model(),result.position(),result.previousMaximum(),result.maximum(),result.detail()));
         }
         if(report.stream().anyMatch(e->e.status()==Status.ERROR))throw new PolicyException(report);
-        return new Prepared(engine,report);
+        return report;
     }
     private static PolicyException rejected(ArrayList<Entry> report,List<Integer> candidates,String detail) {
         for(int index:candidates) {var row=report.get(index);report.set(index,row.outcome(Status.ERROR,row.model(),null,null,null,detail));}

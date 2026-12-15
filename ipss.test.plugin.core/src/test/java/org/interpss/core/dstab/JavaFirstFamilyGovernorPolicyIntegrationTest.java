@@ -29,6 +29,25 @@ class JavaFirstFamilyGovernorPolicyIntegrationTest {
     }
     static double[] rawData(WshygpGovernor source){double[] values=new double[30];for(int k=0;k<30;k++)values[k]=source.getData().get(k);return values;}
     static double[] nativePoint(com.interpss.dstab.mach.Machine m){return new double[]{m.getAngle(),m.getSpeed(),m.getPe(),m.getPm(),m.getEfd()};}
+    private static PsseFamilyDStabFactory.Checked check(Loaded loaded) {
+        return loaded.loader.checkFamilyInitialPoint(loaded.context,NetworkSolver.Backend.SPARSE,H,POLICY,
+                PhysicalModelPolicies.retained(),LccElectricalPolicy.RETAIN_EXISTING_OWNERS);
+    }
+    @Test void diagnosticReplaysTheSameOrderedBatchWithoutConsumingIt()throws Exception {
+        var loaded=load("WSHYGP","999, 'MISSING', 16.5, '1', 1\n1, 'GEN', 16.5, '1', 2\n1, 'GEN', 16.5, '1', 2\n");
+        var registrations=List.copyOf(loaded.loader.getLastGovernorBlockingEntries());
+        var checked=check(loaded);
+        assertEquals(registrations,loaded.loader.getLastGovernorBlockingEntries());
+        assertEquals(checked.governorPolicyReport(),loaded.loader.getLastFamilyGovernorPolicyReport());
+        assertThrows(UnsupportedOperationException.class,()->checked.governorPolicyReport().clear());
+        var prepared=loaded.loader.prepareFamilyDStab(loaded.context,NetworkSolver.Backend.SPARSE,H,POLICY);
+        assertEquals(prepared.governorPolicyReport(),checked.governorPolicyReport());
+        assertEquals(List.of(MISSING_TARGET,APPLIED,DUPLICATE_OWNER),
+                checked.governorPolicyReport().stream().map(PsseGovernorBsgProcessor.Entry::status).toList());
+        var foreign=load("WSHYDD","1, 'GEN', 16.5, '1', 1\n");
+        assertThrows(IllegalArgumentException.class,()->check(new Loaded(loaded.loader,foreign.context)));
+        assertEquals(UNSUPPORTED_MODEL,check(foreign).governorPolicyReport().getFirst().status());
+    }
     @Test void explicitLoaderRequestAppliesRegisteredPolicyToFinalFamilyWithoutNativeAdvance()throws Exception {
         var loaded=load("WSHYGP","999, 'NORMAL', 16.5, '1', 0\n1, 'GEN', 16.5, '1', 2\n1, 'GEN', 16.5, '1', 2\n");var net=loaded.context.getDStabilityNet();var machine=net.getMachine(MACHINE);var source=assertInstanceOf(WshygpGovernor.class,machine.getGovernor());var data=rawData(source);var point=nativePoint(machine);assertTrue(source.getNamedStates().isEmpty());
         assertTrue(loaded.loader.getLastGovernorBlockingEntries().stream().allMatch(e->e.status()==REGISTERED));
