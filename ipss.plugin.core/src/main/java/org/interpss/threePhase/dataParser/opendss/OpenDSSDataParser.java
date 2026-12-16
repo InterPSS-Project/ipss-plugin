@@ -1104,16 +1104,26 @@ public class OpenDSSDataParser {
 	 if(Math.abs(baseRatio - 1.0) <= 1.0e-12) {
 		 return true;
 	 }
+	 // Imported dynamic generators live in the contributed-device list. Some callers
+	 // also register the same object in the phase list, so rebase each identity once.
+	 var generators = Collections.newSetFromMap(new IdentityHashMap<AclfGen3Phase, Boolean>());
 	 for(Object busObj: activeAclfNetwork().getBusList()){
-		 if(!(busObj instanceof IBus3Phase)) {
+		 if(!(busObj instanceof IBus3Phase bus3P)) {
 			 continue;
 		 }
-		 IBus3Phase bus3P = (IBus3Phase) busObj;
-		 for(AclfGen3Phase generator : bus3P.getPhaseGenList()) {
-			 Complex3x1 power = generator.getPower3Phase(UnitType.PU);
-			 if(power != null) {
-				 generator.setPower3Phase(power.multiply(baseRatio), UnitType.PU);
+		 generators.addAll(bus3P.getPhaseGenList());
+		 if(busObj instanceof BaseAclfBus<?, ?> bus) {
+			 for(var generator : bus.getContributeGenList()) {
+				 if(generator instanceof AclfGen3Phase phaseGenerator) {
+					 generators.add(phaseGenerator);
+				 }
 			 }
+		 }
+	 }
+	 for(AclfGen3Phase generator : generators) {
+		 Complex3x1 power = generator.getPower3Phase(UnitType.PU);
+		 if(power != null) {
+			 generator.setPower3Phase(power.multiply(baseRatio), UnitType.PU);
 		 }
 	 }
 	 return true;
