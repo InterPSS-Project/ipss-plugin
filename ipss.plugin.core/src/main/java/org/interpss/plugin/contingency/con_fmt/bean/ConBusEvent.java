@@ -14,6 +14,11 @@ import org.interpss.plugin.contingency.con_fmt.mapper.ConToIpssMapper;
  * </pre>
  */
 public class ConBusEvent {
+    // Preserve relative order across the two topology event lists.
+    transient int sourceOrder;
+
+    public int sourceOrder() { return sourceOrder; }
+
 
     /** integer bus number. */
     private int busNum;

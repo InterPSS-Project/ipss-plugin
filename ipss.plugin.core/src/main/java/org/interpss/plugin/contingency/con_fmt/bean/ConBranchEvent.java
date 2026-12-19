@@ -17,6 +17,11 @@ package org.interpss.plugin.contingency.con_fmt.bean;
  * </pre>
  */
 public class ConBranchEvent {
+    // Preserve relative order across the two topology event lists.
+    transient int sourceOrder;
+
+    public int sourceOrder() { return sourceOrder; }
+
 
     /** Action performed on the branch or transformer. */
     private ConBranchAction action;

@@ -70,8 +70,16 @@ public class ConCase {
     public void setBusModEvents(List<ConBusModEvent> v)      { this.busModEvents   = v; }
     public void setEquipMoveEvents(List<ConEquipMoveEvent> v)  { this.equipMoveEvents = v; }
 
-    public void addBranchEvent(ConBranchEvent e)     { branchEvents.add(e);   }
-    public void addBusEvent(ConBusEvent e)            { busEvents.add(e);      }
+    public void addBranchEvent(ConBranchEvent e) {
+        e.sourceOrder = busEvents.size() + branchEvents.size() + 1;
+        branchEvents.add(e);
+    }
+
+    public void addBusEvent(ConBusEvent e) {
+        e.sourceOrder = busEvents.size() + branchEvents.size() + 1;
+        busEvents.add(e);
+    }
+
     public void addEquipEvent(ConEquipEvent e)        { equipEvents.add(e);    }
     public void addBusModEvent(ConBusModEvent e)      { busModEvents.add(e);   }
     public void addEquipMoveEvent(ConEquipMoveEvent e)  { equipMoveEvents.add(e); }

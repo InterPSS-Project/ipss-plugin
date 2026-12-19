@@ -32,6 +32,9 @@ import com.interpss.core.contingency.ContingencyBranchOutageType;
 import com.interpss.core.contingency.ContingencyBusDeviceType;
 import com.interpss.core.contingency.aclf.AclfBranchOutage;
 import com.interpss.core.contingency.aclf.AclfMultiOutage;
+import com.interpss.core.contingency.aclf.AclfBusChange;
+import com.interpss.core.aclf.hvdc.HvdcLine2T;
+import com.interpss.core.aclf.hvdc.HvdcLine2TLCC;
 import com.interpss.core.net.Branch;
 
 /**
@@ -115,23 +118,20 @@ public class ConToIpssMapper {
     public AclfMultiOutage mapCase(ConCase cas) {
         AclfMultiOutage multiOutage = AclfContingencyObjectFactory.createAclfMultiOutage(cas.getLabel());
 
-        Set<Integer> disconnectedBusNumbers = new HashSet<>();
-        for (ConBusEvent event : cas.getBusEvents()) {
-            if (disconnectedBusNumbers.add(event.getBusNum())) {
-                mapBusDisconnect(event, multiOutage, cas.getLabel());
-            }
+        // A repeated trip after a CLOSE must take effect at its last position.
+        record TopologyAction(int position, Runnable map) {}
+        var actions = new java.util.LinkedHashMap<String, TopologyAction>();
+        boolean hasClose = cas.getBranchEvents().stream().anyMatch(e -> e.getAction() == ConBranchAction.CLOSE);
+        for (var event : cas.getBusEvents()) {
+            actions.put("bus|" + event.getBusNum(), new TopologyAction(hasClose ? event.sourceOrder() : 0,
+                    () -> mapBusDisconnect(event, multiOutage, cas.getLabel())));
         }
-
-        // ---- branch/transformer events ----
-        Set<String> mappedBranchEventKeys = new HashSet<>();
-        for (ConBranchEvent be : cas.getBranchEvents()) {
-            String eventKey = buildBranchEventKey(be);
-            if (!mappedBranchEventKeys.add(eventKey)) {
-                log.warn("Contingency '{}': duplicate branch event skipped: {}", cas.getLabel(), eventKey);
-                continue;
-            }
-            mapBranchEvent(be, multiOutage, cas.getLabel());
+        for (var event : cas.getBranchEvents()) {
+            actions.put(buildBranchEventKey(event), new TopologyAction(event.sourceOrder(),
+                    () -> mapBranchEvent(event, multiOutage, cas.getLabel())));
         }
+        actions.values().stream().sorted(java.util.Comparator.comparingInt(TopologyAction::position))
+                .forEachOrdered(action -> action.map().run());
 
         // ---- equipment events (machine/load/shunt outages) ----
         Set<String> mappedEquipEventKeys = new HashSet<>();
@@ -144,6 +144,20 @@ public class ConToIpssMapper {
             mapEquipEvent(ee, multiOutage, cas.getLabel());
         }
 
+        for (var change : cas.getBusModEvents()) {
+            var bus = requireBus(change.getBusNum(), cas.getLabel());
+            multiOutage.getOutageEquips().add(new AclfBusChange(bus,
+                    AclfBusChange.Quantity.valueOf(change.getAttribute()),
+                    AclfBusChange.Operation.valueOf(change.getAction().name()),
+                    change.getValue(), AclfBusChange.Unit.valueOf(change.getUnit())));
+        }
+        for (var move : cas.getEquipMoveEvents()) {
+            if (!"PERCENT".equals(move.getUnit()) || !"LOAD".equals(move.getLoadType()))
+                throw new IllegalArgumentException(cas.getLabel() + ": unsupported transfer " + move);
+            var from = requireBus(move.getFromBusNum(), cas.getLabel());
+            var to = requireBus(move.getToBusNum(), cas.getLabel());
+            multiOutage.getOutageEquips().add(AclfBusChange.moveLoad(from, to.getId(), move.getValue()));
+        }
         return multiOutage;
     }
 
@@ -279,7 +293,37 @@ public class ConToIpssMapper {
         }
     }
 
+    private AclfBus requireBus(int number, String label) {
+        var bus = findBusByNumber(number);
+        if (bus == null) throw new IllegalArgumentException(label + ": missing bus " + number);
+        return bus;
+    }
+
+    @SuppressWarnings("unchecked")
+    private void blockDc(String id, AclfMultiOutage target, String label) {
+        // Replay copies retain the circuit number even when the RAW name is absent.
+        HvdcLine2TLCC<?> match = null;
+        for (var branch : net.getSpecialBranchList()) {
+            if (!(branch instanceof HvdcLine2TLCC<?> line)) continue;
+            if (id.equals(line.getId()) || (line.getName() != null && id.equals(line.getName().trim()))) {
+                match = line;
+                break;
+            }
+            if (id.equals(line.getCircuitNumber())) {
+                if (match != null) throw new IllegalArgumentException(label + ": ambiguous DC line " + id);
+                match = line;
+            }
+        }
+        if (match == null) throw new IllegalArgumentException(label + ": missing two-terminal DC line " + id);
+        target.getOutageEquips().add(AclfContingencyObjectFactory.createAclfHvdc2TOutage(
+                (HvdcLine2T<AclfBus>) match, ContingencyBranchOutageType.OPEN));
+    }
+
     private void mapEquipEvent(ConEquipEvent event, AclfMultiOutage target, String caseLabel) {
+        if (event.getAction() == ConEquipAction.BLOCK && event.getEquipType() == ConEquipType.DC_LINE) {
+            blockDc(event.getEquipId(), target, caseLabel);
+            return;
+        }
         if (event.getAction() != ConEquipAction.REMOVE) {
             log.warn("Contingency '{}': equip action {} not mapped yet", caseLabel, event.getAction());
             return;
@@ -310,6 +354,7 @@ public class ConToIpssMapper {
             case LOAD -> target.getOutageEquips().add(
                     AclfContingencyObjectFactory.createBusDeviceOutage(
                             bus, ContingencyBusDeviceType.LOAD, equipId));
+            case SHUNT -> target.getOutageEquips().add(AclfBusChange.removeShunt(bus, equipId));
             case SWSHUNT -> target.getOutageEquips().add(
                     AclfContingencyObjectFactory.createBusDeviceOutage(
                             bus, ContingencyBusDeviceType.SWITCHED_SHUNT, equipId));
@@ -366,7 +411,7 @@ public class ConToIpssMapper {
     private void map3WBranchOutage(ConBranchEvent event, AclfMultiOutage target,
                                    String caseLabel, ContingencyBranchOutageType outageType) {
         Aclf3WBranch xfr3W = find3WBranchByBusNumbers(
-                event.getFromBusNum(), event.getToBusNum(), event.getThirdBusNum());
+                event.getFromBusNum(), event.getToBusNum(), event.getThirdBusNum(), event.getCkt());
 
         if (xfr3W == null) {
             log.warn("Contingency '{}': 3W transformer BUS {} / {} / {} not found",
@@ -451,10 +496,11 @@ public class ConToIpssMapper {
      * @param busC third bus number (0 if unknown — not matched against network)
      * @return the matching {@link Aclf3WBranch}, or {@code null} if not found
      */
-    private Aclf3WBranch find3WBranchByBusNumbers(int busA, int busB, int busC) {
+    private Aclf3WBranch find3WBranchByBusNumbers(int busA, int busB, int busC, String circuit) {
         for (Branch bra : net.getSpecialBranchList()) {
             if (!(bra instanceof Aclf3WBranch)) continue;
             Aclf3WBranch w3 = (Aclf3WBranch) bra;
+            if (!circuit.equals(w3.getCircuitNumber())) continue;
 
             String idA = (findBusByNumber(busA) != null) ? findBusByNumber(busA).getId() : null;
             String idB = (findBusByNumber(busB) != null) ? findBusByNumber(busB).getId() : null;
