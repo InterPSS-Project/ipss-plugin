@@ -133,14 +133,16 @@ public class ParallelAclfContingencyAnalyzer <TR extends AclfContingencyResultRe
         String id = outage.getId();
         try {
             var request = new AclfContingencyCaseRequest(id, base, outage, null, List.of(), null);
+            long start = System.nanoTime();
             var result = new AclfContingencyCaseSolver().solve(request,
                     algorithm -> config.applySolverOptions(algorithm, hasImportedProfile(algorithm.getAclfNet())),
                     adaptiveRecovery);
+            long solveNanos = System.nanoTime() - start;
             var diagnostics = result.diagnostics().stream()
                     .map(item -> new AclfContingencyDiagnostic(id, item.severity().name(), item.code(), item.message()))
                     .toList();
             return new CaseResult<>(id, (TR) new AclfContingencyResultRec(
-                    result.successful(), result.terminationReport()), diagnostics);
+                    result.successful(), result.terminationReport(), solveNanos), diagnostics);
         } catch (RuntimeException ex) {
             log.error("Error processing contingency {}", id, ex);
             return failedCase(id, ex);

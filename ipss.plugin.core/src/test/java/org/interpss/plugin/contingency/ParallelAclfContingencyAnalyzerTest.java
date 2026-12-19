@@ -99,6 +99,7 @@ class ParallelAclfContingencyAnalyzerTest {
             assertEquals(List.of("z-first", "a-second"), new ArrayList<>(result.getCAResults().keySet()));
             assertEquals(2, result.getTotalSuccessCount(), () -> result.getDiagnostics().toString());
             for (var entry : result.getCAResults().values()) {
+                assertTrue(entry.getSolveNanos() > 0);
                 assertEquals(0.002, entry.getTerminationReport().tolerancePu(), 1e-12);
             }
         }

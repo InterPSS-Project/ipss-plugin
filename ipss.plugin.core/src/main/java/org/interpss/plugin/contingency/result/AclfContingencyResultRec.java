@@ -7,6 +7,7 @@ import com.interpss.core.algo.contingency.aclf.AcContingencyReportStatus;
 
 public class AclfContingencyResultRec {
 	private boolean isConverged;
+	private final long solveNanos;
 	private final LoadflowTerminationReport terminationReport;
 	
 	public AclfContingencyResultRec(boolean isConverged) {
@@ -14,6 +15,16 @@ public class AclfContingencyResultRec {
 	}
 
 	public AclfContingencyResultRec(boolean isConverged, LoadflowTerminationReport terminationReport) {
+		this(isConverged, terminationReport, 0L);
+	}
+
+	/** Wall time inside the case solver, including preparation and recovery. Zero if unmeasured. */
+	public long getSolveNanos() {
+		return solveNanos;
+	}
+
+	public AclfContingencyResultRec(boolean isConverged, LoadflowTerminationReport terminationReport, long solveNanos) {
+		this.solveNanos = solveNanos;
 		this.isConverged = isConverged;
 		this.terminationReport = Objects.requireNonNull(terminationReport);
 	}
