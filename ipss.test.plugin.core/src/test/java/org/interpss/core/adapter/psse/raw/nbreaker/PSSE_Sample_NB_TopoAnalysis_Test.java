@@ -26,7 +26,7 @@ import com.interpss.core.funcImpl.topo.SubstationNBreakerHelper;
 @Tag("extended")
 public class PSSE_Sample_NB_TopoAnalysis_Test extends CorePluginTestSetup {
 
-	private static final String CASE = "testData/private/sample_nb.raw";
+	@org.junit.jupiter.api.io.TempDir java.nio.file.Path tempDir;
 
 	private static final Set<String> ACTIVATE_BUS_IDS = Set.of("Bus208", "Bus209", "Bus3012");
 	private static final Set<String> ACTIVATE_BRANCH_IDS = Set.of(
@@ -39,7 +39,7 @@ public class PSSE_Sample_NB_TopoAnalysis_Test extends CorePluginTestSetup {
 
 	@Test
 	public void testBasecaseTopoAnalysisSetsIntFlags() throws Exception {
-		AclfNetwork net = new PSSEDirectParser().parse(CASE);
+		AclfNetwork net = new PSSEDirectParser().parse(SampleNodeBreakerCase.write(tempDir));
 
 		net.getSubstationMap().forEach((subName, sub) -> {
 			new SubstationNBreakerHelper(sub).topoAnalysis();
@@ -81,7 +81,7 @@ public class PSSE_Sample_NB_TopoAnalysis_Test extends CorePluginTestSetup {
 
 	@Test
 	public void testTopoProcessingTurnsOffActivatedOpenSwitchEquipment() throws Exception {
-		AclfNetwork net = new PSSEDirectParser().parse(CASE);
+		AclfNetwork net = new PSSEDirectParser().parse(SampleNodeBreakerCase.write(tempDir));
 
 		activateBusBranch(net);
 		for (String busId : ACTIVATE_BUS_IDS) {

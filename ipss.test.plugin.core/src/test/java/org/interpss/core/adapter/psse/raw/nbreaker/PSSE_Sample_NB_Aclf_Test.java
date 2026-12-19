@@ -26,12 +26,12 @@ import com.interpss.core.funcImpl.zeroz.AclfNetZeroZBranchHelper;
 
 /**
  * Mirrors {@link org.interpss.nbreaker.PSSE_Sample_NB_Aclf_Sample}: init mismatch,
- * activated / maintenance / activate-then-topo ACLF solves on {@code sample_nb.raw}.
+ * activated / maintenance / activate-then-topo ACLF solves on the tracked v36 case.
  */
 @Tag("extended")
 public class PSSE_Sample_NB_Aclf_Test extends CorePluginTestSetup {
 
-	private static final String CASE = "testData/private/sample_nb.raw";
+	@org.junit.jupiter.api.io.TempDir java.nio.file.Path tempDir;
 
 	private static final Set<String> ACTIVATE_BUS_IDS = Set.of("Bus208", "Bus209", "Bus3012");
 	private static final Set<String> ACTIVATE_BRANCH_IDS = Set.of(
@@ -79,11 +79,7 @@ public class PSSE_Sample_NB_Aclf_Test extends CorePluginTestSetup {
 
 		assertEquals(49, countActiveBuses(net));
 		assertEquals(55, countActiveBranches(net));
-		assertSwingPower(net, "Bus301", 29.9231, 9.1823);
-		assertSwingPower(net, "Bus401", 3.21, 1.4748);
-		assertSwingPower(net, "Bus402", 3.21, 1.4748);
-		// Include induction-machine contributions, as in the equivalent RAWX case.
-		assertSwingPower(net, "Bus3011", 11.3835, 1.2849);
+		assertSwingPowers(net);
 	}
 
 	@Test
@@ -97,10 +93,7 @@ public class PSSE_Sample_NB_Aclf_Test extends CorePluginTestSetup {
 
 		assertEquals(46, countActiveBuses(net));
 		assertEquals(52, countActiveBranches(net));
-		assertSwingPower(net, "Bus301", 29.9231, 9.1823);
-		assertSwingPower(net, "Bus401", 3.21, 1.4748);
-		assertSwingPower(net, "Bus402", 3.21, 1.4748);
-		assertSwingPower(net, "Bus3011", 11.3835, 1.2849);
+		assertSwingPowers(net);
 	}
 
 	@Test
@@ -117,14 +110,11 @@ public class PSSE_Sample_NB_Aclf_Test extends CorePluginTestSetup {
 		// Same footprint as the maintenance network after topo turns off open-switch equipment
 		assertEquals(46, countActiveBuses(net));
 		assertEquals(52, countActiveBranches(net));
-		assertSwingPower(net, "Bus301", 29.9231, 9.1823);
-		assertSwingPower(net, "Bus401", 3.21, 1.4748);
-		assertSwingPower(net, "Bus402", 3.21, 1.4748);
-		assertSwingPower(net, "Bus3011", 11.3835, 1.2849);
+		assertSwingPowers(net);
 	}
 
-	private static AclfNetwork parseAndConfigure() throws Exception {
-		AclfNetwork net = new PSSEDirectParser().parse(CASE);
+	private AclfNetwork parseAndConfigure() throws Exception {
+		AclfNetwork net = new PSSEDirectParser().parse(SampleNodeBreakerCase.write(tempDir));
 		net.setZeroZBranchThreshold(1.0e-3);
 		net.setAclfNetModelType(AclfNetModelType.ZBR_MODEL);
 		return net;
@@ -134,7 +124,7 @@ public class PSSE_Sample_NB_Aclf_Test extends CorePluginTestSetup {
 		LoadflowAlgorithm algo = LoadflowAlgoObjectFactory.createLoadflowAlgorithm(net);
 		algo.getLfAdjAlgo().getVoltAdjConfig().setDQ_dVThreshold(0.4);
 		algo.getLfAdjAlgo().getVoltAdjConfig().setAdjTolerance(0.05);
-		// Mirror sample_nb.raw: ACTAPS=0, AREAIN=0, PHSHFT=0,
+		// Mirror the bus-branch case: ACTAPS=0, AREAIN=0, PHSHFT=0,
 		// DCTAPS=1, and SWSHNT=1. The parser preserves the controller models;
 		// these are per-solve enable flags.
 		algo.getLfAdjAlgo().getVoltAdjConfig().setXfrTapControl(false);
@@ -163,6 +153,18 @@ public class PSSE_Sample_NB_Aclf_Test extends CorePluginTestSetup {
 
 	private static long countActiveBranches(AclfNetwork net) {
 		return net.getBranchList().stream().filter(b -> b.isActive()).count();
+	}
+
+	private static void assertSwingPowers(AclfNetwork net) {
+		// Tracked v36 dispatch, 100 MVA base. The two DC orders at Bus301
+		// are 1490.65 and 1500 MW. Only the main island changes on activation.
+		assertSwingPower(net, "Bus301", 29.9065, 9.23249);
+		assertSwingPower(net, "Bus401", 3.21, 1.4748);
+		assertSwingPower(net, "Bus402", 3.21, 1.4748);
+		if (net.getBus("Bus208").isActive())
+			assertSwingPower(net, "Bus3011", 11.38895, 1.30205);
+		else
+			assertSwingPower(net, "Bus3011", 11.38988, 1.30194);
 	}
 
 	private static void assertSwingPower(AclfNetwork net, String busId, double p, double q) {

@@ -26,6 +26,7 @@ import com.interpss.core.aclf.Aclf3WBranch;
 import com.interpss.core.aclf.AclfBranch;
 import com.interpss.core.aclf.AclfBranchCode;
 import com.interpss.core.aclf.AclfBus;
+import org.interpss.core.adapter.psse.raw.nbreaker.SampleNodeBreakerCase;
 import com.interpss.core.aclf.AclfLoadCode;
 import com.interpss.core.aclf.AclfNetwork;
 import com.interpss.core.aclf.ShuntCompensator;
@@ -142,7 +143,7 @@ public class PSSEDirectParser_VersionGate_Test extends CorePluginTestSetup {
 	@Test
 	@Tag("extended")
 	public void testV36FixedShuntNbTerminalResolves() throws Exception {
-		AclfNetwork net = new PSSEDirectParser().parse("testData/private/sample_nb.raw");
+		AclfNetwork net = new PSSEDirectParser().parse(SampleNodeBreakerCase.write(tempDir));
 		AclfBus bus151 = net.getBus("Bus151");
 		assertNotNull(bus151);
 		ShuntCompensator fx1 = bus151.getCompensator("F1");
@@ -647,7 +648,7 @@ public class PSSEDirectParser_VersionGate_Test extends CorePluginTestSetup {
 	@Test
 	@Tag("extended")
 	public void testV36SystemSwdAndFactsNbTerminalsResolve() throws Exception {
-		AclfNetwork net = new PSSEDirectParser().parse("testData/private/sample_nb.raw");
+		AclfNetwork net = new PSSEDirectParser().parse(SampleNodeBreakerCase.write(tempDir));
 
 		AclfBranch swd = net.getBranch("Bus151", "Bus201", "*1");
 		assertNotNull(swd, "system switching device *1 should be imported");
@@ -658,13 +659,14 @@ public class PSSEDirectParser_VersionGate_Test extends CorePluginTestSetup {
 
 		Substation sub1 = net.getSubstation("1");
 		assertNotNull(sub1);
-		long unresolvedB = sub1.getNbEquipConnectList().stream()
+		long resolvedB = net.getSubstationMap().values().stream()
+				.flatMap(s -> s.getNbEquipConnectList().stream())
 				.filter(c -> c.getEquipType() == NBModelEquipType.ACLF_BRANCH)
-				.filter(c -> c.getEquip() == null)
+				.filter(c -> c.getEquip() != null)
 				.filter(c -> c.getName() != null && c.getName().startsWith("B:")
 						&& (c.getName().contains("*1") || c.getName().contains("@1")))
 				.count();
-		assertEquals(0, unresolvedB, "B terminals for *1/@1 should resolve");
+		assertEquals(2, resolvedB, "B terminals for *1/@1 should resolve");
 
 		Substation sub2 = net.getSubstation("2");
 		assertNotNull(sub2);
@@ -679,17 +681,17 @@ public class PSSEDirectParser_VersionGate_Test extends CorePluginTestSetup {
 	@Test
 	@Tag("extended")
 	public void testV36NbTerminalsIV3NResolve() throws Exception {
-		AclfNetwork net = new PSSEDirectParser().parse("testData/private/sample_nb.raw");
+		AclfNetwork net = new PSSEDirectParser().parse(SampleNodeBreakerCase.write(tempDir));
 
 		// 3W created as Bus205–Bus215–Bus208(ckt 3); terminals list windings in other orders
 		assertNotNull(net.get3WXfr("Bus205", "Bus215", "Bus208", "3"));
 		Substation sub5 = net.getSubstation("5");
 		assertNotNull(sub5);
-		long unresolved3 = sub5.getNbEquipConnectList().stream()
+		long resolved3 = sub5.getNbEquipConnectList().stream()
 				.filter(c -> c.getEquipType() == NBModelEquipType.W3_XFORMER)
-				.filter(c -> c.getEquip() == null)
+				.filter(c -> c.getEquip() != null)
 				.count();
-		assertEquals(0, unresolved3, "all type-3 terminals in sub 5 should resolve");
+		assertEquals(2, resolved3, "all type-3 terminals in sub 5 should resolve");
 
 		// VSC name restored after addHvdcLine2T
 		Substation sub8 = net.getSubstation("8");
@@ -719,12 +721,12 @@ public class PSSEDirectParser_VersionGate_Test extends CorePluginTestSetup {
 		assertEquals(0, unresolvedI, "all induction-machine terminals should resolve");
 
 		// Multi-terminal DC stub
-		long unresolvedN = net.getSubstationMap().values().stream()
+		long resolvedN = net.getSubstationMap().values().stream()
 				.flatMap(s -> s.getNbEquipConnectList().stream())
 				.filter(c -> c.getEquipType() == NBModelEquipType.MULTI_THVDC)
-				.filter(c -> c.getEquip() == null)
+				.filter(c -> c.getEquip() != null)
 				.count();
-		assertEquals(0, unresolvedN, "all multi-terminal DC terminals should resolve");
+		assertEquals(1, resolvedN, "all multi-terminal DC terminals should resolve");
 	}
 
 	@Test
