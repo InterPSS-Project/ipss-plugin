@@ -181,16 +181,16 @@ public class RegcaAcceptedVoltageMemoryTest {
         assertFalse(model.getAcceptedVoltageMemoryState().positiveStepPending());
     }
 
-    private static NetworkIterationAware.Context context(String stage,double start,boolean event) {
+    static NetworkIterationAware.Context context(String stage,double start,boolean event) {
         return new NetworkIterationAware.Context(stage,start,stage.equals("INITIAL")?start:start+.01,50,1.e-4,event);
     }
-    private static void solve(Regca1Model model,String stage,double start,boolean event) {
+    static void solve(Regca1Model model,String stage,double start,boolean event) {
         model.beginNetworkSolution(context(stage,start,event));model.beforeNetworkIteration(0);
         model.afterNetworkConvergence();model.endNetworkSolution(true);
     }
-    private record Fixture(DStabBus bus,Regca1Model model) { }
+    record Fixture(DStabBus bus,Regca1Model model) { }
     private static Fixture fixture(Regca1Model.IntegrationScheme scheme) {return fixture(scheme,.8);}
-    private static Fixture fixture(Regca1Model.IntegrationScheme scheme,double acceleration) {
+    static Fixture fixture(Regca1Model.IntegrationScheme scheme,double acceleration) {
         var network=DStabObjectFactory.createDStabilityNetwork();network.setBaseKva(100000);
         var bus=(DStabBus)DStabObjectFactory.createDStabBus("B",network).orElseThrow();bus.setVoltage(Complex.ONE);
         var gen=DStabObjectFactory.createDStabGen("1");gen.setGen(new Complex(.2,.1));gen.setMvaBase(100.);gen.setStatus(true);gen.setPosGenZ(Complex.ZERO);bus.getContributeGenList().add(gen);
