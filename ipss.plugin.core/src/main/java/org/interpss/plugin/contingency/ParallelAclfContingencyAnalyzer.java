@@ -112,29 +112,42 @@ public class ParallelAclfContingencyAnalyzer <TR extends AclfContingencyResultRe
         long startTime = System.currentTimeMillis();
         List<CaseResult<TR>> results;
         List<AclfContingencyDiagnostic> diagnostics = new ArrayList<>();
+        var solver = batchSolver(base, config, adaptiveRecovery && cases.size() > 1);
         if (useParallel && cases.size() > 1) {
             int threads = Math.min(cases.size(), config.getParallelism());
             try (var executor = new BoundedParallelExecutor(threads)) {
-                results = executor.mapOrdered(cases, outage -> analyzeTyped(base, outage, config, adaptiveRecovery));
+                results = executor.mapOrdered(cases, outage -> analyzeTyped(base, outage, config, adaptiveRecovery, solver));
             } catch (CancellationException ex) {
                 diagnostics.add(new AclfContingencyDiagnostic(null, "WARN", "ANALYSIS_CANCELLED",
                         "Contingency analysis was cancelled"));
                 results = List.of();
             }
         } else {
-            results = cases.stream().map(outage -> analyzeTyped(base, outage, config, adaptiveRecovery)).toList();
+            results = cases.stream().map(outage -> analyzeTyped(base, outage, config, adaptiveRecovery, solver)).toList();
         }
         return summarize(results, diagnostics, cases.size(), startTime);
     }
 
+    private static AclfContingencyCaseSolver batchSolver(AclfNetwork base, AclfContingencyConfig config, boolean eligible) {
+        if (eligible && config.isOrderedBatchLu()) {
+            try {
+                return AclfContingencyCaseSolver.prepareOrderedBatch(base,
+                        algorithm -> config.applySolverOptions(algorithm, hasImportedProfile(algorithm.getAclfNet())));
+            } catch (com.interpss.common.exp.InterpssException ex) {
+                log.warn("Unable to prepare AC replay factors, using ordinary LU", ex);
+            }
+        }
+        return new AclfContingencyCaseSolver();
+    }
+
     @SuppressWarnings("unchecked")
     private CaseResult<TR> analyzeTyped(AclfNetwork base, AclfMultiOutage outage,
-            AclfContingencyConfig config, boolean adaptiveRecovery) {
+            AclfContingencyConfig config, boolean adaptiveRecovery, AclfContingencyCaseSolver solver) {
         String id = outage.getId();
         try {
             var request = new AclfContingencyCaseRequest(id, base, outage, null, List.of(), null);
             long start = System.nanoTime();
-            var result = new AclfContingencyCaseSolver().solve(request,
+            var result = solver.solve(request,
                     algorithm -> config.applySolverOptions(algorithm, hasImportedProfile(algorithm.getAclfNet())),
                     adaptiveRecovery);
             long solveNanos = System.nanoTime() - start;

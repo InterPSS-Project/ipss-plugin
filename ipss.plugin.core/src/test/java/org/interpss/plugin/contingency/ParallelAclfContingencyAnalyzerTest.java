@@ -94,7 +94,10 @@ class ParallelAclfContingencyAnalyzerTest {
         var config = new AclfContingencyConfig();
         config.setParallelism(2);
         var analyzer = new ParallelAclfContingencyAnalyzer<AclfContingencyResultRec>(network);
+        assertTrue(config.isOrderedBatchLu());
         for (boolean parallel : List.of(false, true)) {
+            // This triangle has no augmented replay factors. Batch preparation must fall back cleanly.
+            config.setOrderedBatchLu(parallel);
             var result = analyzer.analyzeOutages(List.of(first, second), config, parallel, true);
             assertEquals(List.of("z-first", "a-second"), new ArrayList<>(result.getCAResults().keySet()));
             assertEquals(2, result.getTotalSuccessCount(), () -> result.getDiagnostics().toString());

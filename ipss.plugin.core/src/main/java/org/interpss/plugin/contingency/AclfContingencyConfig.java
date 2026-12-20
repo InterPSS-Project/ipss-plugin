@@ -28,6 +28,12 @@ public class AclfContingencyConfig  extends BaseContingencyConfig {
     private boolean nonDivergent = true;
     private int maxIterations = 50;
     private double tolerance = 0.005;
+    private transient boolean orderedBatchLu = true;
+
+    /** Share an ordered LU pattern across eligible adaptive outages. Disable for ordinary per-case LU. */
+    public void setOrderedBatchLu(boolean enabled) { orderedBatchLu = enabled; }
+    public boolean isOrderedBatchLu() { return orderedBatchLu; }
+
     private int parallelism = Math.max(1, Runtime.getRuntime().availableProcessors());
     
 
