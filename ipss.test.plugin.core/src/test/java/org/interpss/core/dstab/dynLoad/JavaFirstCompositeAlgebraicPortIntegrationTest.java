@@ -24,9 +24,7 @@ class JavaFirstCompositeAlgebraicPortIntegrationTest extends CorePluginTestSetup
     @TempDir Path temp;
     interface Work<T>{T run()throws Exception;}
     static <T>T choice(String value,Work<T> work)throws Exception {
-        String old=System.getProperty(DynModelSelector.PROPERTY);
-        try{if(value==null)System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,value);return work.run();}
-        finally{if(old==null)System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,old);}
+        try (var families = DynModelSelector.withFamilies(value)) {return work.run();}
     }
     String records(boolean legacy,int profile)throws Exception {
         String[] parts=Files.readString(CASE.resolve(legacy?"cmldblu1-mixed.dyr":"cmldznu2.dyr")).split("/",3);

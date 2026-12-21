@@ -57,10 +57,8 @@ class OriginalIeee9FamilyImportSelectionTest {
             assertTrue(m.getControllerList().contains(m.getExciter()));assertTrue(m.getControllerList().contains(m.getGovernor()));
         }
     }
-    @Test void explicitDefaultPreservesNativeOwnersDespiteAmbientFamilyProperty()throws Exception{
-        String previous=System.getProperty(DynModelSelector.PROPERTY);
-        try{System.setProperty(DynModelSelector.PROPERTY,"ALL");roster(load(new PSSEMultiFileLoader()).getDStabilityNet(),false);}
-        finally{if(previous==null)System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,previous);}
+    @Test void explicitDefaultPreservesNativeOwnersDespiteScopedFamilySelection()throws Exception{
+        try (var families = DynModelSelector.withFamilies("ALL")) {roster(load(new PSSEMultiFileLoader()).getDStabilityNet(),false);}
     }
     @Test void explicitSelectionCreatesAllNineDistinctFamilyOwnersBeforeAnyDynamicReceiving()throws Exception{
         var nativeContext=load(new PSSEMultiFileLoader());var selectedContext=load(new PSSEMultiFileLoader().setDynamicModelSelector(selected()));

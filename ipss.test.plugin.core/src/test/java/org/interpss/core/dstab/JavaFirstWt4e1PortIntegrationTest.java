@@ -27,12 +27,10 @@ class JavaFirstWt4e1PortIntegrationTest {
         return original.replace(row,String.join(" ",fields));
     }
     com.interpss.simu.SimuContext load(boolean selected,int mode)throws Exception {
-        org.interpss.IpssCorePlugin.init();String prior=System.getProperty(DynModelSelector.PROPERTY);
-        try {
-            if(selected)System.setProperty(DynModelSelector.PROPERTY,"WT4E1");else System.clearProperty(DynModelSelector.PROPERTY);
+        org.interpss.IpssCorePlugin.init();try (var families = DynModelSelector.withFamilies(selected ? "WT4E1" : "")) {
             Path file=Files.createTempFile(temporary,"wt4e1-",".dyr");Files.writeString(file,records(mode));
             return new PSSEMultiFileLoader().loadDStab(ROOT.resolve("SMIB_v33_wt3g2.raw").toString(),file.toString());
-        } finally {if(prior==null)System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,prior);}
+        }
     }
     static void initialize(com.interpss.simu.SimuContext c,int runtime,boolean fault,double duration)throws Exception {
         var a=c.getDynSimuAlgorithm();a.getAclfAlgorithm().getDataCheckConfig().setAllowGenWithoutMachine(true);assertTrue(a.getAclfAlgorithm().loadflow());
@@ -48,8 +46,7 @@ class JavaFirstWt4e1PortIntegrationTest {
     @Test void exactRecordSelectsCanonicalOwnerAndTypedBuilderRemainsNative()throws Exception {
         var a=load(false,0);var b=load(true,0);assertInstanceOf(Wt4e1Model.class,host(a).getElectricalSource());var selected=assertInstanceOf(FamilyWt4e1.class,host(b).getElectricalSource());
         assertEquals(host(a).getElectricalSource().getData(),selected.getData());assertEquals(27,org.interpss.fadapter.psse.dyr.DynamicModelCatalog.find("WT4E1").orElseThrow().parameterCount());assertTrue(selected.getNamedStates().isEmpty());assertThrows(UnsupportedOperationException.class,()->host(b).getElectricalController());
-        String prior=System.getProperty(DynModelSelector.PROPERTY);try {System.setProperty(DynModelSelector.PROPERTY,"WT4E1");var nativeOwner=new DStabNetworkBuilder(b.getDStabilityNet()).addWt4e1("Bus1","1",selected.getData());assertInstanceOf(Wt4e1Model.class,nativeOwner);assertSame(nativeOwner,host(b).getElectricalController());}
-        finally {if(prior==null)System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,prior);}
+        try (var families = DynModelSelector.withFamilies("WT4E1")) {var nativeOwner=new DStabNetworkBuilder(b.getDStabilityNet()).addWt4e1("Bus1","1",selected.getData());assertInstanceOf(Wt4e1Model.class,nativeOwner);assertSame(nativeOwner,host(b).getElectricalController());}
     }
     @Test void strictCardinalityRejectsMissingAndExtraFieldsWithoutReplacingTheOwner()throws Exception {
         var c=load(true,0);var owner=host(c).getElectricalSource();String row=records(0).lines().filter(s->s.contains("'WT4E1'")).findFirst().orElseThrow();
@@ -71,8 +68,7 @@ class JavaFirstWt4e1PortIntegrationTest {
     }
     @Test void selectedRowsStayNetworkLocalAndNativeReparseReplacesTheExplicitSource()throws Exception {
         var a=load(true,0);var b=load(true,0);var x=(FamilyWt4e1)host(a).getElectricalSource();var y=(FamilyWt4e1)host(b).getElectricalSource();assertNotSame(x.getFamily(),y.getFamily());
-        String prior=System.getProperty(DynModelSelector.PROPERTY);try {System.clearProperty(DynModelSelector.PROPERTY);Path file=Files.createTempFile(temporary,"native-",".dyr");Files.writeString(file,records(0).lines().filter(s->s.contains("'WT4E1'")).findFirst().orElseThrow());var parser=new PSSEDStabDirectParser(new DStabNetworkBuilder(a.getDStabilityNet())).setStrictImport(true);parser.parseDynFile(file.toString());assertTrue(parser.getLastImportReport().isStrictlyComplete());assertInstanceOf(Wt4e1Model.class,host(a).getElectricalSource());}
-        finally {if(prior==null)System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,prior);}
+        try (var families = DynModelSelector.withFamilies("")) {Path file=Files.createTempFile(temporary,"native-",".dyr");Files.writeString(file,records(0).lines().filter(s->s.contains("'WT4E1'")).findFirst().orElseThrow());var parser=new PSSEDStabDirectParser(new DStabNetworkBuilder(a.getDStabilityNet())).setStrictImport(true);parser.parseDynFile(file.toString());assertTrue(parser.getLastImportReport().isStrictlyComplete());assertInstanceOf(Wt4e1Model.class,host(a).getElectricalSource());}
     }
     @Test void preparedSharedGroupReplacementIsRejectedBeforeAdvance()throws Exception {
         var c=load(true,0);initialize(c,2,false,.1);var g=host(c);var prior=g.getElectricalSource();var snapshot=sample(c);g.setElectricalSource(new Wt4e1Model(prior.getData(),g));assertFalse(g.isStaggeredAttachmentIntact());assertFalse(c.getDynSimuAlgorithm().solveDEqnStep(true));g.setElectricalSource(prior);assertEquals(snapshot,sample(c));

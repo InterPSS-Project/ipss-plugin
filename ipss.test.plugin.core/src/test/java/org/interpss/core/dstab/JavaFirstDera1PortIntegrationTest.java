@@ -15,9 +15,7 @@ class JavaFirstDera1PortIntegrationTest extends org.interpss.CorePluginTestSetup
     static final Path BASE=Path.of("testData/adpter/psse/v33/SMIB");
     static Dera1Model model(com.interpss.simu.SimuContext c){return (Dera1Model)((DStabGen)c.getDStabilityNet().getBus("Bus1").getContributeGen("1")).getDynamicGenDevice();}
     com.interpss.simu.SimuContext load(boolean selected,boolean wrapped)throws Exception{
-        String previous=System.getProperty(DynModelSelector.PROPERTY);
-        try{System.setProperty(DynModelSelector.PROPERTY,selected?"DERA1":"");return new PSSEMultiFileLoader().loadDStab(BASE.resolve("SMIB_v33_wt3g2.raw").toString(),BASE.resolve(wrapped?"SMIB_v33_derau1.dyr":"SMIB_v33_dera1.dyr").toString());}
-        finally{if(previous==null)System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,previous);}
+        try (var families = DynModelSelector.withFamilies(selected?"DERA1":"")) {return new PSSEMultiFileLoader().loadDStab(BASE.resolve("SMIB_v33_wt3g2.raw").toString(),BASE.resolve(wrapped?"SMIB_v33_derau1.dyr":"SMIB_v33_dera1.dyr").toString());}
     }
     static Object field(Object model,String name)throws Exception{var f=model instanceof Dera1Model?Dera1Model.class.getDeclaredField(name):model.getClass().getDeclaredField(name);f.setAccessible(true);return f.get(model);}
     static void bits(double a,double b){JavaFirstWtara1PortIntegrationTest.bits(a,b);}
@@ -52,10 +50,9 @@ class JavaFirstDera1PortIntegrationTest extends org.interpss.CorePluginTestSetup
         for(var m:new Dera1Model[]{n,f}){m.completeStaggeredStep(.001);m.nextStepWithSignals(.001,com.interpss.dstab.algo.DynamicSimuMethod.MODIFIED_EULER,1,.9,.2,.05,1);}same(a,b);
     }
     @Test void builderRetainsMissingHostAndOriginalReplacementSemanticsWithoutNewAliasSelection()throws Exception{
-        var c=load(true,false);var old=(FamilyDera1)model(c);var builder=new DStabNetworkBuilder(c.getDStabilityNet());String previous=System.getProperty(DynModelSelector.PROPERTY);
-        try{System.setProperty(DynModelSelector.PROPERTY,"DERA1");assertNull(builder.addDera1("Bus999","1",old.getData()));assertThrows(IllegalArgumentException.class,()->builder.addDera1("Bus1","1",null));assertSame(old,model(c));assertEquals(1,old.getFamily().size());
+        var c=load(true,false);var old=(FamilyDera1)model(c);var builder=new DStabNetworkBuilder(c.getDStabilityNet());try (var families = DynModelSelector.withFamilies("DERA1")) {assertNull(builder.addDera1("Bus999","1",old.getData()));assertThrows(IllegalArgumentException.class,()->builder.addDera1("Bus1","1",null));assertSame(old,model(c));assertEquals(1,old.getFamily().size());
             var next=assertInstanceOf(FamilyDera1.class,builder.addDera1("Bus1","1",old.getData()));assertSame(next,model(c));assertSame(old.getFamily(),next.getFamily());assertEquals(2,next.getFamily().size());assertFalse(old.isStaggeredAttachmentIntact());
-            System.setProperty(DynModelSelector.PROPERTY,"DERAU1");assertEquals(Dera1Model.class,builder.addDera1("Bus1","1",old.getData()).getClass());
-        }finally{if(previous==null)System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,previous);}
+            families.select("DERAU1");assertEquals(Dera1Model.class,builder.addDera1("Bus1","1",old.getData()).getClass());
+        }
     }
 }

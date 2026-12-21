@@ -39,9 +39,7 @@ class JavaFirstSvsmo3t2PortIntegrationTest extends org.interpss.CorePluginTestSe
     static void bits(double a,double b){assertEquals(Double.doubleToRawLongBits(a),Double.doubleToRawLongBits(b));}
     static Svsmo3t2Model model(com.interpss.simu.SimuContext c){return c.getDStabilityNet().getDStabBus("Bus3").getDynamicBusDeviceList().stream().filter(Svsmo3t2Model.class::isInstance).map(Svsmo3t2Model.class::cast).findFirst().orElseThrow();}
     com.interpss.simu.SimuContext load(boolean selected,Path raw,Path dyr)throws Exception{
-        String before=System.getProperty(DynModelSelector.PROPERTY);
-        try{System.setProperty(DynModelSelector.PROPERTY,selected?"SVSMO3T2":"");return new PSSEMultiFileLoader().loadDStab(raw.toString(),dyr.toString());}
-        finally{if(before==null)System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,before);}
+        try (var families = DynModelSelector.withFamilies(selected?"SVSMO3T2":"")) {return new PSSEMultiFileLoader().loadDStab(raw.toString(),dyr.toString());}
     }
     static void init(com.interpss.simu.SimuContext c,boolean staggered,int local,double h)throws Exception{
         var net=c.getDStabilityNet();var a=c.getDynSimuAlgorithm();net.setStaticLoadIncludedInYMatrix(true);net.setStaticLoadModel(com.interpss.dstab.StaticLoadModel.CONST_Z);net.setReactiveStaticLoadModel(com.interpss.dstab.StaticLoadModel.CONST_Z);
@@ -76,9 +74,8 @@ class JavaFirstSvsmo3t2PortIntegrationTest extends org.interpss.CorePluginTestSe
         }
     }
     @Test void builderRetainsMissingInactiveAndDuplicateNamedOwnerPolicies()throws Exception{
-        var c=load(true,BASE.resolve("smib.raw"),BASE.resolve("smib.dyr"));var f=(FamilySvsmo3t2)model(c);var builder=new DStabNetworkBuilder(c.getDStabilityNet());String before=System.getProperty(DynModelSelector.PROPERTY);
-        try{System.setProperty(DynModelSelector.PROPERTY,"SVSMO3T2");assertNull(builder.addSvsmo3t2("missing",f.getData()));assertThrows(NullPointerException.class,()->builder.addSvsmo3t2(f.getId(),null));assertThrows(IllegalArgumentException.class,()->builder.addSvsmo3t2(f.getId(),f.getData()));assertEquals(1,f.getFamily().size());assertSame(f,model(c));
+        var c=load(true,BASE.resolve("smib.raw"),BASE.resolve("smib.dyr"));var f=(FamilySvsmo3t2)model(c);var builder=new DStabNetworkBuilder(c.getDStabilityNet());try (var families = DynModelSelector.withFamilies("SVSMO3T2")) {assertNull(builder.addSvsmo3t2("missing",f.getData()));assertThrows(NullPointerException.class,()->builder.addSvsmo3t2(f.getId(),null));assertThrows(IllegalArgumentException.class,()->builder.addSvsmo3t2(f.getId(),f.getData()));assertEquals(1,f.getFamily().size());assertSame(f,model(c));
             f.getStaticDevice().setStatus(false);assertNull(builder.addSvsmo3t2(f.getId(),f.getData()));f.getStaticDevice().setStatus(true);assertEquals(1,f.getFamily().size());
-        }finally{if(before==null)System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,before);}
+        }
     }
 }

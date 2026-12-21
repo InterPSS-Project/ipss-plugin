@@ -39,18 +39,17 @@ class JavaFirstWt3g2PortIntegrationTest {
         return text;
     }
     com.interpss.simu.SimuContext load(String selected,int mask,int flags,int profile)throws Exception {
-        org.interpss.IpssCorePlugin.init();String prior=System.getProperty(DynModelSelector.PROPERTY);
-        try{if(selected.isEmpty())System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,selected);
+        org.interpss.IpssCorePlugin.init();try (var families = DynModelSelector.withFamilies(selected)) {
             Path file=Files.createTempFile(temporary,"wt3g2-",".dyr");Files.writeString(file,records(mask,flags,profile));
             var c=new PSSEMultiFileLoader().setAutoDiscoverCasePreparationFiles(false).loadDStab(ROOT.resolve("SMIB_v33_wt3g2.raw").toString(),file.toString());
             if(profile==5)generator(c).setMvaBase(50);return c;
-        }finally{if(prior==null)System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,prior);}
+        }
     }
     void parse(com.interpss.simu.SimuContext c,String text,String selected)throws Exception {
-        String prior=System.getProperty(DynModelSelector.PROPERTY);try{if(selected.isEmpty())System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,selected);
+        try (var families = DynModelSelector.withFamilies(selected)) {
             Path file=Files.createTempFile(temporary,"wt3g2-reparse-",".dyr");Files.writeString(file,text);var parser=new PSSEDStabDirectParser(new DStabNetworkBuilder(c.getDStabilityNet())).setStrictImport(true);
             parser.parseDynFile(file.toString());assertTrue(parser.getLastImportReport().isStrictlyComplete());
-        }finally{if(prior==null)System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,prior);}
+        }
     }
     static void initialize(com.interpss.simu.SimuContext c,int runtime,boolean fault,double duration)throws Exception {
         var a=c.getDynSimuAlgorithm();a.getAclfAlgorithm().getDataCheckConfig().setAllowGenWithoutMachine(true);assertTrue(a.getAclfAlgorithm().loadflow());
@@ -79,8 +78,7 @@ class JavaFirstWt3g2PortIntegrationTest {
     @Test void exactRecordSelectsCanonicalOwnerAndNativeTypedBuildersRemainNative()throws Exception {
         var a=load("",1,-1,0);var b=load(selection(7),1,-1,0);assertInstanceOf(FamilyWt3g2Model.class,device(b));assertEquals(data(a),data(b));assertEquals(14,org.interpss.fadapter.psse.dyr.DynamicModelCatalog.find("WT3G2").orElseThrow().parameterCount());
         assertEquals(new Wt3g2Data(50,.018,.023,20,.55,.12,2,.48,.88,1.15,1.18,2.1,4.7,.025),data(b));assertInstanceOf(FamilyWt3e1.class,host(b).getElectricalSource());assertTrue(((ICMLStateProvider)device(b)).getNamedStates().isEmpty());
-        var shaftData=new Wt3t1Data(1.08,4.8,.15,.009,22.5,.72,1.9,1.3);var pitchData=new Wt3p1Data(.27,135,23,2.7,27,0,25,9,.92);String prior=System.getProperty(DynModelSelector.PROPERTY);try{System.setProperty(DynModelSelector.PROPERTY,selection(7));var builder=new DStabNetworkBuilder(b.getDStabilityNet());var n=builder.addWt3g2("Bus1","1",data(b));assertInstanceOf(Wt3g2Model.class,n);assertSame(n,device(b));assertNull(n.getElectricalSource());assertNull(n.getShaftModel());var e=builder.addWt3e1("Bus1","1",host(a).getElectricalSource().getData());assertInstanceOf(Wt3e1Model.class,e);assertSame(e,n.getElectricalSource());var t=builder.addWt3t1("Bus1","1",shaftData);assertInstanceOf(Wt3t1Model.class,t);assertSame(t,n.getShaftModel());var p=builder.addWt3p1("Bus1","1",pitchData);assertInstanceOf(Wt3p1Model.class,p);assertSame(p,t.getPitchControl());}
-        finally{if(prior==null)System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,prior);}
+        var shaftData=new Wt3t1Data(1.08,4.8,.15,.009,22.5,.72,1.9,1.3);var pitchData=new Wt3p1Data(.27,135,23,2.7,27,0,25,9,.92);try (var families = DynModelSelector.withFamilies(selection(7))) {var builder=new DStabNetworkBuilder(b.getDStabilityNet());var n=builder.addWt3g2("Bus1","1",data(b));assertInstanceOf(Wt3g2Model.class,n);assertSame(n,device(b));assertNull(n.getElectricalSource());assertNull(n.getShaftModel());var e=builder.addWt3e1("Bus1","1",host(a).getElectricalSource().getData());assertInstanceOf(Wt3e1Model.class,e);assertSame(e,n.getElectricalSource());var t=builder.addWt3t1("Bus1","1",shaftData);assertInstanceOf(Wt3t1Model.class,t);assertSame(t,n.getShaftModel());var p=builder.addWt3p1("Bus1","1",pitchData);assertInstanceOf(Wt3p1Model.class,p);assertSame(p,t.getPitchControl());}
     }
     @Test void strictShortLongFractionalAndInvalidConverterRecordsPreserveTheSelectedGraph()throws Exception {
         var c=load(selection(7),7,-1,0);var owner=(FamilyWt3g2Model)device(c);var e=host(c).getElectricalSource();var s=host(c).getShaftModel();int rows=owner.getFamily().size();String row=records(7,-1,0).lines().filter(x->x.contains("'WT3G2'")).findFirst().orElseThrow();String[] f=row.split("\\s+");
@@ -94,9 +92,7 @@ class JavaFirstWt3g2PortIntegrationTest {
             for(String bad:new String[]{String.join(" ",Arrays.copyOf(fields,fields.length-2))+" /",row.replace(" /"," 9 /")}){assertThrows(Exception.class,()->parse(c,bad,selection(7)));assertSame(owner,device(c));assertSame(e,h.getElectricalSource());assertSame(s,h.getShaftModel());assertSame(p,s.getPitchControl());}}
     }
     @Test void missingGeneratorsAndWrongElectricalHostsCannotAddRows()throws Exception {
-        var c=load(selection(7),7,-1,0);var owner=(FamilyWt3g2Model)device(c);var e=host(c).getElectricalSource();int count=owner.getFamily().size();var builder=new DStabNetworkBuilder(c.getDStabilityNet());String prior=System.getProperty(DynModelSelector.PROPERTY);
-        try{System.setProperty(DynModelSelector.PROPERTY,selection(7));assertNull(builder.addWt3g2Source("Bus999","1",data(c)));assertNull(builder.addWt3g2Source("Bus1","99",data(c)));assertNull(builder.addWt3e1Source("Bus2","1",e.getData()));assertNull(builder.addWt3t1Source("Bus999","1",host(c).getShaftModel().getData()));assertNull(builder.addWt3t1Source("Bus2","1",host(c).getShaftModel().getData()));assertNull(builder.addWt3p1Source("Bus999","1",host(c).getShaftModel().getPitchControl().getData()));assertNull(builder.addWt3p1Source("Bus2","1",host(c).getShaftModel().getPitchControl().getData()));assertEquals(count,owner.getFamily().size());assertSame(owner,device(c));assertSame(e,host(c).getElectricalSource());}
-        finally{if(prior==null)System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,prior);}
+        var c=load(selection(7),7,-1,0);var owner=(FamilyWt3g2Model)device(c);var e=host(c).getElectricalSource();int count=owner.getFamily().size();var builder=new DStabNetworkBuilder(c.getDStabilityNet());try (var families = DynModelSelector.withFamilies(selection(7))) {assertNull(builder.addWt3g2Source("Bus999","1",data(c)));assertNull(builder.addWt3g2Source("Bus1","99",data(c)));assertNull(builder.addWt3e1Source("Bus2","1",e.getData()));assertNull(builder.addWt3t1Source("Bus999","1",host(c).getShaftModel().getData()));assertNull(builder.addWt3t1Source("Bus2","1",host(c).getShaftModel().getData()));assertNull(builder.addWt3p1Source("Bus999","1",host(c).getShaftModel().getPitchControl().getData()));assertNull(builder.addWt3p1Source("Bus2","1",host(c).getShaftModel().getPitchControl().getData()));assertEquals(count,owner.getFamily().size());assertSame(owner,device(c));assertSame(e,host(c).getElectricalSource());}
     }
     @Test void selectedShaftAndPitchOnNativeConverterStillRequireAnExplicitManagedOwner()throws Exception {
         for(String selected:new String[]{"WT3T1","WT3P1"}){

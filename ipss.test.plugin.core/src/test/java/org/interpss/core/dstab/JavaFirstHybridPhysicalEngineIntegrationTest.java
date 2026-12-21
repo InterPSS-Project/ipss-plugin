@@ -1,4 +1,5 @@
 package org.interpss.core.dstab;
+import org.interpss.test.DynamicTestSettings;
 
 import static org.junit.jupiter.api.Assertions.*;
 import java.nio.file.*;
@@ -218,7 +219,7 @@ class JavaFirstHybridPhysicalEngineIntegrationTest {
                 "com.interpss.dstab.controller.pss.ieee1992pss2b.Pss2bAcceptedEngineEquations","com.interpss.dstab.controller.gov.weccwsieg1.Wsieg1EngineEquations",
                 "com.interpss.dstab.mach.family.GenqecCoherentStator","com.interpss.dstab.mach.family.GenqecEngineEquations","com.interpss.dstab.mach.family.GenqecWindingEquations",
                 "com.interpss.dstab.mach.family.GenqecPhysicalEquations","com.interpss.dstab.controller.pss.ieee2016pss2c.Pss2cEngineEquations","com.interpss.dstab.controller.gov.hygov2.Hygov2dEngineEquations","com.interpss.dstab.controller.equation.PhysicalTimeProjection"))assertEquals(origin,Class.forName(name).getProtectionDomain().getCodeSource().getLocation(),name);
-        String expected=System.getProperty("ipss.qualification.expectedCoreSha");
+        String expected=DynamicTestSettings.CONFIG.string("ipss.qualification.expectedCoreSha");
         if(expected!=null)assertEquals(expected,HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(artifact))));
     }
 }

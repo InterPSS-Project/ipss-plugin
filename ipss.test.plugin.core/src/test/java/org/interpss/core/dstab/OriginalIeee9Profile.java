@@ -1,4 +1,5 @@
 package org.interpss.core.dstab;
+import org.interpss.test.DynamicTestSettings;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -162,7 +163,7 @@ final class OriginalIeee9Profile {
             return Map.of("class",type.getName(),"location",String.valueOf(type.getProtectionDomain().getCodeSource().getLocation()),"sha256",sha);
         }
     }
-    static Path inputRoot(){return Path.of(System.getProperty("interpss.ieee9Port.inputs","testData/adpter/psse/v30/IEEE9Bus")).toAbsolutePath();}
+    static Path inputRoot(){return Path.of(DynamicTestSettings.CONFIG.string("interpss.ieee9Port.inputs","testData/adpter/psse/v30/IEEE9Bus")).toAbsolutePath();}
     static void verifyInputs(Path root)throws Exception {
         var expected=Map.of("ieee9.raw","c98dfec8d119ae2634a05e1125ac3161a5ef2c3a6212b8eb41cec0483e2b2945",
                 "ieee9.seq","f322518bfb92a11130884aac9b7448d7930b7d170962290ffd0168a8ec3ebdbf",
@@ -172,7 +173,7 @@ final class OriginalIeee9Profile {
     }
     private static String bits(double value){return Long.toHexString(Double.doubleToRawLongBits(value));}
     static void save(String name,Object value)throws Exception {
-        String selected=System.getProperty("interpss.ieee9Port.evidence");
+        String selected=DynamicTestSettings.CONFIG.string("interpss.ieee9Port.evidence");
         if(selected==null||selected.isBlank())return;
         Path root=Path.of(selected);Files.createDirectories(root);
         String json=new com.google.gson.GsonBuilder().serializeSpecialFloatingPointValues().setPrettyPrinting().create().toJson(value);

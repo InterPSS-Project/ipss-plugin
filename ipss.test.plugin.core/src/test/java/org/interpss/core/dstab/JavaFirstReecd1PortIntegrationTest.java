@@ -21,12 +21,10 @@ class JavaFirstReecd1PortIntegrationTest extends org.interpss.CorePluginTestSetu
     static final Path BASE=Path.of("testData/adpter/psse/v33/renewable");
     com.interpss.simu.SimuContext load(boolean selected,String raw,String records)throws Exception{
         var rf=Files.createTempFile(temporary,"reecd-",".raw");var df=Files.createTempFile(temporary,"reecd-",".dyr");Files.writeString(rf,raw);Files.writeString(df,records);
-        String previous=System.getProperty(DynModelSelector.PROPERTY);
-        try{
-            System.setProperty(DynModelSelector.PROPERTY,selected?"REECD1,REPCA1,WTGIBFFRA":"");
+        try (var families = DynModelSelector.withFamilies(selected?"REECD1,REPCA1,WTGIBFFRA":"")) {
             var c=new PSSEMultiFileLoader().loadDStab(rf.toString());c.getDStabilityNet().setAllowGenWithoutMach(true);c.getDStabilityNet().setBypassDataCheck(true);
             var parser=new PSSEDStabDirectParser(new DStabNetworkBuilder(c.getDStabilityNet())).setStrictImport(true);parser.parseDynFile(df.toString());assertTrue(parser.getLastImportReport().isStrictlyComplete());return c;
-        }finally{if(previous==null)System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,previous);}
+        }
     }
     static RenewableConverterHost host(com.interpss.simu.SimuContext c){return (RenewableConverterHost)((DStabGen)c.getDStabilityNet().getBus("Bus1").getContributeGen("1")).getDynamicGenDevice();}
     static Reecd1Model electrical(com.interpss.simu.SimuContext c){var h=host(c);return (Reecd1Model)(h instanceof Regca1Model a?a.getActiveElectricalController():h instanceof Regcb1Model b?b.getActiveElectricalController():((RegccModel)h).getActiveElectricalController());}
@@ -76,12 +74,11 @@ class JavaFirstReecd1PortIntegrationTest extends org.interpss.CorePluginTestSetu
             assertEquals(role==0?Regca1Model.class:role==1?Regcb1Model.class:RegccModel.class,host(b).getClass());
             electrical(a).initialize(.24,.047,1);f.initialize(.24,.047,1);
             for(int tick=0;tick<80;tick++){electrical(a).stepTwoStep(.0005,.25,.04,.99,1);f.stepTwoStep(.0005,.25,.04,.99,1);assertArrayEquals(values(electrical(a)),values(f),0);}
-            String prior=System.getProperty(DynModelSelector.PROPERTY);try{
-                System.setProperty(DynModelSelector.PROPERTY,"REECD1");var builder=new DStabNetworkBuilder(b.getDStabilityNet());int count=f.getFamily().size();
+            try (var families = DynModelSelector.withFamilies("REECD1")) {var builder=new DStabNetworkBuilder(b.getDStabilityNet());int count=f.getFamily().size();
                 assertNull(builder.addReecd1("Bus999","1",f.getData()));assertEquals(count,f.getFamily().size());
                 if(role==2){assertNull(builder.addReecd1("Bus1","1",null));assertEquals(count,f.getFamily().size());}
                 else{var replacement=assertInstanceOf(FamilyReecd1.class,builder.addReecd1("Bus1","1",f.getData()));assertEquals(count+1,f.getFamily().size());assertSame(replacement,electrical(b));}
-            }finally{if(prior==null)System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,prior);}
+            }
         }
     }
 }

@@ -1,4 +1,5 @@
 package org.interpss.core.dstab;
+import org.interpss.test.DynamicTestSettings;
 
 import static org.junit.jupiter.api.Assertions.*;
 import java.nio.file.*;
@@ -111,6 +112,6 @@ class JavaFirstSharedPhysicalBatchIntegrationTest {
     @Test void numericalBatchUsesOneActualInstalledCoreArtifact()throws Exception {
         var origin=FamilyDStab.class.getProtectionDomain().getCodeSource().getLocation();var artifact=Path.of(origin.toURI());assertTrue(Files.isRegularFile(artifact));assertTrue(artifact.getFileName().toString().endsWith(".jar"));
         for(String name:List.of("com.interpss.dstab.engine.SynchronousMachines","com.interpss.dstab.engine.PhysicalMachineObservation","com.interpss.dstab.engine.PhysicalMachinePorts","com.interpss.dstab.engine.ContinuousKernelEquations","com.interpss.dstab.engine.ControllerRecording","com.interpss.dstab.controller.equation.ModelFamily","com.interpss.dstab.controller.equation.FamilyGraph","com.interpss.dstab.controller.equation.PureProjectedControllerEquations","com.interpss.dstab.mach.family.GenqejPhysicalEquations","com.interpss.dstab.mach.family.GenqejEngineEquations","com.interpss.dstab.mach.family.GenqejCoherentStator","com.interpss.dstab.controller.exc.ac9c.Ac9cEngineEquations","com.interpss.dstab.controller.exc.ac11c.Ac11cEngineEquations"))assertEquals(origin,Class.forName(name).getProtectionDomain().getCodeSource().getLocation(),name);
-        var expected=System.getProperty("ipss.qualification.expectedCoreSha");if(expected!=null)assertEquals(expected,HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(artifact))));
+        var expected=DynamicTestSettings.CONFIG.string("ipss.qualification.expectedCoreSha");if(expected!=null)assertEquals(expected,HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(artifact))));
     }
 }

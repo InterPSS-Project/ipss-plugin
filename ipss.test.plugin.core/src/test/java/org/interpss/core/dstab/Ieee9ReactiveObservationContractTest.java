@@ -1,4 +1,5 @@
 package org.interpss.core.dstab;
+import org.interpss.test.DynamicTestSettings;
 
 import static org.junit.jupiter.api.Assertions.*;
 import java.lang.reflect.Method;
@@ -74,7 +75,7 @@ public class Ieee9ReactiveObservationContractTest {
         assertTrue(out.size()>=5);return Map.copyOf(out);
     }
     private static Frame initialized()throws Exception {
-        IpssCorePlugin.init();Path inputs=Path.of(System.getProperty("interpss.ieee9QContract.inputs","testData/adpter/psse/v30/IEEE9Bus"));
+        IpssCorePlugin.init();Path inputs=Path.of(DynamicTestSettings.CONFIG.string("interpss.ieee9QContract.inputs","testData/adpter/psse/v30/IEEE9Bus"));
         verify(inputs,"ieee9.raw","c98dfec8d119ae2634a05e1125ac3161a5ef2c3a6212b8eb41cec0483e2b2945");
         verify(inputs,"ieee9.seq","f322518bfb92a11130884aac9b7448d7930b7d170962290ffd0168a8ec3ebdbf");
         verify(inputs,"ieee9_dyn_fullModel_v33.dyr","cea054f8de5a57a9fa8a279b5eb5ad9d2c5e0838b0e3e20c2782fcd13ec730dd");
@@ -96,7 +97,7 @@ public class Ieee9ReactiveObservationContractTest {
     }
     /** Optional private diagnostic export; ordinary test runs create no files. */
     private static void save(String name,Object value)throws Exception {
-        String selected=System.getProperty("interpss.ieee9QContract.evidence");if(selected==null||selected.isBlank())return;
+        String selected=DynamicTestSettings.CONFIG.string("interpss.ieee9QContract.evidence");if(selected==null||selected.isBlank())return;
         Path root=Path.of(selected);Files.createDirectories(root);
         byte[] bytes=new ObjectMapper().writerWithDefaultPrettyPrinter().writeValueAsBytes(value);
         if(bytes.length>16*1024*1024)throw new IllegalStateException("Bounded diagnostic export exhausted");

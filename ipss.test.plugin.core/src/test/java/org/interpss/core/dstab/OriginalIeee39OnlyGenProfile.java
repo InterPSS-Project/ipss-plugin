@@ -1,4 +1,5 @@
 package org.interpss.core.dstab;
+import org.interpss.test.DynamicTestSettings;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -166,7 +167,7 @@ final class OriginalIeee39OnlyGenProfile {
     }
     private static String bits(double value){return Long.toHexString(Double.doubleToRawLongBits(value));}
     static void save(String name,Object value)throws Exception {
-        String selected=System.getProperty("interpss.ieee39OnlyGenPort.evidence");
+        String selected=DynamicTestSettings.CONFIG.string("interpss.ieee39OnlyGenPort.evidence");
         if(selected==null||selected.isBlank())return;
         Path root=Path.of(selected);Files.createDirectories(root);
         String json=new com.google.gson.GsonBuilder().serializeSpecialFloatingPointValues().setPrettyPrinting().create().toJson(value);

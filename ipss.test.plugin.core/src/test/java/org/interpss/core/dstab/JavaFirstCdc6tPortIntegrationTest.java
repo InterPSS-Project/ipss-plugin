@@ -8,7 +8,6 @@ import org.apache.commons.math3.complex.Complex;
 import org.interpss.CorePluginTestSetup;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import org.junit.jupiter.api.parallel.ResourceLock;
 import com.interpss.core.aclf.hvdc.HvdcLine2TLCC;
 import com.interpss.core.acsc.fault.SimpleFaultCode;
 import com.interpss.dstab.DStabObjectFactory;
@@ -20,7 +19,6 @@ import com.interpss.dstab.hvdc.model.*;
 
 /** Imported physical endpoints, complete numerical rows and prepared-link replay.
  * Reference capture qualification remains separate from exact legacy-port parity. */
-@ResourceLock(DynModelSelector.PROPERTY)
 public class JavaFirstCdc6tPortIntegrationTest extends CorePluginTestSetup {
     @TempDir Path folder;
     private long endpoints;
@@ -30,8 +28,7 @@ public class JavaFirstCdc6tPortIntegrationTest extends CorePluginTestSetup {
     }
     static double[] source()throws Exception{return (double[])invoke("constants",new Class<?>[0]);}
     Fixture fixture(String tag,boolean selected,boolean shared,int profile,double h,boolean imported)throws Exception{
-        String prior=System.getProperty(DynModelSelector.PROPERTY);System.setProperty(DynModelSelector.PROPERTY,selected?"CDC6T":"");
-        try{
+        try (var families = DynModelSelector.withFamilies(selected?"CDC6T":"")) {
             Path dir=Files.createDirectories(folder.resolve(tag));var context=(com.interpss.simu.SimuContext)invoke("source",new Class<?>[]{Path.class},dir);var n=context.getDStabilityNet();var a=context.getDynSimuAlgorithm();var owner=(HvdcLine2TLCC<?>)n.getSpecialBranchList().getFirst();double[] data=source();
             data[4]=.9;data[5]=.94;data[24]=.002;data[25]=.9;data[26]=.002;data[29]=.002;
             if(profile==3){data[2]=.000999;data[3]=.001;data[31]=.001001;}
@@ -45,8 +42,8 @@ public class JavaFirstCdc6tPortIntegrationTest extends CorePluginTestSetup {
             invoke("solve",new Class<?>[]{com.interpss.dstab.algo.DynamicSimuAlgorithm.class},a);
             Cdc6tNetworkPreparation.Binding direct=null;
             if(!imported){
-                // Explicit selection must win even when the process property says the opposite.
-                System.setProperty(DynModelSelector.PROPERTY,selected?"":"CDC6T");
+                // Explicit selection must win even when the scoped default says the opposite.
+                families.select(selected?"":"CDC6T");
                 var selector=DynModelSelector.legacy().use("CDC6T",selected?DynModelSelector.Implementation.FAMILY:DynModelSelector.Implementation.LEGACY);
                 direct=Cdc6tModels.prepare(selector,n,new Cdc6tParameters(owner.getName(),data));direct.ports().attach();
             }
@@ -57,7 +54,7 @@ public class JavaFirstCdc6tPortIntegrationTest extends CorePluginTestSetup {
             assertEquals(selected,binding.runtime() instanceof FamilyCdc6tNormalRuntime);assertEquals(selected,binding.protection() instanceof FamilyCdc6tProtectionCoordinator);assertEquals(selected,binding.ports() instanceof FamilyCdc6tNormalTerminalPorts);
             assertArrayEquals(data,imported?Cdc6tDyrModel.models(n).getFirst().getParameters().copySourceConstants():new Cdc6tParameters(owner.getName(),data).copySourceConstants());
             var events=new ArrayList<Cdc6tNetworkTransition>();binding.ports().setTransitionObserver(events::add);return new Fixture(context,binding,events);
-        }finally{if(prior==null)System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,prior);}
+        }
     }
     static Object field(Object object,String name)throws Exception{
         for(Class<?> type=object.getClass();type!=null;type=type.getSuperclass())try{var f=type.getDeclaredField(name);f.setAccessible(true);return f.get(object);}catch(NoSuchFieldException absent){ }
@@ -111,7 +108,7 @@ public class JavaFirstCdc6tPortIntegrationTest extends CorePluginTestSetup {
             ports.restore();bus.setVoltage(voltage);same(n,f);assertTrue(n.context.getDynSimuAlgorithm().solveDEqnStep(true));assertTrue(f.context.getDynSimuAlgorithm().solveDEqnStep(true));same(n,f);
         }
     }
-    @Test void explicitFactorySelectionOverridesOppositePropertyOnRealSolvedEquipment()throws Exception{
+    @Test void explicitFactorySelectionOverridesOppositeDefaultOnRealSolvedEquipment()throws Exception{
         for(boolean shared:new boolean[]{false,true}){
             var n=fixture("explicit-"+shared+"-legacy",false,shared,0,.0005,false);var f=fixture("explicit-"+shared+"-family",true,shared,0,.0005,false);same(n,f);
             for(int tick=0;tick<20;tick++){assertTrue(n.context.getDynSimuAlgorithm().solveDEqnStep(true));assertTrue(f.context.getDynSimuAlgorithm().solveDEqnStep(true));same(n,f);}

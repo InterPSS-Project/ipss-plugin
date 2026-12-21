@@ -1,4 +1,5 @@
 package org.interpss.core.dstab;
+import org.interpss.test.DynamicTestSettings;
 
 import static org.junit.jupiter.api.Assertions.*;
 import java.nio.file.*;
@@ -63,7 +64,7 @@ class JavaFirstSharedConverterPhysicalIntegrationTest extends org.interpss.CoreP
     @Test void sharedOwnersAndNumericalKernelsResolveToThePinnedActualCoreJar()throws Exception{
         var origin=FamilyDStab.class.getProtectionDomain().getCodeSource().getLocation();Path jar=Path.of(origin.toURI());assertTrue(Files.isRegularFile(jar));assertTrue(jar.toString().endsWith(".jar"));
         for(String name:List.of("com.interpss.dstab.engine.RenewableConverters","com.interpss.dstab.engine.AdditionalConverters","com.interpss.dstab.engine.GridFormingConverters","com.interpss.dstab.engine.PhysicalLoads","com.interpss.dstab.engine.StagedCompressorLoads","com.interpss.dstab.renewable.family.GridFormingPhysicalEquations","com.interpss.dstab.renewable.family.Regfma1Equations","com.interpss.dstab.renewable.family.Regfmb1Equations","com.interpss.dstab.renewable.family.Regfmc1Equations","com.interpss.dstab.controller.equation.ModelFamily","com.interpss.dstab.controller.equation.FamilyGraph"))assertEquals(origin,Class.forName(name).getProtectionDomain().getCodeSource().getLocation(),name);
-        String expected=System.getProperty("ipss.qualification.expectedCoreSha");assertNotNull(expected,"qualification requires an explicit artifact hash");
+        String expected=DynamicTestSettings.CONFIG.string("ipss.qualification.expectedCoreSha");assertNotNull(expected,"qualification requires an explicit artifact hash");
         assertEquals(expected,HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(jar))));
     }
 }

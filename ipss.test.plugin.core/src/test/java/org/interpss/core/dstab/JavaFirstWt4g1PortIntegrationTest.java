@@ -41,16 +41,15 @@ class JavaFirstWt4g1PortIntegrationTest {
         return text;
     }
     com.interpss.simu.SimuContext load(String selected,boolean electrical,int flags,int mode)throws Exception {
-        org.interpss.IpssCorePlugin.init();String prior=System.getProperty(DynModelSelector.PROPERTY);
-        try{if(selected.isEmpty())System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,selected);
+        org.interpss.IpssCorePlugin.init();try (var families = DynModelSelector.withFamilies(selected)) {
             Path file=Files.createTempFile(temporary,"wt4g1-",".dyr");Files.writeString(file,records(electrical,flags,mode));
             var c=new PSSEMultiFileLoader().loadDStab(ROOT.resolve("SMIB_v33_wt3g2.raw").toString(),file.toString());if(mode==6)generator(c).setMvaBase(50);return c;
-        }finally{if(prior==null)System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,prior);}
+        }
     }
     void parse(com.interpss.simu.SimuContext c,String text,String selected)throws Exception {
-        String prior=System.getProperty(DynModelSelector.PROPERTY);try{if(selected.isEmpty())System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,selected);
+        try (var families = DynModelSelector.withFamilies(selected)) {
             Path file=Files.createTempFile(temporary,"wt4g1-reparse-",".dyr");Files.writeString(file,text);var parser=new PSSEDStabDirectParser(new DStabNetworkBuilder(c.getDStabilityNet())).setStrictImport(true);parser.parseDynFile(file.toString());assertTrue(parser.getLastImportReport().isStrictlyComplete());
-        }finally{if(prior==null)System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,prior);}
+        }
     }
     static void initialize(com.interpss.simu.SimuContext c,int runtime,boolean fault,boolean electrical,double duration)throws Exception {
         var a=c.getDynSimuAlgorithm();a.getAclfAlgorithm().getDataCheckConfig().setAllowGenWithoutMachine(true);assertTrue(a.getAclfAlgorithm().loadflow());
@@ -72,8 +71,7 @@ class JavaFirstWt4g1PortIntegrationTest {
     }
     @Test void exactConverterRecordAndBothTypedBuildersRemainNativeUnderSelection()throws Exception {
         var a=load("",true,-1,0);var b=load(selection(true),true,-1,0);assertInstanceOf(FamilyWt4g1Model.class,device(b));assertEquals(data(a),data(b));assertEquals(9,org.interpss.fadapter.psse.dyr.DynamicModelCatalog.find("WT4G1").orElseThrow().parameterCount());assertTrue(((ICMLStateProvider)device(b)).getNamedStates().isEmpty());assertInstanceOf(FamilyWt4e1.class,host(b).getElectricalSource());
-        var e=host(b).getElectricalSource().getData();String prior=System.getProperty(DynModelSelector.PROPERTY);try{System.setProperty(DynModelSelector.PROPERTY,selection(true));var builder=new DStabNetworkBuilder(b.getDStabilityNet());var n=builder.addWt4e1("Bus1","1",e);assertInstanceOf(Wt4e1Model.class,n);assertSame(n,host(b).getElectricalSource());var nativeConverter=builder.addWt4g1("Bus1","1",data(b));assertInstanceOf(Wt4g1Model.class,nativeConverter);assertSame(nativeConverter,device(b));assertNull(nativeConverter.getElectricalSource());}
-        finally{if(prior==null)System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,prior);}
+        var e=host(b).getElectricalSource().getData();try (var families = DynModelSelector.withFamilies(selection(true))) {var builder=new DStabNetworkBuilder(b.getDStabilityNet());var n=builder.addWt4e1("Bus1","1",e);assertInstanceOf(Wt4e1Model.class,n);assertSame(n,host(b).getElectricalSource());var nativeConverter=builder.addWt4g1("Bus1","1",data(b));assertInstanceOf(Wt4g1Model.class,nativeConverter);assertSame(nativeConverter,device(b));assertNull(nativeConverter.getElectricalSource());}
     }
     @Test void strictShortAndLongConverterRecordsPreserveTheSelectedRowAndChild()throws Exception {
         var c=load(selection(true),true,-1,0);var owner=(FamilyWt4g1Model)device(c);var child=host(c).getElectricalSource();int rows=owner.getFamily().size();String row=records(true,-1,0).lines().filter(s->s.contains("'WT4G1'")).findFirst().orElseThrow();String[] f=row.split("\\s+");
@@ -86,9 +84,9 @@ class JavaFirstWt4g1PortIntegrationTest {
     }
     @Test void missingGeneratorAndWrongElectricalHostDoNotAddRows()throws Exception {
         var c=load(selection(true),true,-1,0);var owner=(FamilyWt4g1Model)device(c);var child=(FamilyWt4e1)host(c).getElectricalSource();var builder=new DStabNetworkBuilder(c.getDStabilityNet());int rows=owner.getFamily().size(),e=child.getFamily().size();
-        String prior=System.getProperty(DynModelSelector.PROPERTY);try{System.setProperty(DynModelSelector.PROPERTY,selection(true));
+        try (var families = DynModelSelector.withFamilies(selection(true))) {
         assertNull(builder.addWt4g1Source("Bus999","1",data(c)));assertNull(builder.addWt4g1Source("Bus1","99",data(c)));assertNull(builder.addWt4e1Source("Bus2","1",child.getData()));assertNull(builder.addWt4e1Source("Bus999","1",child.getData()));assertEquals(rows,owner.getFamily().size());assertEquals(e,child.getFamily().size());assertSame(owner,device(c));assertSame(child,host(c).getElectricalSource());
-        }finally{if(prior==null)System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,prior);}
+        }
     }
     @Test void standaloneOrdinaryAndSharedFlatFaultProfilesKeepEveryEndpoint()throws Exception {for(int runtime=0;runtime<3;runtime++)for(boolean fault:new boolean[]{false,true})for(int mode:new int[]{0,1,2,3,6})run(false,false,-1,mode,runtime,fault);}
     @Test void coupledGraphsKeepAllElectricalFlagsAndBothElectricalRealizations()throws Exception {for(int runtime=0;runtime<3;runtime++)for(boolean fault:new boolean[]{false,true})for(boolean selectedElectrical:new boolean[]{false,true})for(int flags=0;flags<8;flags++)run(true,selectedElectrical,flags,0,runtime,fault);}

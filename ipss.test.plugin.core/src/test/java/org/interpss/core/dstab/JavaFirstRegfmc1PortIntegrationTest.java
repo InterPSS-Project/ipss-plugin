@@ -21,12 +21,10 @@ class JavaFirstRegfmc1PortIntegrationTest extends org.interpss.CorePluginTestSet
     com.interpss.simu.SimuContext load(boolean selected,boolean plant)throws Exception{
         String records=Files.readString(BASE.resolve("regfmc1u_native.dyr"));
         if(plant)records="\n"+org.interpss.core.dstab.reference.Repcgfmc1ImportNativeReference.profiles().getFirst().input()+"\n";
-        Path file=Files.createTempFile(temporary,"regfmb-",".dyr");Files.writeString(file,records);String previous=System.getProperty(DynModelSelector.PROPERTY);
-        try{
-            System.setProperty(DynModelSelector.PROPERTY,selected?"REGFMC1U":"");
+        Path file=Files.createTempFile(temporary,"regfmb-",".dyr");Files.writeString(file,records);try (var families = DynModelSelector.withFamilies(selected?"REGFMC1U":"")) {
             var c=new PSSEMultiFileLoader().loadDStab(BASE.resolve("regfma1_native.raw").toString(),file.toString());
             c.getDStabilityNet().setAllowGenWithoutMach(true);c.getDStabilityNet().setBypassDataCheck(true);return c;
-        }finally{if(previous==null)System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,previous);}
+        }
     }
     static void bits(double a,double b){JavaFirstWtara1PortIntegrationTest.bits(a,b);}
     static void same(com.interpss.simu.SimuContext a,com.interpss.simu.SimuContext b){
@@ -55,14 +53,12 @@ class JavaFirstRegfmc1PortIntegrationTest extends org.interpss.CorePluginTestSet
         }
     }
     @Test void hostAndTransformerGuardsRetainDeferredRowAdmission()throws Exception{
-        var c=load(true,false);var f=assertInstanceOf(FamilyRegfmc1.class,converter(c));assertEquals(0,f.getFamily().size());String previous=System.getProperty(DynModelSelector.PROPERTY);
-        try{
-            System.setProperty(DynModelSelector.PROPERTY,"REGFMC1U");var builder=new DStabNetworkBuilder(c.getDStabilityNet());
+        var c=load(true,false);var f=assertInstanceOf(FamilyRegfmc1.class,converter(c));assertEquals(0,f.getFamily().size());try (var families = DynModelSelector.withFamilies("REGFMC1U")) {var builder=new DStabNetworkBuilder(c.getDStabilityNet());
             assertNull(builder.addRegfmc1("Bus999","1",null));assertNull(builder.addRegfmc1("Bus1","1",f.getData()));assertSame(f,converter(c));assertEquals(0,f.getFamily().size());
             var gen=f.getParentGen();gen.setDynamicGenDevice(null);gen.setXfrZ(new Complex(0,.01));
             assertThrows(IllegalArgumentException.class,()->builder.addRegfmc1("Bus1","1",f.getData()));assertNull(gen.getDynamicGenDevice());assertEquals(0,f.getFamily().size());
             gen.setXfrZ(Complex.ZERO);assertThrows(IllegalArgumentException.class,()->builder.addRegfmc1("Bus1","1",null));assertNull(gen.getDynamicGenDevice());assertEquals(0,f.getFamily().size());
-        }finally{if(previous==null)System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,previous);}
+        }
     }
     @Test void bothOwnersKeepTheExistingStaggeredRejection()throws Exception{
         for(boolean selected:new boolean[]{false,true}){

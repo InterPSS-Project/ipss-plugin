@@ -1,4 +1,5 @@
 package com.interpss.dstab.engine;
+import org.interpss.test.DynamicTestSettings;
 import java.nio.file.*;
 import java.util.*;
 import com.interpss.dstab.StaticLoadModel;
@@ -9,7 +10,7 @@ import org.interpss.IpssCorePlugin;
 final class ChvOwnerFixture {
  record Fixture(com.interpss.simu.SimuContext context,HvdcLine2TLCC<?> link,Chvdc2Parameters parameters,Chvdc2DyrModel source){}
  static Fixture load(Path folder,boolean attachMarker)throws Exception{
-  Files.createDirectories(folder);Path raw=Path.of(System.getProperty("interpss.cdc6t.fixture.root",""),"testData/adpter/psse/v33/Kundur_2area_LCC_HVDC_PsetOnInv.raw");
+  Files.createDirectories(folder);Path raw=Path.of(DynamicTestSettings.CONFIG.string("interpss.cdc6t.fixture.root",""),"testData/adpter/psse/v33/Kundur_2area_LCC_HVDC_PsetOnInv.raw");
   var lines=Files.readAllLines(raw);for(int n=3;n<lines.size();n++){if(lines.get(n).strip().startsWith("0 /"))break;String[] fields=lines.get(n).split(",",-1);if(Integer.parseInt(fields[0].strip())==8){fields[3]="4";lines.set(n,String.join(",",fields));}}
   Files.write(folder.resolve("network.raw"),lines);Files.writeString(folder.resolve("dynamic.dyr"),"1 'GENCLS' '1' 99999 0 /\n2 'GENCLS' '1' 99999 0 /\n3 'GENCLS' '1' 99999 0 /\n4 'GENCLS' '1' 99999 0 /\n");
   var context=new PSSEMultiFileLoader().loadDStab(folder.resolve("network.raw").toString(),folder.resolve("dynamic.dyr").toString());var net=context.getDStabilityNet();var algorithm=context.getDynSimuAlgorithm();

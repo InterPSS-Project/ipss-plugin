@@ -1,4 +1,5 @@
 package com.interpss.dstab.engine;
+import org.interpss.test.DynamicTestSettings;
 
 import java.lang.reflect.*;
 import java.nio.file.*;
@@ -108,8 +109,8 @@ class Chvdc2NativeStorePhysicalEngineTest {
     }
 
     @Test void actualImportedSourceColdPowerNativeStoreFaultPrivateRetryAndPublicReplay()throws Throwable{
-        String root=System.getProperty("interpss.cdc6t.fixture.root");assumeTrue(root!=null,"Original public RAW import is opt-in");org.interpss.IpssCorePlugin.init();
-        Path out=System.getProperty("interpss.chvStoreNetwork.evidence")==null?temporary:Path.of(System.getProperty("interpss.chvStoreNetwork.evidence"));Files.createDirectories(out);
+        String root=DynamicTestSettings.CONFIG.string("interpss.cdc6t.fixture.root");assumeTrue(root!=null,"Original public RAW import is opt-in");org.interpss.IpssCorePlugin.init();
+        Path out=DynamicTestSettings.CONFIG.string("interpss.chvStoreNetwork.evidence")==null?temporary:Path.of(DynamicTestSettings.CONFIG.string("interpss.chvStoreNetwork.evidence"));Files.createDirectories(out);
         var evidence=new LinkedHashMap<String,Object>();var trace=new ArrayList<Map<String,Double>>();evidence.put("trace",trace);Throwable failure=null;
         try{
             var source=ChvStoreNetworkFixture.load(out.resolve("sparse-input"),true);var other=ChvStoreNetworkFixture.load(out.resolve("dense-input"),true);var frozen=circuit(source);var e=engine(source,NetworkSolver.Backend.SPARSE);var dense=engine(other,NetworkSolver.Backend.DENSE);

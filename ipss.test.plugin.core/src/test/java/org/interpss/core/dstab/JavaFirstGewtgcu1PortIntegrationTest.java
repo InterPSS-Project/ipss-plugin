@@ -55,27 +55,24 @@ class JavaFirstGewtgcu1PortIntegrationTest {
         return assertInstanceOf(Gewtgcu1Converter.class,((DStabGen)context.getDStabilityNet().getDStabBus("Bus1").getContributeGen("1")).getDynamicGenDevice());
     }
     static Gewtgcu1Converter canonicalHost(String choice) throws Exception {
-        String prior=System.getProperty(DynModelSelector.PROPERTY);org.interpss.IpssCorePlugin.init();
-        try{if(choice==null)System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,choice);
+        org.interpss.IpssCorePlugin.init();try (var families = DynModelSelector.withFamilies(choice)) {
             return host(new PSSEMultiFileLoader().setAutoDiscoverCasePreparationFiles(false).loadDStab(ROOT.resolve("SMIB_v33_wt2g1.raw").toString(),ROOT.resolve("SMIB_v33_gewtgcu1_gewtecu1.dyr").toString()));
-        }finally{if(prior==null)System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,prior);}
+        }
     }
     Fixture loadText(String choice,String text) throws Exception {
-        String prior=System.getProperty(DynModelSelector.PROPERTY);org.interpss.IpssCorePlugin.init();
-        try {if(choice==null)System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,choice);
+        org.interpss.IpssCorePlugin.init();try (var families = DynModelSelector.withFamilies(choice)) {
             var file=Files.createTempFile(temporary,"ge-converter-",".dyr");Files.writeString(file,text);
             var loader=new PSSEMultiFileLoader().setAutoDiscoverCasePreparationFiles(false);
             var context=loader.loadDStab(ROOT.resolve("SMIB_v33_wt2g1.raw").toString(),file.toString());
             assertTrue(loader.getLastDynamicImportReport().isStrictlyComplete());return new Fixture(context,host(context));
-        }finally{if(prior==null)System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,prior);}
+        }
     }
     Fixture load(String choice,int profile,int full,int children,boolean electrical) throws Exception {return loadText(choice,records(profile,full,children,electrical));}
     void parse(Fixture f,String choice,String text) throws Exception {
-        String prior=System.getProperty(DynModelSelector.PROPERTY);
-        try{if(choice==null)System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,choice);
+        try (var families = DynModelSelector.withFamilies(choice)) {
             var file=Files.createTempFile(temporary,"ge-reparse-",".dyr");Files.writeString(file,text);
             var parser=new PSSEDStabDirectParser(new DStabNetworkBuilder(f.context.getDStabilityNet())).setStrictImport(true);parser.parseDynFile(file.toString());assertTrue(parser.getLastImportReport().isStrictlyComplete());
-        }finally{if(prior==null)System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,prior);}
+        }
     }
     static void initialize(Fixture f,int runtime,boolean fault) throws Exception {
         var a=f.context.getDynSimuAlgorithm();a.getAclfAlgorithm().getDataCheckConfig().setAllowGenWithoutMachine(true);assertTrue(a.getAclfAlgorithm().loadflow());
@@ -120,14 +117,13 @@ class JavaFirstGewtgcu1PortIntegrationTest {
         assertInstanceOf(Gewtecu1Model.class,m.getElectricalSource());assertTrue(m.getElectricalSource().getNamedStates().isEmpty());
     }
     @Test void typedConverterAndLeafBuilderEntriesRemainNativeWhileSelectionIsEnabled() throws Exception {
-        var f=load("GEWTGCU1",0,0,31,true);String prior=System.getProperty(DynModelSelector.PROPERTY);
-        try{System.setProperty(DynModelSelector.PROPERTY,"ALL");var b=new DStabNetworkBuilder(f.context.getDStabilityNet());
+        var f=load("GEWTGCU1",0,0,31,true);try (var families = DynModelSelector.withFamilies("ALL")) {var b=new DStabNetworkBuilder(f.context.getDStabilityNet());
             var n=b.addGewtgcu1("Bus1","1",f.model.getData());assertInstanceOf(Gewtgcu1Model.class,n);
             assertInstanceOf(Gewtecu1Model.class,b.addGewtecu1("Bus1","1",f.model.getElectricalSource().getData()));
             assertInstanceOf(Gewt2mu1Model.class,b.addGewt2mu1("Bus1","1",f.model.getShaftModel().getData()));assertInstanceOf(Gewtaru1Model.class,b.addGewtaru1("Bus1","1",f.model.getAerodynamicSource().getData()));
             assertInstanceOf(Gewtgdu1Model.class,b.addGewtgdu1("Bus1","1",f.model.getWindSource().getData()));assertInstanceOf(Gewtptu1Model.class,b.addGewtptu1("Bus1","1",f.model.getPitchControl().getData()));
             assertInstanceOf(Reaxbu1Model.class,b.addReax3bu1("Bus1","1",f.model.getAuxiliarySource().getData()));assertSame(n,host(f.context));
-        }finally{if(prior==null)System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,prior);}
+        }
     }
     @Test void malformedWrapperCountsSelectorsRatesAndCurvesCannotReplaceOrCreateRows() throws Exception {
         var f=load("GEWTGCU1",0,0,0,false);var owner=(FamilyGewtgcu1Model)f.model;var base=tokens(converterRecord(0,0));var bad=new ArrayList<String>();
@@ -138,13 +134,12 @@ class JavaFirstGewtgcu1PortIntegrationTest {
         int rows=owner.getFamily().size();for(String record:bad){assertThrows(Exception.class,()->parse(f,"GEWTGCU1",record));assertSame(owner,host(f.context));assertEquals(rows,owner.getFamily().size());}
     }
     @Test void missingTargetsAndWrongChildHostsCannotCreateAnOrphanConverterOrLeaf() throws Exception {
-        var f=load(choice(63),0,0,31,true);var owner=(FamilyGewtgcu1Model)f.model;String prior=System.getProperty(DynModelSelector.PROPERTY);
-        try{System.setProperty(DynModelSelector.PROPERTY,choice(63));var b=new DStabNetworkBuilder(f.context.getDStabilityNet());int rows=owner.getFamily().size();
+        var f=load(choice(63),0,0,31,true);var owner=(FamilyGewtgcu1Model)f.model;try (var families = DynModelSelector.withFamilies(choice(63))) {var b=new DStabNetworkBuilder(f.context.getDStabilityNet());int rows=owner.getFamily().size();
             assertNull(b.addGewtgcu1Source("Bus999","1",f.model.getData()));assertNull(b.addGewtgcu1Source("Bus1","99",f.model.getData()));
             assertNull(b.addGewtecu1Source("Bus2","1",f.model.getElectricalSource().getData()));assertNull(b.addGewt2mu1Source("Bus2","1",f.model.getShaftModel().getData()));
             assertNull(b.addGewtaru1Source("Bus2","1",f.model.getAerodynamicSource().getData()));assertNull(b.addGewtgdu1Source("Bus2","1",f.model.getWindSource().getData()));assertNull(b.addGewtptu1Source("Bus2","1",f.model.getPitchControl().getData()));assertNull(b.addReax3bu1Source("Bus2","1",f.model.getAuxiliarySource().getData()));
             assertSame(owner,host(f.context));assertEquals(rows,owner.getFamily().size());
-        }finally{if(prior==null)System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,prior);}
+        }
     }
     @Test void unrelatedAndNearNamesKeepNativeConverterWhileAllUsesCanonicalSelection() throws Exception {
         for(String key:List.of("GEWTGCU","GEWTGCU1U","GEWTECU1","GEWTGDU1","GEWT2MU1","GEWTARU1","GEWTPTU1"))assertInstanceOf(Gewtgcu1Model.class,load(key,0,0,31,true).model);

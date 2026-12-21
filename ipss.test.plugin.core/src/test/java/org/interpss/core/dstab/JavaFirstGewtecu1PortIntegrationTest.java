@@ -55,24 +55,20 @@ class JavaFirstGewtecu1PortIntegrationTest {
                 .replace(section(original,"GEWTECU1"),electricalRecord(flags,profile,remote).stripTrailing());
     }
     Fixture load(String choice,int flags,int profile,int remote,int full) throws Exception {
-        org.interpss.IpssCorePlugin.init(); String prior=System.getProperty(DynModelSelector.PROPERTY);
-        try {
-            if(choice==null) System.clearProperty(DynModelSelector.PROPERTY); else System.setProperty(DynModelSelector.PROPERTY,choice);
+        org.interpss.IpssCorePlugin.init(); try (var families = DynModelSelector.withFamilies(choice)) {
             var file=Files.createTempFile(temporary,"gewtecu1-",".dyr"); Files.writeString(file,records(flags,profile,remote,full));
             var context=new PSSEMultiFileLoader().setAutoDiscoverCasePreparationFiles(false)
                     .loadDStab(ROOT.resolve("SMIB_v33_wt2g1.raw").toString(),file.toString());
             var host=assertInstanceOf(Gewtgcu1Model.class,((DStabGen)context.getDStabilityNet().getBus("Bus1").getContributeGen("1")).getDynamicGenDevice());
             return new Fixture(context,host);
-        } finally { if(prior==null) System.clearProperty(DynModelSelector.PROPERTY); else System.setProperty(DynModelSelector.PROPERTY,prior); }
+        }
     }
     void parse(Fixture f,String text,boolean selected) throws Exception {
-        String prior=System.getProperty(DynModelSelector.PROPERTY);
-        try {
-            if(selected) System.setProperty(DynModelSelector.PROPERTY,"GEWTECU1"); else System.clearProperty(DynModelSelector.PROPERTY);
+        try (var families = DynModelSelector.withFamilies(selected ? "GEWTECU1" : "")) {
             var file=Files.createTempFile(temporary,"ge-electrical-reparse-",".dyr"); Files.writeString(file,text);
             var parser=new PSSEDStabDirectParser(new DStabNetworkBuilder(f.context.getDStabilityNet())).setStrictImport(true);
             parser.parseDynFile(file.toString()); assertTrue(parser.getLastImportReport().isStrictlyComplete());
-        } finally { if(prior==null) System.clearProperty(DynModelSelector.PROPERTY); else System.setProperty(DynModelSelector.PROPERTY,prior); }
+        }
     }
     static DynModelSelector select(String key) { return DynModelSelector.legacy().use(key,DynModelSelector.Implementation.FAMILY); }
     static void stack(Fixture f,int selected,int missing) {
@@ -156,11 +152,10 @@ class JavaFirstGewtecu1PortIntegrationTest {
         assertTrue(f.getNamedStates().isEmpty()); assertThrows(UnsupportedOperationException.class,b.model::getElectricalController);
     }
     @Test void typedBuilderRemainsNativeEvenWhileImporterSelectionIsEnabled() throws Exception {
-        var f=load("GEWTECU1",2,0,0,0); var d=f.model.getElectricalSource().getData(); String prior=System.getProperty(DynModelSelector.PROPERTY);
-        try { System.setProperty(DynModelSelector.PROPERTY,"GEWTECU1");
+        var f=load("GEWTECU1",2,0,0,0); var d=f.model.getElectricalSource().getData(); try (var families = DynModelSelector.withFamilies("GEWTECU1")) {
             var n=new DStabNetworkBuilder(f.context.getDStabilityNet()).addGewtecu1("Bus1","1",d);
             assertInstanceOf(Gewtecu1Model.class,n); assertSame(n,f.model.getElectricalController());
-        } finally { if(prior==null) System.clearProperty(DynModelSelector.PROPERTY); else System.setProperty(DynModelSelector.PROPERTY,prior); }
+        }
     }
     @Test void malformedWrapperCardinalityFlagsTimesAndLimitsCannotReplaceOrAddRows() throws Exception {
         var f=load("GEWTECU1",2,0,0,0); var owner=(FamilyGewtecu1)f.model.getElectricalSource(); var base=tokens(electricalRecord(2,0,0));
@@ -176,11 +171,10 @@ class JavaFirstGewtecu1PortIntegrationTest {
     }
     @Test void missingGeneratorAndWrongHostCannotCreateOrReplaceARow() throws Exception {
         var f=load("GEWTECU1",2,0,0,0); var owner=(FamilyGewtecu1)f.model.getElectricalSource(); int count=owner.getFamily().size();
-        String prior=System.getProperty(DynModelSelector.PROPERTY);
-        try { System.setProperty(DynModelSelector.PROPERTY,"GEWTECU1"); var builder=new DStabNetworkBuilder(f.context.getDStabilityNet());
+        try (var families = DynModelSelector.withFamilies("GEWTECU1")) { var builder=new DStabNetworkBuilder(f.context.getDStabilityNet());
             assertNull(builder.addGewtecu1Source("Bus999","1",owner.getData())); assertNull(builder.addGewtecu1Source("Bus1","99",owner.getData()));
             assertNull(builder.addGewtecu1Source("Bus2","1",owner.getData())); assertSame(owner,f.model.getElectricalSource()); assertEquals(count,owner.getFamily().size());
-        } finally { if(prior==null) System.clearProperty(DynModelSelector.PROPERTY); else System.setProperty(DynModelSelector.PROPERTY,prior); }
+        }
     }
     @Test void unrelatedAndNearNameSelectionsKeepNativeImportWhileAllUsesCanonicalSelection() throws Exception {
         for(String key:List.of("GEWTGDU1","GEWT2MU1","GEWTARU1","GEWTPTU1","GEWTECU1U","GEWTECU"))

@@ -29,9 +29,7 @@ class JavaFirstWtdta1PortIntegrationTest extends org.interpss.CorePluginTestSetu
         records=records.replace(old,replacement);
         Path raw=Files.createTempFile(temporary,"wtdta-",".raw");Files.writeString(raw,p.network());
         Path dyr=Files.createTempFile(temporary,"wtdta-",".dyr");Files.writeString(dyr,records);
-        String prior=System.getProperty(DynModelSelector.PROPERTY);
-        try {
-            System.setProperty(DynModelSelector.PROPERTY,upstream+(selected?",WTDTA1":""));
+        try (var families = DynModelSelector.withFamilies(upstream+(selected?",WTDTA1":""))) {
             var c=new PSSEMultiFileLoader().loadDStab(raw.toString());var net=c.getDStabilityNet();
             net.setBypassDataCheck(true);net.setAllowGenWithoutMach(true);
             ((DStabGen)net.getBus("Bus1").getContributeGen("1")).setMvaBase(base);
@@ -45,7 +43,7 @@ class JavaFirstWtdta1PortIntegrationTest extends org.interpss.CorePluginTestSetu
                 assertTrue(result.isStrictlyComplete());assertEquals(1,result.count(PowerWorldDydWtgtAImporter.Status.ATTACHED));
             }
             return c;
-        } finally {if(prior==null)System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,prior);}
+        }
     }
     static WindControlStack stack(com.interpss.simu.SimuContext c) {return JavaFirstWtara1PortIntegrationTest.stack(c);}
     static void bits(double expected,double actual) {JavaFirstWtara1PortIntegrationTest.bits(expected,actual);}
@@ -104,9 +102,7 @@ class JavaFirstWtdta1PortIntegrationTest extends org.interpss.CorePluginTestSetu
     @Test void explicitConstructionAndDuplicateMissingTargetGuardsKeepTheirContracts() throws Exception {
         var p=WtaraNativeReference.profiles().getFirst();
         var c=load(p,"",false,false,false,true,100);var builder=new DStabNetworkBuilder(c.getDStabilityNet());
-        var data=new Wtdta1Data(5,.1,.8,1.5,.2);String prior=System.getProperty(DynModelSelector.PROPERTY);
-        try {
-            System.setProperty(DynModelSelector.PROPERTY,"WTDTA1");
+        var data=new Wtdta1Data(5,.1,.8,1.5,.2);try (var families = DynModelSelector.withFamilies("WTDTA1")) {
             var retained=builder.addWtdta1("Bus1","1",data);assertEquals(Wtdta1Model.class,retained.getClass());
             assertNull(builder.addWtdta1Source("Bus1","1",data));
             assertFalse(FamilyRegistry.of(c.getDStabilityNet()).families().containsKey("WTDTA1"));
@@ -119,6 +115,6 @@ class JavaFirstWtdta1PortIntegrationTest extends org.interpss.CorePluginTestSetu
             var second=load(p,"",false,false,false,true,100);var other=new DStabNetworkBuilder(second.getDStabilityNet());
             var explicit=other.addWtgtA("Bus1","1",new WtgtAData(4,1,.2,3.6,100,.92));
             assertEquals(Wtdta1Model.class,explicit.getClass());assertFalse(explicit.isNativeRecordConvention());
-        } finally {if(prior==null)System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,prior);}
+        }
     }
 }

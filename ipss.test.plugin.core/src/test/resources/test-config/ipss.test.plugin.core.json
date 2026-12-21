@@ -1,4 +1,16 @@
 {
+  "DynamicTestSettings": {
+    "interpss.cdc6t.fixture.root": null,
+    "interpss.chvStoreNetwork.evidence": null,
+    "interpss.ieee39FullModelPort.evidence": null,
+    "interpss.ieee39OnlyGenPort.evidence": null,
+    "interpss.ieee9Physical.evidence": null,
+    "interpss.ieee9Port.evidence": null,
+    "interpss.ieee9Port.inputs": null,
+    "interpss.ieee9QContract.evidence": null,
+    "interpss.ieee9QContract.inputs": null,
+    "ipss.qualification.expectedCoreSha": null
+  },
   "Wt3p1SignedRateCompatibilityTest": {
     "legacy.ge.reference": null,
     "legacy.ge.state.reference": null

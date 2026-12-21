@@ -27,11 +27,9 @@ class JavaFirstPlntbu1PortIntegrationTest {
     @TempDir Path temporary;
     JavaFirstReaxbu1PortIntegrationTest helper() { var h=new JavaFirstReaxbu1PortIntegrationTest();h.temporary=temporary;return h; }
     void parse(Fixture f,String record,boolean selected)throws Exception {
-        String before=System.getProperty(DynModelSelector.PROPERTY);
-        try {
-            if(selected)System.setProperty(DynModelSelector.PROPERTY,"PLNTBU1");else System.clearProperty(DynModelSelector.PROPERTY);
+        try (var families = DynModelSelector.withFamilies(selected ? "PLNTBU1" : "")) {
             helper().parse(f,record);
-        } finally {if(before==null)System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,before);}
+        }
     }
     Fixture load(String kind,boolean selectedPlant,boolean selectedAux,int solver,boolean fault,boolean plantFirst,boolean latePlant,
             String record,boolean children)throws Exception {
@@ -155,9 +153,7 @@ class JavaFirstPlntbu1PortIntegrationTest {
     @Test void typedNativeBuilderEntryAndNativeReimportKeepTheirExistingReplacementAndOccupiedPortRules()throws Exception {
         var f=load("GE",true,true,0,false,true,false,AUX,false);var plant=f.auxiliary().getPlantSource();
         parse(f,AUX,true);assertInstanceOf(Reaxbu1Model.class,f.auxiliary());assertSame(plant,f.auxiliary().getPlantSource());
-        String before=System.getProperty(DynModelSelector.PROPERTY);
-        try {System.setProperty(DynModelSelector.PROPERTY,"PLNTBU1");var nativePlant=new DStabNetworkBuilder(f.context().getDStabilityNet()).addPlntbu1("Bus1",plant.getData());assertInstanceOf(Plntbu1Model.class,nativePlant);assertSame(nativePlant,f.auxiliary().getPlantSource());}
-        finally {if(before==null)System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,before);}
+        try (var families = DynModelSelector.withFamilies("PLNTBU1")) {var nativePlant=new DStabNetworkBuilder(f.context().getDStabilityNet()).addPlntbu1("Bus1",plant.getData());assertInstanceOf(Plntbu1Model.class,nativePlant);assertSame(nativePlant,f.auxiliary().getPlantSource());}
         for(String kind:KINDS)if(!kind.equals("GE")) {
             var g=load(kind,true,true,0,false,true,false,AUX,false);var owner=g.auxiliary();var source=owner.getPlantSource();
             assertThrows(Exception.class,()->parse(g,AUX,true));assertSame(owner,g.auxiliary());assertSame(source,owner.getPlantSource());

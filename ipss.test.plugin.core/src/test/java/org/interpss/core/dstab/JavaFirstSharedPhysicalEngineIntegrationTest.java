@@ -1,4 +1,5 @@
 package org.interpss.core.dstab;
+import org.interpss.test.DynamicTestSettings;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -256,7 +257,7 @@ class JavaFirstSharedPhysicalEngineIntegrationTest {
         for(Class<?> type:List.of(Gentpj1EngineEquations.class,IeeeVcGenrouEngineEquations.class,Hyg3EngineEquations.class,Pss2aEquations.class,PhysicalMachinePorts.class,MachineSignalBinding.class,PowerDifferenceEquations.class))
             assertEquals(origin,type.getProtectionDomain().getCodeSource().getLocation(),type.getName());
         Path artifact=Path.of(origin.toURI());assertTrue(Files.isRegularFile(artifact));assertTrue(artifact.getFileName().toString().endsWith(".jar"));
-        String expected=System.getProperty("ipss.qualification.expectedCoreSha");
+        String expected=DynamicTestSettings.CONFIG.string("ipss.qualification.expectedCoreSha");
         if(expected!=null)assertEquals(expected,HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(artifact))));
         System.out.println("SHARED_PHYSICAL_CORE_RUNTIME "+artifact.getFileName());
     }

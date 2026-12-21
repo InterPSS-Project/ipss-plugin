@@ -26,14 +26,12 @@ class JavaFirstWtgwgoaPortIntegrationTest extends org.interpss.CorePluginTestSet
         if(!omitOption)records=selected?option+records:records+"\n"+option;
         Path raw=Files.createTempFile(temporary,"wtgwgoa-",".raw");Files.writeString(raw,WttqaNativeReference.network());
         Path dyr=Files.createTempFile(temporary,"wtgwgoa-",".dyr");Files.writeString(dyr,records);
-        String prior=System.getProperty(DynModelSelector.PROPERTY);
-        try {
-            System.setProperty(DynModelSelector.PROPERTY,selected?"WTGWGOA":"");
+        try (var families = DynModelSelector.withFamilies(selected?"WTGWGOA":"")) {
             var c=new PSSEMultiFileLoader().loadDStab(raw.toString());var net=c.getDStabilityNet();
             net.setAllowGenWithoutMach(true);net.setBypassDataCheck(true);
             var parser=new PSSEDStabDirectParser(new DStabNetworkBuilder(net)).setStrictImport(true);parser.parseDynFile(dyr.toString());
             assertTrue(parser.getLastImportReport().isStrictlyComplete());assertEquals((noPlant?7:8)+(omitOption?0:1),parser.getLastImportReport().totalRecordCount());return c;
-        } finally {if(prior==null)System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,prior);}
+        }
     }
     static RenewableElectricalController control(com.interpss.simu.SimuContext c) {return ((Regca1Model)JavaFirstWtara1PortIntegrationTest.device(c)).getActiveElectricalController();}
     static WindControlStack stack(com.interpss.simu.SimuContext c) {return JavaFirstWtara1PortIntegrationTest.stack(c);}
@@ -73,14 +71,12 @@ class JavaFirstWtgwgoaPortIntegrationTest extends org.interpss.CorePluginTestSet
     @Test void duplicatesAndExplicitBuilderRejectOrRetainBeforeAllocation() throws Exception {
         var c=load(false,false,false,true);var builder=new DStabNetworkBuilder(c.getDStabilityNet());
         var data=new WtgwgoaData(.99,.08,.4,.16,.2,.1,.005,.02);
-        String prior=System.getProperty(DynModelSelector.PROPERTY);
-        try {
-            System.setProperty(DynModelSelector.PROPERTY,"WTGWGOA");
+        try (var families = DynModelSelector.withFamilies("WTGWGOA")) {
             var explicit=builder.addWtgwgoa("Bus1","1",data);assertEquals(WtgwgoaModel.class,explicit.getClass());assertSame(explicit,control(c).getWeakGridController());
             assertNull(builder.addWtgwgoaSource("Bus1","1",data));assertFalse(FamilyRegistry.of(c.getDStabilityNet()).families().containsKey("WTGWGOA"));
             var selected=load(true,false,false,false);var owner=assertInstanceOf(FamilyWtgwgoa.class,control(selected).getWeakGridController());
             var next=new DStabNetworkBuilder(selected.getDStabilityNet());int rows=owner.getFamily().size();
             assertNull(next.addWtgwgoaSource("Bus1","1",data));assertNull(next.addWtgwgoaSource("Bus999","1",data));assertEquals(rows,owner.getFamily().size());
-        } finally {if(prior==null)System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,prior);}
+        }
     }
 }

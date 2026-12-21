@@ -18,10 +18,9 @@ class JavaFirstRepcgfmc1PortIntegrationTest extends org.interpss.CorePluginTestS
     com.interpss.simu.SimuContext load(boolean selected,boolean converterSelected,String profile,boolean bare)throws Exception{
         String input=Repcgfmc1NativeContractReference.profiles().stream().filter(p->p.name().equals(profile)).findFirst().orElseThrow().input();
         if(bare)input=input.lines().filter(line->!line.contains("'REPCGFMC1U'")).reduce("",(a,b)->a+b+"\n");
-        Path file=Files.createTempFile(temporary,"repcgfmc-",".dyr");Files.writeString(file,input);String previous=System.getProperty(DynModelSelector.PROPERTY);
-        try{System.setProperty(DynModelSelector.PROPERTY,(converterSelected?"REGFMC1U,":"")+(selected?"REPCGFMC1U":""));
+        Path file=Files.createTempFile(temporary,"repcgfmc-",".dyr");Files.writeString(file,input);try (var families = DynModelSelector.withFamilies((converterSelected?"REGFMC1U,":"")+(selected?"REPCGFMC1U":""))) {
             var c=new PSSEMultiFileLoader().loadDStab("testData/adpter/psse/v33/renewable/regfma1_native.raw",file.toString());c.getDStabilityNet().setAllowGenWithoutMach(true);c.getDStabilityNet().setBypassDataCheck(true);return c;
-        }finally{if(previous==null)System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,previous);}
+        }
     }
     static void same(com.interpss.simu.SimuContext a,com.interpss.simu.SimuContext b){
         JavaFirstRegfmc1PortIntegrationTest.same(a,b);var n=converter(a);var f=converter(b);var np=n.getPlantController();var fp=f.getPlantController();
@@ -43,11 +42,10 @@ class JavaFirstRepcgfmc1PortIntegrationTest extends org.interpss.CorePluginTestS
         }assertEquals(21624,endpoints);
     }
     @Test void builderAdmissionAndExactSelectorKeepRowsAndAttachmentDeferred()throws Exception{
-        var c=load(true,false,"branch-flat",true);var owner=converter(c);var builder=new DStabNetworkBuilder(c.getDStabilityNet());var d=Repcgfmc1NativeContractReference.profiles().getFirst().parameters();String previous=System.getProperty(DynModelSelector.PROPERTY);
-        try{System.setProperty(DynModelSelector.PROPERTY,"REPCGFMC1U");assertNull(builder.addRepcgfmc1("Bus999","1",d));owner.getParentGen().setStatus(false);assertNull(builder.addRepcgfmc1("Bus1","1",d));owner.getParentGen().setStatus(true);assertThrows(NullPointerException.class,()->builder.addRepcgfmc1("Bus1","1",null));assertNull(owner.getPlantController());
+        var c=load(true,false,"branch-flat",true);var owner=converter(c);var builder=new DStabNetworkBuilder(c.getDStabilityNet());var d=Repcgfmc1NativeContractReference.profiles().getFirst().parameters();try (var families = DynModelSelector.withFamilies("REPCGFMC1U")) {assertNull(builder.addRepcgfmc1("Bus999","1",d));owner.getParentGen().setStatus(false);assertNull(builder.addRepcgfmc1("Bus1","1",d));owner.getParentGen().setStatus(true);assertThrows(NullPointerException.class,()->builder.addRepcgfmc1("Bus1","1",null));assertNull(owner.getPlantController());
             var f=assertInstanceOf(FamilyRepcgfmc1.class,builder.addRepcgfmc1("Bus1","1",d));assertEquals(0,f.getFamily().size());assertSame(f,owner.getPlantController());assertNull(builder.addRepcgfmc1("Bus1","1",d));assertEquals(0,f.getFamily().size());
-            var fresh=load(true,false,"branch-flat",true);System.setProperty(DynModelSelector.PROPERTY,"REPCGFMC1");assertEquals(Repcgfmc1Model.class,new DStabNetworkBuilder(fresh.getDStabilityNet()).addRepcgfmc1("Bus1","1",d).getClass());
-        }finally{if(previous==null)System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,previous);}
+            var fresh=load(true,false,"branch-flat",true);families.select("REPCGFMC1");assertEquals(Repcgfmc1Model.class,new DStabNetworkBuilder(fresh.getDStabilityNet()).addRepcgfmc1("Bus1","1",d).getClass());
+        }
     }
     @Test void physicalReinitializationKeepsIndependentlyHeldOldPlantKernels()throws Exception{
         var a=load(false,false,"branch-flat",false);var b=load(true,true,"branch-flat",false);for(var c:new com.interpss.simu.SimuContext[]{a,b})JavaFirstWtara1PortIntegrationTest.initialize(c,.0005,0,false);

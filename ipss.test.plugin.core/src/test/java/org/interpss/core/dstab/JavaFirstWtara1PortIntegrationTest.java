@@ -30,17 +30,13 @@ class JavaFirstWtara1PortIntegrationTest extends org.interpss.CorePluginTestSetu
         if (alias) records = records.replace("WTARA1", "WTARAU1");
         assertTrue(records.contains(alias ? "WTARAU1" : "WTARA1"));
         Files.writeString(dyr, records);
-        String prior = System.getProperty(DynModelSelector.PROPERTY);
-        try {
-            System.setProperty(DynModelSelector.PROPERTY, selected);
+        try (var families = DynModelSelector.withFamilies(selected)) {
             var c = new PSSEMultiFileLoader().loadDStab(raw.toString());
             c.getDStabilityNet().setBypassDataCheck(true); c.getDStabilityNet().setAllowGenWithoutMach(true);
             var parser = new PSSEDStabDirectParser(new DStabNetworkBuilder(c.getDStabilityNet())).setStrictImport(true);
             parser.parseDynFile(dyr.toString()); assertTrue(parser.getLastImportReport().isStrictlyComplete());
             assertEquals(7, parser.getLastImportReport().totalRecordCount());
             return c;
-        } finally {
-            if (prior == null) System.clearProperty(DynModelSelector.PROPERTY); else System.setProperty(DynModelSelector.PROPERTY, prior);
         }
     }
     static Object device(com.interpss.simu.SimuContext c) {
@@ -106,16 +102,14 @@ class JavaFirstWtara1PortIntegrationTest extends org.interpss.CorePluginTestSetu
         var y = assertInstanceOf(FamilyWtara1.class, stack(b).getAerodynamics());
         assertNotSame(x.getFamily(), y.getFamily()); assertEquals(1, x.getFamily().size());
         var builder = new DStabNetworkBuilder(a.getDStabilityNet());
-        String prior = System.getProperty(DynModelSelector.PROPERTY);
-        try {
-            System.setProperty(DynModelSelector.PROPERTY, "WTARA1");
+        try (var families = DynModelSelector.withFamilies("WTARA1")) {
             var nativeModel = builder.addWtara1("Bus1", "1", p.data());
             assertEquals(Wtara1Model.class, nativeModel.getClass()); assertSame(nativeModel, stack(a).getAerodynamics());
             var selected = assertInstanceOf(FamilyWtara1.class, builder.addWtara1Source("Bus1", "1", p.data()));
             assertSame(selected, stack(a).getAerodynamics()); assertSame(x.getFamily(), selected.getFamily());
             assertEquals(2, x.getFamily().size());
             assertNull(builder.addWtara1Source("Bus999", "1", p.data())); assertEquals(2, x.getFamily().size());
-        } finally { if (prior == null) System.clearProperty(DynModelSelector.PROPERTY); else System.setProperty(DynModelSelector.PROPERTY, prior); }
+        }
     }
 
     @Test void allRetainedAlgebraicReferenceRowsKeepTheirOriginalChannelBounds() throws Exception {

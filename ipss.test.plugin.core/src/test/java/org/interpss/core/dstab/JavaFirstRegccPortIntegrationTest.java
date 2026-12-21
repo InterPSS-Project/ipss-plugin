@@ -21,12 +21,10 @@ class JavaFirstRegccPortIntegrationTest extends org.interpss.CorePluginTestSetup
     @TempDir Path temporary;
     static final Path BASE=Path.of("testData/adpter/psse/v33/renewable");
     com.interpss.simu.SimuContext load(boolean selected,String raw,String records)throws Exception{
-        var rf=Files.createTempFile(temporary,"regcc-",".raw");var df=Files.createTempFile(temporary,"regcc-",".dyr");Files.writeString(rf,raw);Files.writeString(df,records);String previous=System.getProperty(DynModelSelector.PROPERTY);
-        try{
-            System.setProperty(DynModelSelector.PROPERTY,selected?"REGCC,REECD1,REPCA1,WTGIBFFRA":"");
+        var rf=Files.createTempFile(temporary,"regcc-",".raw");var df=Files.createTempFile(temporary,"regcc-",".dyr");Files.writeString(rf,raw);Files.writeString(df,records);try (var families = DynModelSelector.withFamilies(selected?"REGCC,REECD1,REPCA1,WTGIBFFRA":"")) {
             var c=new PSSEMultiFileLoader().loadDStab(rf.toString());c.getDStabilityNet().setAllowGenWithoutMach(true);c.getDStabilityNet().setBypassDataCheck(true);
             var parser=new PSSEDStabDirectParser(new DStabNetworkBuilder(c.getDStabilityNet())).setStrictImport(true);parser.parseDynFile(df.toString());assertTrue(parser.getLastImportReport().isStrictlyComplete());return c;
-        }finally{if(previous==null)System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,previous);}
+        }
     }
     static RegccModel converter(com.interpss.simu.SimuContext c){return (RegccModel)((DStabGen)c.getDStabilityNet().getBus("Bus1").getContributeGen("1")).getDynamicGenDevice();}
     static void bits(double a,double b){JavaFirstWtara1PortIntegrationTest.bits(a,b);}
@@ -70,9 +68,7 @@ class JavaFirstRegccPortIntegrationTest extends org.interpss.CorePluginTestSetup
         var p=RepcaNativeReference.profiles().getFirst();
         String records="1 'REGCC' 1 0 1 10 -10 .01 10 1.2 .01 .3 20 10 100 .4 -.35 .7 /\n";
         var c=load(true,p.network(),records);var f=assertInstanceOf(FamilyRegcc.class,converter(c));int count=f.getFamily().size();
-        String previous=System.getProperty(DynModelSelector.PROPERTY);
-        try{
-            System.setProperty(DynModelSelector.PROPERTY,"REGCC");var builder=new DStabNetworkBuilder(c.getDStabilityNet());
+        try (var families = DynModelSelector.withFamilies("REGCC")) {var builder=new DStabNetworkBuilder(c.getDStabilityNet());
             assertNull(builder.addRegcc("Bus999","1",null));assertNull(builder.addRegcc("Bus1","1",f.getData()));
             assertEquals(count,f.getFamily().size());assertSame(f,converter(c));
             var gen=f.getParentGen();gen.setDynamicGenDevice(null);Complex source=gen.getPosGenZ();gen.setPosGenZ(Complex.ZERO);
@@ -81,6 +77,6 @@ class JavaFirstRegccPortIntegrationTest extends org.interpss.CorePluginTestSetup
             assertThrows(IllegalArgumentException.class,()->builder.addRegcc("Bus1","1",f.getData()));assertEquals(count,f.getFamily().size());
             gen.setXfrZ(Complex.ZERO);
             assertThrows(IllegalArgumentException.class,()->builder.addRegcc("Bus1","1",null));assertEquals(count,f.getFamily().size());assertNull(gen.getDynamicGenDevice());
-        }finally{if(previous==null)System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,previous);}
+        }
     }
 }

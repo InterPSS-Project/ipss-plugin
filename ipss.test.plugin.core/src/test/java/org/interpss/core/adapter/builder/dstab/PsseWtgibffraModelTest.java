@@ -1,4 +1,5 @@
 package org.interpss.core.adapter.builder.dstab;
+import com.interpss.dstab.controller.equation.DynModelSelector;
 
 import static org.junit.jupiter.api.Assertions.*;
 import java.nio.file.*;
@@ -105,10 +106,9 @@ public class PsseWtgibffraModelTest extends CorePluginTestSetup {
     }
     /** Builder metadata must certify actual source roles before any numerical initialization. */
     @Test void typedBuilderCertifiesActualColdFrequencyRolesForNativeAndFamilySources(@TempDir Path directory) throws Exception {
-        String prior=System.getProperty(com.interpss.dstab.controller.equation.DynModelSelector.PROPERTY);
-        try {
+        try (var families = DynModelSelector.withFamilies("")) {
             for(boolean family:new boolean[]{false,true})for(int frequencyBus:new int[]{0,2,9999}) {
-                System.setProperty(com.interpss.dstab.controller.equation.DynModelSelector.PROPERTY,family?"REECD1,WTGIBFFRA":"");
+                families.select(family?"REECD1,WTGIBFFRA":"");
                 var builder=DStabBuilderTestFixture.createBuilder();var network=builder.getDStabNetwork();
                 new AclfNetworkBuilder(network).addBus("Bus2","Remote",2L,16500,1,0,null,null,null);
                 parse(builder,directory,host()+record(frequencyBus,constants()));
@@ -126,18 +126,14 @@ public class PsseWtgibffraModelTest extends CorePluginTestSetup {
                 network.getBus("Bus2").setStatus(false);assertSame(roles,controller.inertiaFrequencySource());
                 assertSame(frequencyBus==2?network.getDStabBus("Bus2"):null,roles.remote());
             }
-        } finally {
-            if(prior==null)System.clearProperty(com.interpss.dstab.controller.equation.DynModelSelector.PROPERTY);
-            else System.setProperty(com.interpss.dstab.controller.equation.DynModelSelector.PROPERTY,prior);
         }
     }
 
     /** Preserve the existing occupied-port check before a selected child row can be allocated. */
     @Test void duplicateTypedBuilderAttachmentRetainsSourceRolesAndSelectedRowCount(@TempDir Path directory) throws Exception {
-        String prior=System.getProperty(com.interpss.dstab.controller.equation.DynModelSelector.PROPERTY);
-        try {
+        try (var families = DynModelSelector.withFamilies("")) {
             for(boolean family:new boolean[]{false,true}) {
-                System.setProperty(com.interpss.dstab.controller.equation.DynModelSelector.PROPERTY,family?"REECD1,WTGIBFFRA":"");
+                families.select(family?"REECD1,WTGIBFFRA":"");
                 var builder=DStabBuilderTestFixture.createBuilder();parse(builder,directory,host()+record(0,constants()));
                 var controller=control(builder);var first=controller.getInertialResponseController();
                 var roles=controller.inertiaFrequencySource();assertNotNull(roles);
@@ -146,9 +142,6 @@ public class PsseWtgibffraModelTest extends CorePluginTestSetup {
                 assertSame(first,controller.getInertialResponseController());assertSame(roles,controller.inertiaFrequencySource());
                 if(first instanceof FamilyWtgibffra selected)assertEquals(rows,selected.getFamily().size());
             }
-        } finally {
-            if(prior==null)System.clearProperty(com.interpss.dstab.controller.equation.DynModelSelector.PROPERTY);
-            else System.setProperty(com.interpss.dstab.controller.equation.DynModelSelector.PROPERTY,prior);
         }
     }
 

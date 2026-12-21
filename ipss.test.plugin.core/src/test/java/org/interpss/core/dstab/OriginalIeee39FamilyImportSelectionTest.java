@@ -65,9 +65,7 @@ class OriginalIeee39FamilyImportSelectionTest {
         }
     }
     @Test void explicitDefaultPreservesAllOriginalNativeOwnersDespiteAmbientSelection()throws Exception {
-        String previous=System.getProperty(DynModelSelector.PROPERTY);
-        try{System.setProperty(DynModelSelector.PROPERTY,"ALL");roster(load(new PSSEMultiFileLoader(),true),false,true);}
-        finally{if(previous==null)System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,previous);}
+        try (var families = DynModelSelector.withFamilies("ALL")) {roster(load(new PSSEMultiFileLoader(),true),false,true);}
     }
     @Test void bothOriginalInputsCreateDistinctSelectedOwnersAndExactEnteredRecords()throws Exception {
         for(boolean full:new boolean[]{false,true}){

@@ -22,12 +22,10 @@ class JavaFirstRegfma1PortIntegrationTest extends org.interpss.CorePluginTestSet
         var reference=Regfma1NativeReferenceCheckpoints.get("flat11");
         String records="1 'REGFMA1' 1 1 1 "+String.join(" ",reference.constants().stream().map(Object::toString).toList())+" /\n3 'GENCLS' 1 9999999 0 /\n";
         if(plant)records+=RepcaNativeReference.profiles().getFirst().input().lines().filter(line->line.contains("'REPCA1'")).findFirst().orElseThrow()+"\n";
-        Path file=Files.createTempFile(temporary,"regfma-",".dyr");Files.writeString(file,records);String previous=System.getProperty(DynModelSelector.PROPERTY);
-        try{
-            System.setProperty(DynModelSelector.PROPERTY,selected?"REGFMA1,REPCA1":"");
+        Path file=Files.createTempFile(temporary,"regfma-",".dyr");Files.writeString(file,records);try (var families = DynModelSelector.withFamilies(selected?"REGFMA1,REPCA1":"")) {
             var c=new PSSEMultiFileLoader().loadDStab("testData/adpter/psse/v33/renewable/regfma1_native.raw",file.toString());
             c.getDStabilityNet().setAllowGenWithoutMach(true);c.getDStabilityNet().setBypassDataCheck(true);return c;
-        }finally{if(previous==null)System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,previous);}
+        }
     }
     static void bits(double a,double b){JavaFirstWtara1PortIntegrationTest.bits(a,b);}
     static void same(com.interpss.simu.SimuContext a,com.interpss.simu.SimuContext b){
@@ -56,11 +54,9 @@ class JavaFirstRegfma1PortIntegrationTest extends org.interpss.CorePluginTestSet
         }
     }
     @Test void originalReplacementAndMissingTargetAdmissionRemain()throws Exception{
-        var c=load(true,false);var f=assertInstanceOf(FamilyRegfma1.class,converter(c));int count=f.getFamily().size();String previous=System.getProperty(DynModelSelector.PROPERTY);
-        try{
-            System.setProperty(DynModelSelector.PROPERTY,"REGFMA1");var builder=new DStabNetworkBuilder(c.getDStabilityNet());
+        var c=load(true,false);var f=assertInstanceOf(FamilyRegfma1.class,converter(c));int count=f.getFamily().size();try (var families = DynModelSelector.withFamilies("REGFMA1")) {var builder=new DStabNetworkBuilder(c.getDStabilityNet());
             assertNull(builder.addRegfma1("Bus999","1",null));assertThrows(IllegalArgumentException.class,()->builder.addRegfma1("Bus1","1",null));assertEquals(count,f.getFamily().size());assertSame(f,converter(c));
             var replacement=assertInstanceOf(FamilyRegfma1.class,builder.addRegfma1("Bus1","1",f.getData()));assertSame(replacement,converter(c));assertEquals(count+1,f.getFamily().size());
-        }finally{if(previous==null)System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,previous);}
+        }
     }
 }

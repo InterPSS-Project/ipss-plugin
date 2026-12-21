@@ -21,12 +21,10 @@ class JavaFirstRepca1PortIntegrationTest extends org.interpss.CorePluginTestSetu
     static final Path BASE=Path.of("testData/adpter/psse/v33/renewable");
     com.interpss.simu.SimuContext load(boolean selected,String raw,String records) throws Exception {
         var rawFile=Files.createTempFile(temporary,"plant-",".raw");var dyrFile=Files.createTempFile(temporary,"plant-",".dyr");Files.writeString(rawFile,raw);Files.writeString(dyrFile,records);
-        String prior=System.getProperty(DynModelSelector.PROPERTY);
-        try {
-            System.setProperty(DynModelSelector.PROPERTY,selected?"REPCA1":"");var c=new PSSEMultiFileLoader().loadDStab(rawFile.toString());
+        try (var families = DynModelSelector.withFamilies(selected?"REPCA1":"")) {var c=new PSSEMultiFileLoader().loadDStab(rawFile.toString());
             c.getDStabilityNet().setAllowGenWithoutMach(true);c.getDStabilityNet().setBypassDataCheck(true);
             var parser=new PSSEDStabDirectParser(new DStabNetworkBuilder(c.getDStabilityNet())).setStrictImport(true);parser.parseDynFile(dyrFile.toString());assertTrue(parser.getLastImportReport().isStrictlyComplete());return c;
-        } finally {if(prior==null)System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,prior);}
+        }
     }
     static Object device(com.interpss.simu.SimuContext c,String bus) {return ((DStabGen)c.getDStabilityNet().getBus(bus).getContributeGen("1")).getDynamicGenDevice();}
     static Repca1Model plant(com.interpss.simu.SimuContext c,String bus) {
@@ -84,9 +82,7 @@ class JavaFirstRepca1PortIntegrationTest extends org.interpss.CorePluginTestSetu
         }
     }
     @Test void selectedOccupiedAndInitializedHostRejectionPrecedesFamilyAllocation() throws Exception {
-        String prior=System.getProperty(DynModelSelector.PROPERTY);
-        try {
-            System.setProperty(DynModelSelector.PROPERTY,"REPCA1");
+        try (var families = DynModelSelector.withFamilies("REPCA1")) {
             var p=RepcaNativeReference.profiles().getFirst();String current=Files.readString(BASE.resolve("regca_reecd_paux_bus1062.dyr"));
             var context=load(false,p.network(),current);var electrical=(Reecd1Model)((Regca1Model)device(context,"Bus1")).getActiveElectricalController();
             var aux=new com.interpss.dstab.mach.model.Reaxbu1Model("REAXBU1",new com.interpss.dstab.mach.model.Reaxbu1Data(0,.02,1,1,2,-2,2,-2));electrical.setAuxiliaryController(aux);
@@ -98,7 +94,7 @@ class JavaFirstRepca1PortIntegrationTest extends org.interpss.CorePluginTestSetu
             var vsm=assertInstanceOf(Regfmb1Model.class,device(virtual,"Bus1"));assertTrue(vsm.initStates(vsm.getDStabBus()));
             assertThrows(IllegalStateException.class,()->new DStabNetworkBuilder(virtual.getDStabilityNet()).addRepca1Source("Bus1","1",p.data()));
             assertFalse(FamilyRegistry.of(virtual.getDStabilityNet()).families().containsKey("REPCA1"));assertNull(vsm.getPlantController());
-        } finally {if(prior==null)System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,prior);}
+        }
     }
 
 }

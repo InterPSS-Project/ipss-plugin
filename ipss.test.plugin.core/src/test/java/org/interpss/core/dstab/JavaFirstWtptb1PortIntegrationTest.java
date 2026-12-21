@@ -25,14 +25,12 @@ class JavaFirstWtptb1PortIntegrationTest extends org.interpss.CorePluginTestSetu
         if(!omitPitch)records=selected?pitch+records:records+"\n"+pitch;
         Path raw=Files.createTempFile(temporary,"wtptb-",".raw");Files.writeString(raw,WttqaNativeReference.network());
         Path dyr=Files.createTempFile(temporary,"wtptb-",".dyr");Files.writeString(dyr,records);
-        String prior=System.getProperty(DynModelSelector.PROPERTY);
-        try {
-            System.setProperty(DynModelSelector.PROPERTY,(mixed?"WTDTA1,WTARA1,WTTQA1":"")+(selected?",WTPTB1":""));
+        try (var families = DynModelSelector.withFamilies((mixed?"WTDTA1,WTARA1,WTTQA1":"")+(selected?",WTPTB1":""))) {
             var c=new PSSEMultiFileLoader().loadDStab(raw.toString());var net=c.getDStabilityNet();
             net.setAllowGenWithoutMach(true);net.setBypassDataCheck(true);
             var parser=new PSSEDStabDirectParser(new DStabNetworkBuilder(net)).setStrictImport(true);parser.parseDynFile(dyr.toString());
             assertTrue(parser.getLastImportReport().isStrictlyComplete());assertEquals(omitPitch?6:7,parser.getLastImportReport().totalRecordCount());return c;
-        } finally {if(prior==null)System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,prior);}
+        }
     }
     static WindControlStack stack(com.interpss.simu.SimuContext c) {return JavaFirstWtara1PortIntegrationTest.stack(c);}
     static void same(com.interpss.simu.SimuContext a,com.interpss.simu.SimuContext b) {
@@ -73,9 +71,7 @@ class JavaFirstWtptb1PortIntegrationTest extends org.interpss.CorePluginTestSetu
     @Test void prerequisitesDuplicatesAndExplicitBuilderRejectOrRetainBeforeAllocation() throws Exception {
         var c=load(false,false,false,true);var builder=new DStabNetworkBuilder(c.getDStabilityNet());
         var data=new Wtptb1Data(29,177,23.72,2.93,.25,.3,27,0,5,-5,5,-5,30,0);
-        String prior=System.getProperty(DynModelSelector.PROPERTY);
-        try {
-            System.setProperty(DynModelSelector.PROPERTY,"WTPTB1");
+        try (var families = DynModelSelector.withFamilies("WTPTB1")) {
             var missing=stack(c).getAerodynamics();stack(c).setAerodynamics(null);
             assertNull(builder.addWtptb1Source("Bus1","1",data));
             assertFalse(FamilyRegistry.of(c.getDStabilityNet()).families().containsKey("WTPTB1"));stack(c).setAerodynamics(missing);
@@ -84,6 +80,6 @@ class JavaFirstWtptb1PortIntegrationTest extends org.interpss.CorePluginTestSetu
             var selected=load(true,false,false,false);var owner=assertInstanceOf(FamilyWtptb1.class,stack(selected).getPitchControllerB());
             var next=new DStabNetworkBuilder(selected.getDStabilityNet());int rows=owner.getFamily().size();
             assertNull(next.addWtptb1Source("Bus1","1",data));assertNull(next.addWtptb1Source("Bus999","1",data));assertEquals(rows,owner.getFamily().size());
-        } finally {if(prior==null)System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,prior);}
+        }
     }
 }

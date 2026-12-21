@@ -1,4 +1,5 @@
 package org.interpss.core.dstab;
+import org.interpss.test.DynamicTestSettings;
 
 import com.interpss.dstab.engine.*;
 
@@ -128,7 +129,7 @@ public class OriginalIeee9PhysicalEngineLgTest {
     private static double rail(String c,OriginalIeee9PhysicalChannels a){if(c.endsWith(".ifd"))return a.ifdRail(c.substring(0,c.lastIndexOf('.')));if(c.endsWith(".angle")||c.endsWith(".absoluteAngle"))return .01;if(c.endsWith(".speed")||c.endsWith(".frequency"))return 1e-4;if(c.endsWith(".efd"))return .03;return 1e-3;}
     /** Optional private diagnostic export; default test runs create no files. */
     private static void save(String name,Object value)throws Exception {
-        String selected=System.getProperty("interpss.ieee9Physical.evidence");if(selected==null||selected.isBlank())return;
+        String selected=DynamicTestSettings.CONFIG.string("interpss.ieee9Physical.evidence");if(selected==null||selected.isBlank())return;
         Path root=Path.of(selected);Files.createDirectories(root);
         byte[] bytes=JSON.writerWithDefaultPrettyPrinter().writeValueAsBytes(value);
         if(bytes.length>16*1024*1024)throw new IllegalStateException("Bounded diagnostic export exhausted");

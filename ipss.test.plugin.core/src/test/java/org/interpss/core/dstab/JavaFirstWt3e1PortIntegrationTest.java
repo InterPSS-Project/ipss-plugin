@@ -30,15 +30,12 @@ class JavaFirstWt3e1PortIntegrationTest {
         return String.join(" ",f)+"\n";
     }
     void parse(com.interpss.simu.SimuContext c,String text,boolean selected)throws Exception {
-        String prior=System.getProperty(DynModelSelector.PROPERTY);try {
-            if(selected)System.setProperty(DynModelSelector.PROPERTY,"WT3E1");else System.clearProperty(DynModelSelector.PROPERTY);
+        try (var families = DynModelSelector.withFamilies(selected ? "WT3E1" : "")) {
             Path file=Files.createTempFile(temporary,"wt3e1-",".dyr");Files.writeString(file,text);var parser=new PSSEDStabDirectParser(new DStabNetworkBuilder(c.getDStabilityNet())).setStrictImport(true);parser.parseDynFile(file.toString());assertTrue(parser.getLastImportReport().isStrictlyComplete());
-        }finally{if(prior==null)System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,prior);}
+        }
     }
     com.interpss.simu.SimuContext load(boolean selected,int kind,int mode,boolean children,boolean selectedChildren)throws Exception {
-        org.interpss.IpssCorePlugin.init();String prior=System.getProperty(DynModelSelector.PROPERTY);com.interpss.simu.SimuContext c;
-        try{System.clearProperty(DynModelSelector.PROPERTY);c=new PSSEMultiFileLoader().loadDStab(ROOT.resolve("SMIB_v33_wt2g1.raw").toString(),ROOT.resolve(kind==2?"SMIB_v33_wt3g2.dyr":"SMIB_v33_wt3e1.dyr").toString());}
-        finally{if(prior==null)System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,prior);}
+        org.interpss.IpssCorePlugin.init();com.interpss.simu.SimuContext c;try (var families = DynModelSelector.withFamilies("")) {c=new PSSEMultiFileLoader().loadDStab(ROOT.resolve("SMIB_v33_wt2g1.raw").toString(),ROOT.resolve(kind==2?"SMIB_v33_wt3g2.dyr":"SMIB_v33_wt3e1.dyr").toString());}
         if(kind==1)JavaFirstWt3g1PortIntegrationTest.select(c);parse(c,electrical(mode),selected);
         if(children)parse(c,JavaFirstWt3g1PortIntegrationTest.SHAFT+JavaFirstWt3g1PortIntegrationTest.PITCH,selected);
         if(selectedChildren){var h=host(c);var old=h.getShaftModel();var selector=DynModelSelector.legacy().use("WT3T1",DynModelSelector.Implementation.FAMILY).use("WT3P1",DynModelSelector.Implementation.FAMILY);var shaft=Wt3t1Models.install(selector,c.getDStabilityNet(),h,old.getData());shaft.setPitchSources(Wt3p1Models.create(selector,c.getDStabilityNet(),old.getPitchControl().getData()),h.getElectricalSource());}
@@ -60,7 +57,7 @@ class JavaFirstWt3e1PortIntegrationTest {
     }
     @Test void exactRecordSelectsCanonicalSourceAndTypedBuilderRemainsNative()throws Exception {
         var a=load(false,0,-1,true,false);var b=load(true,0,-1,true,false);var source=assertInstanceOf(FamilyWt3e1.class,host(b).getElectricalSource());assertEquals(host(a).getElectricalSource().getData(),source.getData());assertEquals(37,org.interpss.fadapter.psse.dyr.DynamicModelCatalog.find("WT3E1").orElseThrow().parameterCount());assertSame(source,host(b).getShaftModel().getElectricalSource());assertThrows(UnsupportedOperationException.class,()->host(b).getElectricalController());
-        String prior=System.getProperty(DynModelSelector.PROPERTY);try{System.setProperty(DynModelSelector.PROPERTY,"WT3E1");var nativeOwner=new DStabNetworkBuilder(b.getDStabilityNet()).addWt3e1("Bus1","1",source.getData());assertInstanceOf(Wt3e1Model.class,nativeOwner);assertSame(nativeOwner,host(b).getElectricalController());}finally{if(prior==null)System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,prior);}
+        try (var families = DynModelSelector.withFamilies("WT3E1")) {var nativeOwner=new DStabNetworkBuilder(b.getDStabilityNet()).addWt3e1("Bus1","1",source.getData());assertInstanceOf(Wt3e1Model.class,nativeOwner);assertSame(nativeOwner,host(b).getElectricalController());}
     }
     @Test void strictShortAndLongRecordsPreserveTheExistingSelectedRow()throws Exception {
         var c=load(true,0,-1,false,false);var e=(FamilyWt3e1)host(c).getElectricalSource();int rows=e.getFamily().size();String original=electrical(-1);

@@ -22,9 +22,7 @@ class JavaFirstIeelPortIntegrationTest extends CorePluginTestSetup {
     @TempDir Path temp;
     interface Work<T>{T run() throws Exception;}
     static <T>T choice(String value,Work<T> work) throws Exception {
-        String old=System.getProperty(DynModelSelector.PROPERTY);
-        try{if(value==null)System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,value);return work.run();}
-        finally{if(old==null)System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,old);}
+        try (var families = DynModelSelector.withFamilies(value)) {return work.run();}
     }
     Path file(String text) throws Exception {var p=Files.createTempFile(temp,"ieel-",".dyr");Files.writeString(p,text);return p;}
     static DStabNetworkBuilder topology() throws Exception {

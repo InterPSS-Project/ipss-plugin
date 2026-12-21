@@ -23,14 +23,12 @@ class JavaFirstWtgibffraPortIntegrationTest extends org.interpss.CorePluginTestS
         String option="1 'WTGIBFFRA' 1 "+frequencyBus+" "+String.join(" ",java.util.Arrays.stream(constants).mapToObj(Double::toString).toList())+" /\n";
         if(weak)records+="\n1 'WTGWGOA' 1 .99 .08 .4 .16 .2 .1 .005 .02 /\n";
         if(!omit)records=selected?option+records:records+"\n"+option;
-        var file=Files.createTempFile(temporary,"inertia-",".dyr");Files.writeString(file,records);String prior=System.getProperty(DynModelSelector.PROPERTY);
-        try {
-            System.setProperty(DynModelSelector.PROPERTY,selected?"WTGIBFFRA":"");
+        var file=Files.createTempFile(temporary,"inertia-",".dyr");Files.writeString(file,records);try (var families = DynModelSelector.withFamilies(selected?"WTGIBFFRA":"")) {
             var c=new PSSEMultiFileLoader().loadDStab(BASE.resolve("regca_reeca_repca_bus1062.raw").toString());
             c.getDStabilityNet().setAllowGenWithoutMach(true);c.getDStabilityNet().setBypassDataCheck(true);
             var parser=new PSSEDStabDirectParser(new DStabNetworkBuilder(c.getDStabilityNet())).setStrictImport(true);parser.parseDynFile(file.toString());
             assertTrue(parser.getLastImportReport().isStrictlyComplete());assertEquals(3+(omit?0:1)+(weak?1:0),parser.getLastImportReport().totalRecordCount());return c;
-        } finally {if(prior==null)System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,prior);}
+        }
     }
     static RenewableConverterHost host(com.interpss.simu.SimuContext c) {return (RenewableConverterHost)((com.interpss.dstab.DStabGen)c.getDStabilityNet().getBus("Bus1").getContributeGen("1")).getDynamicGenDevice();}
     static Reecd1Model control(com.interpss.simu.SimuContext c) {
@@ -70,14 +68,12 @@ class JavaFirstWtgibffraPortIntegrationTest extends org.interpss.CorePluginTestS
         for(boolean regcb:new boolean[]{false,true}) {
             var selected=load(true,3,false,false,regcb);assertEquals(regcb?Regcb1Model.class:Regca1Model.class,host(selected).getClass());
             var f=assertInstanceOf(FamilyWtgibffra.class,control(selected).getInertialResponseController());int rows=f.getFamily().size();
-            var builder=new DStabNetworkBuilder(selected.getDStabilityNet());String prior=System.getProperty(DynModelSelector.PROPERTY);
-            try {
-                System.setProperty(DynModelSelector.PROPERTY,"WTGIBFFRA");assertNull(builder.addWtgibffraSource("Bus1","1",data));assertNull(builder.addWtgibffraSource("Bus999","1",data));assertEquals(rows,f.getFamily().size());
+            var builder=new DStabNetworkBuilder(selected.getDStabilityNet());try (var families = DynModelSelector.withFamilies("WTGIBFFRA")) {assertNull(builder.addWtgibffraSource("Bus1","1",data));assertNull(builder.addWtgibffraSource("Bus999","1",data));assertEquals(rows,f.getFamily().size());
                 var absent=load(false,3,false,true,regcb);control(absent).initialize(.24,0,1);
                 assertThrows(IllegalStateException.class,()->new DStabNetworkBuilder(absent.getDStabilityNet()).addWtgibffraSource("Bus1","1",data));
                 assertFalse(FamilyRegistry.of(absent.getDStabilityNet()).families().containsKey("WTGIBFFRA"));
                 var explicit=load(false,3,false,true,regcb);var retained=new DStabNetworkBuilder(explicit.getDStabilityNet()).addWtgibffra("Bus1","1",data);assertEquals(WtgibffraModel.class,retained.getClass());
-            } finally {if(prior==null)System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,prior);}
+            }
         }
     }
 }

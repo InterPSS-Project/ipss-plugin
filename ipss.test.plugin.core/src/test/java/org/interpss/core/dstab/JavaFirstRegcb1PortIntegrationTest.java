@@ -21,12 +21,10 @@ class JavaFirstRegcb1PortIntegrationTest extends org.interpss.CorePluginTestSetu
     @TempDir Path temporary;
     static final Path BASE=Path.of("testData/adpter/psse/v33/renewable");
     com.interpss.simu.SimuContext load(boolean selected,String raw,String records)throws Exception{
-        var rf=Files.createTempFile(temporary,"regcb-",".raw");var df=Files.createTempFile(temporary,"regcb-",".dyr");Files.writeString(rf,raw);Files.writeString(df,records);String previous=System.getProperty(DynModelSelector.PROPERTY);
-        try{
-            System.setProperty(DynModelSelector.PROPERTY,selected?"REGCB1,REECD1,REPCA1,WTGIBFFRA":"");
+        var rf=Files.createTempFile(temporary,"regcb-",".raw");var df=Files.createTempFile(temporary,"regcb-",".dyr");Files.writeString(rf,raw);Files.writeString(df,records);try (var families = DynModelSelector.withFamilies(selected?"REGCB1,REECD1,REPCA1,WTGIBFFRA":"")) {
             var c=new PSSEMultiFileLoader().loadDStab(rf.toString());c.getDStabilityNet().setAllowGenWithoutMach(true);c.getDStabilityNet().setBypassDataCheck(true);
             var parser=new PSSEDStabDirectParser(new DStabNetworkBuilder(c.getDStabilityNet())).setStrictImport(true);parser.parseDynFile(df.toString());assertTrue(parser.getLastImportReport().isStrictlyComplete());return c;
-        }finally{if(previous==null)System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,previous);}
+        }
     }
     static Regcb1Model converter(com.interpss.simu.SimuContext c){return (Regcb1Model)((DStabGen)c.getDStabilityNet().getBus("Bus1").getContributeGen("1")).getDynamicGenDevice();}
     static void bits(double a,double b){JavaFirstWtara1PortIntegrationTest.bits(a,b);}
@@ -71,9 +69,8 @@ class JavaFirstRegcb1PortIntegrationTest extends org.interpss.CorePluginTestSetu
     }
     @Test void sourceFactoryMissingDataAndOriginalReplacementPolicyPreserveRowAdmission()throws Exception{
         var p=RepcaNativeReference.profiles().getFirst();String records=Files.readString(BASE.resolve("regca_reecd_paux_bus1062.dyr")).lines().map(line->line.contains("'REGCA1'")?"1 'REGCB1' 1 0 1 .02 .01 10 -10 10 .01 1.2 /":line).reduce("",(a,b)->a+b+"\n");
-        var c=load(true,p.network(),records);var f=assertInstanceOf(FamilyRegcb1.class,converter(c));int count=f.getFamily().size();String previous=System.getProperty(DynModelSelector.PROPERTY);
-        try{System.setProperty(DynModelSelector.PROPERTY,"REGCB1");var builder=new DStabNetworkBuilder(c.getDStabilityNet());assertNull(builder.addRegcb1("Bus999","1",null));assertThrows(IllegalArgumentException.class,()->builder.addRegcb1("Bus1","1",null));assertEquals(count,f.getFamily().size());assertSame(f,converter(c));
+        var c=load(true,p.network(),records);var f=assertInstanceOf(FamilyRegcb1.class,converter(c));int count=f.getFamily().size();try (var families = DynModelSelector.withFamilies("REGCB1")) {var builder=new DStabNetworkBuilder(c.getDStabilityNet());assertNull(builder.addRegcb1("Bus999","1",null));assertThrows(IllegalArgumentException.class,()->builder.addRegcb1("Bus1","1",null));assertEquals(count,f.getFamily().size());assertSame(f,converter(c));
             var replacement=assertInstanceOf(FamilyRegcb1.class,builder.addRegcb1("Bus1","1",f.getData()));assertSame(replacement,converter(c));assertEquals(count+1,f.getFamily().size());assertFalse(f.isStaggeredAttachmentIntact());
-        }finally{if(previous==null)System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,previous);}
+        }
     }
 }

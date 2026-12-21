@@ -21,9 +21,7 @@ class JavaFirstRepccPortIntegrationTest extends org.interpss.CorePluginTestSetup
         var lines=profile.status().lines().toList();var headers=lines.getFirst().split(",");var row=lines.get(1).split(",");var initial=new HashMap<String,Double>();for(int i=0;i<headers.length;i++)initial.put(headers[i],Double.parseDouble(row[i]));
         StringBuilder fixed=new StringBuilder();for(var key:profile.parameters().shunts())fixed.append(key.bus()).append(",'"+key.id()+"',").append(initial.get(key.id()+"_STATUS").intValue()).append(',').append(initial.get(key.id()+"_G_NOM")).append(',').append(initial.get(key.id()+"_B_NOM")).append('\n');
         String raw=Files.readString(Path.of("testData/adpter/psse/v33/renewable/regfma1_native.raw"));var rawFile=Files.createTempFile(temporary,"repcc-",".raw");Files.writeString(rawFile,raw.replace("0 / END OF FIXED SHUNT DATA",fixed+"0 / END OF FIXED SHUNT DATA"));
-        String input=profile.input();if(bare)input=input.lines().filter(line->!line.contains("'REPCC'")).reduce("",(a,b)->a+b+"\n");var dyr=Files.createTempFile(temporary,"repcc-",".dyr");Files.writeString(dyr,input);String previous=System.getProperty(DynModelSelector.PROPERTY);
-        try{System.setProperty(DynModelSelector.PROPERTY,selected?"REPCC":"");var c=new PSSEMultiFileLoader().loadDStab(rawFile.toString(),dyr.toString());c.getDStabilityNet().setAllowGenWithoutMach(true);c.getDStabilityNet().setBypassDataCheck(true);return c;}
-        finally{if(previous==null)System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,previous);}
+        String input=profile.input();if(bare)input=input.lines().filter(line->!line.contains("'REPCC'")).reduce("",(a,b)->a+b+"\n");var dyr=Files.createTempFile(temporary,"repcc-",".dyr");Files.writeString(dyr,input);try (var families = DynModelSelector.withFamilies(selected?"REPCC":"")) {var c=new PSSEMultiFileLoader().loadDStab(rawFile.toString(),dyr.toString());c.getDStabilityNet().setAllowGenWithoutMach(true);c.getDStabilityNet().setBypassDataCheck(true);return c;}
     }
     static void bits(double a,double b){JavaFirstWtara1PortIntegrationTest.bits(a,b);}
     static void same(com.interpss.simu.SimuContext a,com.interpss.simu.SimuContext b){
@@ -58,9 +56,8 @@ class JavaFirstRepccPortIntegrationTest extends org.interpss.CorePluginTestSetup
         var input=np.measurement();np.initialize(.4,.2,true);fp.initialize(.4,.2,true);assertEquals(3,fp.getFamily().size());assertNotSame(oldF,fp.getKernel());var current=fp.getNamedStates();oldN.step(profile.step(),input);oldF.step(profile.step(),input);assertArrayEquals(oldN.states(),oldF.states());assertEquals(oldN.output(input),oldF.output(input));assertEquals(current,fp.getNamedStates());
     }
     @Test void exactSelectorAndBuilderAdmissionDeferRowsAndNeverOverwritePlant()throws Exception{
-        var profile=RepccShuntNativeReference.profiles().getFirst();var c=load(true,profile,true);var builder=new DStabNetworkBuilder(c.getDStabilityNet());String previous=System.getProperty(DynModelSelector.PROPERTY);
-        try{System.setProperty(DynModelSelector.PROPERTY,"REPCC");assertNull(builder.addRepcc("Bus999","1",profile.parameters()));var f=assertInstanceOf(FamilyRepcc.class,builder.addRepcc("Bus1","1",profile.parameters()));assertEquals(0,f.getFamily().size());assertSame(f,plant(c));assertNull(builder.addRepcc("Bus1","1",profile.parameters()));assertEquals(0,f.getFamily().size());
-            var fresh=load(true,profile,true);System.setProperty(DynModelSelector.PROPERTY,"REPCCU");assertEquals(RepccModel.class,new DStabNetworkBuilder(fresh.getDStabilityNet()).addRepcc("Bus1","1",profile.parameters()).getClass());
-        }finally{if(previous==null)System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,previous);}
+        var profile=RepccShuntNativeReference.profiles().getFirst();var c=load(true,profile,true);var builder=new DStabNetworkBuilder(c.getDStabilityNet());try (var families = DynModelSelector.withFamilies("REPCC")) {assertNull(builder.addRepcc("Bus999","1",profile.parameters()));var f=assertInstanceOf(FamilyRepcc.class,builder.addRepcc("Bus1","1",profile.parameters()));assertEquals(0,f.getFamily().size());assertSame(f,plant(c));assertNull(builder.addRepcc("Bus1","1",profile.parameters()));assertEquals(0,f.getFamily().size());
+            var fresh=load(true,profile,true);families.select("REPCCU");assertEquals(RepccModel.class,new DStabNetworkBuilder(fresh.getDStabilityNet()).addRepcc("Bus1","1",profile.parameters()).getClass());
+        }
     }
 }

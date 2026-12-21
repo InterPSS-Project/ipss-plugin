@@ -23,12 +23,10 @@ class JavaFirstWt2e1PortIntegrationTest {
     static Wt2e1Host host(com.interpss.simu.SimuContext c){return (Wt2e1Host)c.getDStabilityNet().getMachine("Bus1-mach1");}
     static Wt2e1Control rotor(com.interpss.simu.SimuContext c){return host(c).getRotorResistanceSource();}
     void parse(com.interpss.simu.SimuContext c,String record,boolean selected)throws Exception {
-        String before=System.getProperty(DynModelSelector.PROPERTY);
-        try {
-            if(selected)System.setProperty(DynModelSelector.PROPERTY,"WT2E1");else System.clearProperty(DynModelSelector.PROPERTY);
+        try (var families = DynModelSelector.withFamilies(selected ? "WT2E1" : "")) {
             var file=Files.createTempFile(temporary,"rotor-",".dyr");Files.writeString(file,record);
             var parser=new PSSEDStabDirectParser(new DStabNetworkBuilder(c.getDStabilityNet())).setStrictImport(true);parser.parseDynFile(file.toString());assertTrue(parser.getLastImportReport().isStrictlyComplete());
-        } finally {if(before==null)System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,before);}
+        }
     }
     com.interpss.simu.SimuContext load(boolean electrical,boolean selected,int aero,boolean children,boolean single,String record)throws Exception {
         org.interpss.IpssCorePlugin.init();var c=new org.interpss.fadapter.psse.PSSEMultiFileLoader().loadDStab(ROOT+"SMIB_v33_wt2g1.raw",ROOT+"SMIB_v33_wt2g1.dyr");
@@ -91,9 +89,7 @@ class JavaFirstWt2e1PortIntegrationTest {
     @Test void nativeTypedEntryReimportAndUnsupportedHostsKeepOriginalAdmissionPolicies()throws Exception {
         for(boolean electrical:new boolean[]{false,true}) {
             var c=load(electrical,true,-1,false,false,RECORD);var f=(FamilyWt2e1)rotor(c);var data=f.getData();parse(c,RECORD,false);assertInstanceOf(Wt2e1Model.class,rotor(c));assertNotSame(f,rotor(c));assertEquals(1,f.getFamily().size());
-            String before=System.getProperty(DynModelSelector.PROPERTY);
-            try {System.setProperty(DynModelSelector.PROPERTY,"WT2E1");var builder=new DStabNetworkBuilder(c.getDStabilityNet());var n=builder.addWt2e1("Bus1","1",data);assertInstanceOf(Wt2e1Model.class,n);assertSame(n,rotor(c));assertNull(builder.addWt2e1Source("Bus2","1",data));assertNull(builder.addWt2e1Source("Bus99","1",data));assertEquals(1,f.getFamily().size());}
-            finally {if(before==null)System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,before);}
+            try (var families = DynModelSelector.withFamilies("WT2E1")) {var builder=new DStabNetworkBuilder(c.getDStabilityNet());var n=builder.addWt2e1("Bus1","1",data);assertInstanceOf(Wt2e1Model.class,n);assertSame(n,rotor(c));assertNull(builder.addWt2e1Source("Bus2","1",data));assertNull(builder.addWt2e1Source("Bus99","1",data));assertEquals(1,f.getFamily().size());}
         }
     }
     @Test void preparedSharedRotorReplacementRejectsBeforeItsOldSelectedCoordinatesAdvance()throws Exception {
@@ -117,9 +113,7 @@ class JavaFirstWt2e1PortIntegrationTest {
     @Test void selectedSharedFullLoopRetainsOriginalIndependentTrajectoryCeilings()throws Exception {reference(true);}
     void reference(boolean shared)throws Exception {
         org.interpss.IpssCorePlugin.init();var a=new org.interpss.fadapter.psse.PSSEMultiFileLoader().loadDStab(ROOT+"SMIB_v33_wt2g1.raw",ROOT+"SMIB_v33_wt2e1.dyr");
-        String before=System.getProperty(DynModelSelector.PROPERTY);com.interpss.simu.SimuContext b;
-        try {System.setProperty(DynModelSelector.PROPERTY,"WT2E1");b=new org.interpss.fadapter.psse.PSSEMultiFileLoader().loadDStab(ROOT+"SMIB_v33_wt2g1.raw",ROOT+"SMIB_v33_wt2e1.dyr");}
-        finally {if(before==null)System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,before);}
+        com.interpss.simu.SimuContext b;try (var families = DynModelSelector.withFamilies("WT2E1")) {b=new org.interpss.fadapter.psse.PSSEMultiFileLoader().loadDStab(ROOT+"SMIB_v33_wt2g1.raw",ROOT+"SMIB_v33_wt2e1.dyr");}
         assertInstanceOf(FamilyWt2e1.class,rotor(b));JavaFirstWt12t1PortIntegrationTest.initialize(a,false,shared,true,1);JavaFirstWt12t1PortIntegrationTest.initialize(b,false,shared,true,1);
         var actual=new ArrayList<double[]>();
         for(int k=0;k<=2000;k++) {

@@ -17,9 +17,7 @@ class JavaFirstSvsmo1t2PortIntegrationTest extends org.interpss.CorePluginTestSe
     @TempDir Path temp;
     static Svsmo1t2Model model(com.interpss.simu.SimuContext c){return c.getDStabilityNet().getDStabBus("Bus4").getDynamicBusDeviceList().stream().filter(Svsmo1t2Model.class::isInstance).map(Svsmo1t2Model.class::cast).findFirst().orElseThrow();}
     com.interpss.simu.SimuContext load(boolean selected,Path raw,Path dyr)throws Exception{
-        String before=System.getProperty(DynModelSelector.PROPERTY);
-        try{System.setProperty(DynModelSelector.PROPERTY,selected?"SVSMO1T2":"");return new PSSEMultiFileLoader().loadDStab(raw.toString(),dyr.toString());}
-        finally{if(before==null)System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,before);}
+        try (var families = DynModelSelector.withFamilies(selected?"SVSMO1T2":"")) {return new PSSEMultiFileLoader().loadDStab(raw.toString(),dyr.toString());}
     }
     static void init(com.interpss.simu.SimuContext c,boolean staggered,double h)throws Exception{
         var a=c.getDynSimuAlgorithm();assertTrue(a.getAclfAlgorithm().loadflow());a.setSimuMethod(com.interpss.dstab.algo.DynamicSimuMethod.MODIFIED_EULER);a.setSimuStepSec(h);a.setTotalSimuTimeSec(.3);a.setSimuOutputHandler(new com.interpss.dstab.cache.StateMonitor());
@@ -59,10 +57,9 @@ class JavaFirstSvsmo1t2PortIntegrationTest extends org.interpss.CorePluginTestSe
         double[] nr=new double[5],fr=new double[5];n.evaluateStaggered(.001,nr,0);f.evaluateStaggered(.001,fr,0);assertArrayEquals(nr,fr);for(var m:new Svsmo1t2Model[]{n,f}){assertTrue(m.nextStep(.001,null,1));m.completeStaggeredStep(.001);}same(a,b);
     }
     @Test void canonicalAliasAndMissingHostBuilderPoliciesRemainUnchanged()throws Exception{
-        var c=load(true,RAW,DYR);var f=(FamilySvsmo1t2)model(c);var builder=new DStabNetworkBuilder(c.getDStabilityNet());String before=System.getProperty(DynModelSelector.PROPERTY);
-        try{System.setProperty(DynModelSelector.PROPERTY,"SVSMO1T2");assertNull(builder.addSvsmo1t2("Bus999","1",f.getData()));assertNull(builder.addSvsmo1t2("Bus4","missing",f.getData()));assertThrows(NullPointerException.class,()->builder.addSvsmo1t2("Bus4","1",null));assertEquals(1,f.getFamily().size());
+        var c=load(true,RAW,DYR);var f=(FamilySvsmo1t2)model(c);var builder=new DStabNetworkBuilder(c.getDStabilityNet());try (var families = DynModelSelector.withFamilies("SVSMO1T2")) {assertNull(builder.addSvsmo1t2("Bus999","1",f.getData()));assertNull(builder.addSvsmo1t2("Bus4","missing",f.getData()));assertThrows(NullPointerException.class,()->builder.addSvsmo1t2("Bus4","1",null));assertEquals(1,f.getFamily().size());
             var another=assertInstanceOf(FamilySvsmo1t2.class,builder.addSvsmo1t2("Bus4","1",f.getData()));assertSame(f.getFamily(),another.getFamily());assertEquals(2,f.getFamily().size());assertTrue(f.isStaggeredAttachmentIntact());assertTrue(another.isStaggeredAttachmentIntact());
-            System.setProperty(DynModelSelector.PROPERTY,"SVSMO1T3");assertEquals(Svsmo1t2Model.class,builder.addSvsmo1t2("Bus4","1",f.getData()).getClass());
-        }finally{if(before==null)System.clearProperty(DynModelSelector.PROPERTY);else System.setProperty(DynModelSelector.PROPERTY,before);}
+            families.select("SVSMO1T3");assertEquals(Svsmo1t2Model.class,builder.addSvsmo1t2("Bus4","1",f.getData()).getClass());
+        }
     }
 }

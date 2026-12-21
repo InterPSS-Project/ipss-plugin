@@ -46,6 +46,27 @@ their existing flag in the corresponding JSON section; for example, set
 `interpss.largeDclfTests` to `true` in each large test class you intend to run.
 Tests with unavailable data still skip using their existing file assumptions.
 
+## Dynamic model selection
+
+Use `@WithModelFamilies("REGCC")` on a test class to select model families for
+each test, including inherited tests. For a comparison within one test, use
+a scope on the thread that imports the network.
+
+```java
+try (var families = DynModelSelector.withFamilies("REGCC,REECE")) {
+    // Import with both families selected.
+    families.select(""); // Use legacy models for the next import.
+}
+```
+
+Closing a scope restores the surrounding selection, including after an
+exception. Worker threads need their own scope.
+
+The `DynamicTestSettings` section of `ipss.test.plugin.core.json` holds shared
+input paths, optional evidence directories and `ipss.qualification.expectedCoreSha`.
+For artifact qualification, supply the trusted SHA-256 of the expected Core JAR
+in that section. The shared converter qualification requires this value.
+
 ## QSTS comparison and benchmark
 
 `QstsLargeFeederComparisonExport` includes steps, feeder selection, master-file
