@@ -21,6 +21,7 @@ public class MonElementContainer {
     private String                    sourceFile;
     private List<MonFlowDirective>    monitoredFlowDirectives       = new ArrayList<>();
     private List<MonVoltageDirective> monitoredBusVoltageDirectives = new ArrayList<>();
+    private final List<MonBranchEntry> branches = new ArrayList<>();
     private List<MonInterface>        interfaces                    = new ArrayList<>();
 
     public MonElementContainer(
@@ -37,5 +38,6 @@ public class MonElementContainer {
     public String                    getSourceFile()                    { return sourceFile;                    }
     public List<MonFlowDirective>    getMonitoredFlowDirectives()       { return monitoredFlowDirectives;       }
     public List<MonVoltageDirective> getMonitoredBusVoltageDirectives() { return monitoredBusVoltageDirectives; }
+    public List<MonBranchEntry> getBranches() { return branches; }
     public List<MonInterface>        getInterfaces()                    { return interfaces;                    }
 }

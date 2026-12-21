@@ -26,6 +26,10 @@ import java.util.List;
 public class SubFileParser {
 
     public SubsystemContainer parse(Path filePath) throws IOException {
+        return parse(filePath, false);
+    }
+
+    public SubsystemContainer parse(Path filePath, boolean strict) throws IOException {
         List<Subsystem> subsystems = new ArrayList<>();
 
         Subsystem currentSub  = null;
@@ -34,8 +38,10 @@ public class SubFileParser {
         boolean inSubsystem   = false;
 
         try (BufferedReader reader = new BufferedReader(new FileReader(filePath.toFile()))) {
+            int lineNumber = 0;
             String line;
             while ((line = reader.readLine()) != null) {
+                lineNumber++;
                 // Strip inline comments (anything after '/')
                 int commentIdx = line.indexOf('/');
                 if (commentIdx >= 0) line = line.substring(0, commentIdx);
@@ -47,7 +53,12 @@ public class SubFileParser {
 
                 // ---- SYSTEM / SUBSYSTEM opener ----
                 if (keyword.equals("SYSTEM") || keyword.equals("SUBSYSTEM")) {
-                    currentSub  = new Subsystem(extractLabel(line), keyword);
+                    var label = extractLabel(line);
+                    if (strict && (inSubsystem || label == null || label.isBlank()
+                            || subsystems.stream().anyMatch(sub -> label.equals(sub.getLabel())))) {
+                        throw new IllegalArgumentException("Invalid subsystem at SUB line " + lineNumber);
+                    }
+                    currentSub  = new Subsystem(label, keyword);
                     inSubsystem = true;
                     inJoin      = false;
                     continue;
@@ -69,6 +80,9 @@ public class SubFileParser {
 
                 // ---- JOIN opener ----
                 if (keyword.equals("JOIN")) {
+                    if (strict && (inJoin || !inSubsystem)) {
+                        throw new IllegalArgumentException("Unexpected JOIN at SUB line " + lineNumber);
+                    }
                     String joinLabel = tokens.length > 1
                             ? extractLabel(line.substring("JOIN".length()).trim()) : null;
                     currentJoin = new JoinGroup(joinLabel);
@@ -79,6 +93,9 @@ public class SubFileParser {
                 // ---- SKIP BUS n ----
                 if (keyword.equals("SKIP") && tokens.length >= 3
                         && tokens[1].equalsIgnoreCase("BUS")) {
+                    if (strict && (currentSub == null || tokens.length != 3)) {
+                        throw new IllegalArgumentException("Invalid SKIP at SUB line " + lineNumber);
+                    }
                     if (currentSub != null)
                         currentSub.addSkipBus(Integer.parseInt(tokens[2]));
                     continue;
@@ -89,13 +106,24 @@ public class SubFileParser {
                 if (inJoin && currentJoin != null)          target = currentJoin.getSelection();
                 else if (inSubsystem && currentSub != null) target = currentSub.getDirectSelection();
 
-                if (target != null) applyKeyword(keyword, tokens, target);
+                if (strict) {
+                    int fields = switch (keyword) {
+                        case "AREA", "ZONE", "OWNER", "BUS", "KV" -> 2;
+                        case "AREAS", "ZONES", "OWNERS", "BUSES", "KVRANGE" -> 3;
+                        default -> -1;
+                    };
+                    if (target == null || fields != tokens.length) {
+                        throw new IllegalArgumentException("Invalid selection at SUB line " + lineNumber);
+                    }
+                }
+                if (target != null) applyKeyword(keyword, tokens, target, strict);
             }
         }
+        if (strict && inSubsystem) throw new IllegalArgumentException("Missing END in " + filePath);
         return new SubsystemContainer(filePath.toAbsolutePath().toString(), subsystems);
     }
 
-    private void applyKeyword(String kw, String[] tokens, SelectionGroup g) {
+    private void applyKeyword(String kw, String[] tokens, SelectionGroup g, boolean strict) {
         try {
             switch (kw) {
                 case "AREA"    -> g.addArea(parseInt(tokens, 1));
@@ -110,7 +138,9 @@ public class SubFileParser {
                 case "KVRANGE" -> g.setKvRange(parseDouble(tokens, 1), parseDouble(tokens, 2));
                 default        -> { /* ignore unknown keywords */ }
             }
-        } catch (NumberFormatException | ArrayIndexOutOfBoundsException ignored) { }
+        } catch (NumberFormatException | ArrayIndexOutOfBoundsException ex) {
+            if (strict) throw new IllegalArgumentException("Invalid SUB " + kw + " value", ex);
+        }
     }
 
     /**
@@ -119,8 +149,8 @@ public class SubFileParser {
      *   JOIN 'GROUP 1'  -> "GROUP 1"
      */
     private String extractLabel(String line) {
-        int firstSpace = line.indexOf(' ');
-        String labelPart = firstSpace >= 0 ? line.substring(firstSpace).trim() : "";
+        String[] parts = line.split("\\s+", 2);
+        String labelPart = parts.length == 2 ? parts[1].trim() : "";
         if (labelPart.startsWith("'") || labelPart.startsWith("\"")) {
             int end = labelPart.lastIndexOf(labelPart.charAt(0));
             return end > 0 ? labelPart.substring(1, end) : labelPart.substring(1);

@@ -72,12 +72,12 @@ public class ConFileParser {
      * Also accepts the common data typo {@code FORM} in place of {@code FROM}.
      */
     private static final Pattern DISC_BRANCH_3W_PAT = Pattern.compile(
-            "(?:DISCONNECT|OPEN|TRIP)\\s+(?:BRANCH|LINE)\\s+(?:FROM|FORM)\\s+BUS\\s+(\\d+)\\s+TO\\s+BUS\\s+(\\d+)\\s+TO\\s+BUS\\s+(\\d+)(?:\\s+(?:CIRCUIT|CKT)\\s+(\\S+))?",
+            "(?:DISCONNECT|OPEN|TRIP)\\s+(?:BRANCH|LINE)\\s+(?:FROM|FORM)\\s+BUS\\s+(\\d+)\\s+TO\\s+BUS\\s+(\\d+)\\s+TO\\s+BUS\\s+(\\d+)(?:\\s+(?:CIRCUIT|CKT|CK)\\s+(\\S+))?",
             Pattern.CASE_INSENSITIVE);
 
     /** {@code DISCONNECT|OPEN|TRIP BRANCH|LINE FROM BUS i TO BUS j [CIRCUIT|CKT id]} — two-terminal */
     private static final Pattern DISC_BRANCH_2T_PAT = Pattern.compile(
-            "(?:DISCONNECT|OPEN|TRIP)\\s+(?:BRANCH|LINE)\\s+(?:FROM|FORM)\\s+BUS\\s+(\\d+)\\s+TO\\s+BUS\\s+(\\d+)(?:\\s+(?:CIRCUIT|CKT)\\s+(\\S+))?",
+            "(?:DISCONNECT|OPEN|TRIP)\\s+(?:BRANCH|LINE)\\s+(?:FROM|FORM)\\s+BUS\\s+(\\d+)\\s+TO\\s+BUS\\s+(\\d+)(?:\\s+(?:CIRCUIT|CKT|CK)\\s+(\\S+))?",
             Pattern.CASE_INSENSITIVE);
 
     /**
@@ -85,19 +85,19 @@ public class ConFileParser {
      * — three-winding restore; must be tested BEFORE the two-terminal close pattern.
      */
     private static final Pattern CLOSE_BRANCH_3W_PAT = Pattern.compile(
-            "CLOSE\\s+(?:BRANCH|LINE)\\s+(?:FROM|FORM)\\s+BUS\\s+(\\d+)\\s+TO\\s+BUS\\s+(\\d+)\\s+TO\\s+BUS\\s+(\\d+)(?:\\s+(?:CIRCUIT|CKT)\\s+(\\S+))?",
+            "CLOSE\\s+(?:BRANCH|LINE)\\s+(?:FROM|FORM)\\s+BUS\\s+(\\d+)\\s+TO\\s+BUS\\s+(\\d+)\\s+TO\\s+BUS\\s+(\\d+)(?:\\s+(?:CIRCUIT|CKT|CK)\\s+(\\S+))?",
             Pattern.CASE_INSENSITIVE);
 
     /** {@code CLOSE BRANCH|LINE FROM BUS i TO BUS j [CIRCUIT|CKT id]} — two-terminal */
     private static final Pattern CLOSE_BRANCH_2T_PAT = Pattern.compile(
-            "CLOSE\\s+(?:BRANCH|LINE)\\s+(?:FROM|FORM)\\s+BUS\\s+(\\d+)\\s+TO\\s+BUS\\s+(\\d+)(?:\\s+(?:CIRCUIT|CKT)\\s+(\\S+))?",
+            "CLOSE\\s+(?:BRANCH|LINE)\\s+(?:FROM|FORM)\\s+BUS\\s+(\\d+)\\s+TO\\s+BUS\\s+(\\d+)(?:\\s+(?:CIRCUIT|CKT|CK)\\s+(\\S+))?",
             Pattern.CASE_INSENSITIVE);
 
     /**
      * {@code DISCONNECT|OPEN|TRIP THREEWINDING AT BUS i TO BUS j TO BUS k [CIRCUIT|CKT id]}
      */
     private static final Pattern DISC_3W_WINDING_PAT = Pattern.compile(
-            "(?:DISCONNECT|OPEN|TRIP)\\s+THREEWINDING\\s+AT\\s+BUS\\s+(\\d+)\\s+TO\\s+BUS\\s+(\\d+)\\s+TO\\s+BUS\\s+(\\d+)(?:\\s+(?:CIRCUIT|CKT)\\s+(\\S+))?",
+            "(?:DISCONNECT|OPEN|TRIP)\\s+THREEWINDING\\s+AT\\s+BUS\\s+(\\d+)\\s+TO\\s+BUS\\s+(\\d+)\\s+TO\\s+BUS\\s+(\\d+)(?:\\s+(?:CIRCUIT|CKT|CK)\\s+(\\S+))?",
             Pattern.CASE_INSENSITIVE);
 
     /** {@code CATEGORY 'name'} */
@@ -183,14 +183,21 @@ public class ConFileParser {
      * @throws IOException if the file cannot be read
      */
     public ConContainer parse(Path filePath) throws IOException {
+        return parse(filePath, false);
+    }
+
+    /** Reject skipped events and unfinished cases when preparing a study for execution. */
+    public ConContainer parse(Path filePath, boolean strict) throws IOException {
         ConContainer container = new ConContainer(filePath.toAbsolutePath().toString());
 
         ConCase currentCase = null;   // non-null while inside a CONTINGENCY block
         boolean inCategory  = false;  // true while inside a CATEGORY block
 
         try (BufferedReader reader = new BufferedReader(new FileReader(filePath.toFile()))) {
+            int lineNumber = 0;
             String line;
             while ((line = reader.readLine()) != null) {
+                lineNumber++;
                 String trimmed = line.trim();
 
                 // ---- skip empty and COM comment lines ----
@@ -212,9 +219,10 @@ public class ConFileParser {
                 // ---- CONTINGENCY header (checked before CATEGORY to avoid false match
                 //      when "CONTINGENCY 'X' CATEGORY 'Y'" form is used) ----
                 Matcher m = CONTINGENCY_PAT.matcher(trimmed);
-                if (m.find()) {
+                if (strict ? m.lookingAt() : m.find()) {
                     // close previous case if not yet closed (malformed file safety)
                     if (currentCase != null) {
+                        if (strict) throw new IllegalArgumentException(currentCase.getLabel() + " missing END before line " + lineNumber);
                         log.warn("CONTINGENCY '{}' started before END of previous case '{}'",
                                 m.group(1), currentCase.getLabel());
                         container.addCase(currentCase);
@@ -227,7 +235,7 @@ public class ConFileParser {
 
                 // ---- CATEGORY definition block ----
                 m = CATEGORY_PAT.matcher(trimmed);
-                if (m.find()) {
+                if (strict ? m.lookingAt() : m.find()) {
                     inCategory = true;
                     container.addCategory(m.group(1));
                     continue;
@@ -235,7 +243,7 @@ public class ConFileParser {
 
                 if (inCategory) {
                     m = VALUE_PAT.matcher(trimmed);
-                    if (m.find()) {
+                    if (strict ? m.lookingAt() : m.find()) {
                         container.addCategory(m.group(1));
                     }
                     // other lines inside CATEGORY block are ignored
@@ -244,20 +252,26 @@ public class ConFileParser {
 
 
                 if (currentCase == null) {
+                    if (strict) throw new IllegalArgumentException("Event outside contingency at line " + lineNumber);
                     log.warn("Event record outside CONTINGENCY block, skipping: {}", trimmed);
                     continue;
                 }
 
+                if (strict) {
+                    int comment = trimmed.indexOf(" /");
+                    if (comment >= 0) trimmed = trimmed.substring(0, comment).stripTrailing();
+                }
+
                 // DISCONNECT BUS
                 m = DISC_BUS_PAT.matcher(trimmed);
-                if (m.find()) {
+                if (strict ? m.matches() : m.find()) {
                     currentCase.addBusEvent(new ConBusEvent(Integer.parseInt(m.group(1))));
                     continue;
                 }
 
                 // DISCONNECT BRANCH 3W (before 2T!)
                 m = DISC_BRANCH_3W_PAT.matcher(trimmed);
-                if (m.find()) {
+                if (strict ? m.matches() : m.find()) {
                     currentCase.addBranchEvent(new ConBranchEvent(
                             ConBranchAction.DISCONNECT,
                             Integer.parseInt(m.group(1)),
@@ -269,7 +283,7 @@ public class ConFileParser {
 
                 // DISCONNECT BRANCH 2T
                 m = DISC_BRANCH_2T_PAT.matcher(trimmed);
-                if (m.find()) {
+                if (strict ? m.matches() : m.find()) {
                     currentCase.addBranchEvent(new ConBranchEvent(
                             ConBranchAction.DISCONNECT,
                             Integer.parseInt(m.group(1)),
@@ -280,7 +294,7 @@ public class ConFileParser {
 
                 // DISCONNECT THREEWINDING (single winding)
                 m = DISC_3W_WINDING_PAT.matcher(trimmed);
-                if (m.find()) {
+                if (strict ? m.matches() : m.find()) {
                     currentCase.addBranchEvent(new ConBranchEvent(
                             ConBranchAction.DISCONNECT_3W_WINDING,
                             Integer.parseInt(m.group(1)),
@@ -292,7 +306,7 @@ public class ConFileParser {
 
                 // CLOSE BRANCH 3W (before 2T!)
                 m = CLOSE_BRANCH_3W_PAT.matcher(trimmed);
-                if (m.find()) {
+                if (strict ? m.matches() : m.find()) {
                     currentCase.addBranchEvent(new ConBranchEvent(
                             ConBranchAction.CLOSE,
                             Integer.parseInt(m.group(1)),
@@ -304,7 +318,7 @@ public class ConFileParser {
 
                 // CLOSE BRANCH 2T
                 m = CLOSE_BRANCH_2T_PAT.matcher(trimmed);
-                if (m.find()) {
+                if (strict ? m.matches() : m.find()) {
                     currentCase.addBranchEvent(new ConBranchEvent(
                             ConBranchAction.CLOSE,
                             Integer.parseInt(m.group(1)),
@@ -315,7 +329,7 @@ public class ConFileParser {
 
                 // REMOVE MACHINE|UNIT|LOAD|SHUNT id FROM BUS n
                 m = REMOVE_EQUIP_PAT.matcher(trimmed);
-                if (m.find()) {
+                if (strict ? m.matches() : m.find()) {
                     String kw = m.group(1).toUpperCase();
                     ConEquipType equipType = kw.equals("LOAD")  ? ConEquipType.LOAD
                                            : kw.equals("SHUNT") ? ConEquipType.SHUNT
@@ -327,7 +341,7 @@ public class ConFileParser {
 
                 // REMOVE SWSHUNT [id] FROM BUS n
                 m = REMOVE_SWSHUNT_PAT.matcher(trimmed);
-                if (m.find()) {
+                if (strict ? m.matches() : m.find()) {
                     currentCase.addEquipEvent(new ConEquipEvent(
                             ConEquipAction.REMOVE, ConEquipType.SWSHUNT,
                             m.group(1),                  // may be null
@@ -337,7 +351,7 @@ public class ConFileParser {
 
                 // ADD MACHINE|UNIT|LOAD|SHUNT id TO BUS n
                 m = ADD_EQUIP_PAT.matcher(trimmed);
-                if (m.find()) {
+                if (strict ? m.matches() : m.find()) {
                     String kw2 = m.group(1).toUpperCase();
                     ConEquipType addType = kw2.equals("LOAD")  ? ConEquipType.LOAD
                                         : kw2.equals("SHUNT") ? ConEquipType.SHUNT
@@ -349,7 +363,7 @@ public class ConFileParser {
 
                 // ADD SWSHUNT [id] TO BUS n
                 m = ADD_SWSHUNT_PAT.matcher(trimmed);
-                if (m.find()) {
+                if (strict ? m.matches() : m.find()) {
                     currentCase.addEquipEvent(new ConEquipEvent(
                             ConEquipAction.ADD, ConEquipType.SWSHUNT,
                             m.group(1),
@@ -359,7 +373,7 @@ public class ConFileParser {
 
                 // SET|CHANGE|INCREASE|DECREASE|REDUCE BUS n [attr] [TO|BY] r [MW|PERCENT]
                 m = BUS_MOD_PAT.matcher(trimmed);
-                if (m.find()) {
+                if (strict ? m.matches() : m.find()) {
                     String verb = m.group(1).toUpperCase();
                     ConBusModAction busModAction = verb.equals("SET")      ? ConBusModAction.SET
                                                  : verb.equals("CHANGE")   ? ConBusModAction.CHANGE
@@ -376,7 +390,7 @@ public class ConFileParser {
 
                 // MOVE r [MW|PERCENT] [ACTIVE|REACTIVE] LOAD|GENERATION|SHUNT FROM BUS i TO BUS j
                 m = MOVE_LOAD_PAT.matcher(trimmed);
-                if (m.find()) {
+                if (strict ? m.matches() : m.find()) {
                     String qualifier = m.group(3);
                     String loadType  = qualifier != null
                             ? qualifier.toUpperCase() + " " + m.group(4).toUpperCase()
@@ -392,7 +406,7 @@ public class ConFileParser {
 
                 // BLOCK TWOTERMDC id
                 m = BLOCK_DC_PAT.matcher(trimmed);
-                if (m.find()) {
+                if (strict ? m.matches() : m.find()) {
                     // Represent as a ConEquipEvent with busId = -1 (not bus-attached)
                     currentCase.addEquipEvent(new ConEquipEvent(
                             ConEquipAction.BLOCK, ConEquipType.DC_LINE, m.group(1), -1));
@@ -400,6 +414,7 @@ public class ConFileParser {
                 }
 
                 // Unrecognised line inside a contingency block — log and skip
+                if (strict) throw new IllegalArgumentException(currentCase.getLabel() + " unknown event at line " + lineNumber);
                 log.warn("Unrecognised event line in contingency '{}', skipping: {}",
                         currentCase.getLabel(), trimmed);
             }
@@ -407,6 +422,7 @@ public class ConFileParser {
 
         // Handle file that ends without a final END
         if (currentCase != null) {
+            if (strict) throw new IllegalArgumentException(currentCase.getLabel() + " missing END");
             log.warn("File ended without END for contingency '{}'", currentCase.getLabel());
             container.addCase(currentCase);
         }

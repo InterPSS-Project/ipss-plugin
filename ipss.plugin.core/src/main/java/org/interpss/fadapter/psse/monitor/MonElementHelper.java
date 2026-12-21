@@ -11,8 +11,10 @@ import org.slf4j.LoggerFactory;
 
 import com.interpss.core.aclf.Aclf3WBranch;
 import com.interpss.core.aclf.AclfBranch;
+import com.interpss.core.aclf.AclfBranchCode;
 import com.interpss.core.aclf.AclfBus;
 import com.interpss.core.aclf.AclfNetwork;
+import com.interpss.core.algo.contingency.aclf.AcMonitoring;
 
 /**
  * Resolves a {@link MonElementContainer} against a live {@link AclfNetwork},
@@ -69,11 +71,93 @@ public class MonElementHelper {
     public MonitoredElements resolve(MonElementContainer mon) {
         MonitoredElements result = new MonitoredElements();
 
+        for (var entry : mon.getBranches()) {
+            var branch = resolveBranch(entry);
+            if (branch == null) throw new IllegalArgumentException("Unknown monitored branch " + describe(entry));
+            result.thermalBranchIds().add(branch.getId());
+        }
         resolveFlowDirectives(mon.getMonitoredFlowDirectives(), result);
         resolveVoltageDirectives(mon.getMonitoredBusVoltageDirectives(), result);
         resolveInterfaces(mon.getInterfaces(), result);
 
         return result;
+    }
+
+    /** Resolve file selections once, before any network snapshots are created. */
+    public AcMonitoring resolveForStudy(MonElementContainer mon) {
+        for (var directive : mon.getMonitoredFlowDirectives()) requireSystem(directive.getSystem());
+        for (var directive : mon.getMonitoredBusVoltageDirectives()) {
+            if (directive.getSystem() != null) {
+                requireSystem(directive.getSystem());
+            } else if (findBus(directive.getBusNum()) == null) {
+                throw new IllegalArgumentException("Unknown monitored bus " + directive.getBusNum());
+            }
+        }
+        var resolved = resolve(mon);
+        var starBuses = new LinkedHashSet<String>();
+        for (var special : net.getSpecialBranchList()) {
+            if (special instanceof Aclf3WBranch transformer && transformer.getStarBus() != null) {
+                starBuses.add(transformer.getStarBus().getId());
+            }
+        }
+        var buses = new ArrayList<AcMonitoring.Bus>();
+        for (String id : resolved.getVoltageBusIds()) {
+            if (starBuses.contains(id)) continue;
+            double min = 0, max = Double.POSITIVE_INFINITY;
+            for (var range : resolved.getVoltageRanges(id)) {
+                min = Math.max(min, range.minimumPu());
+                max = Math.min(max, range.maximumPu());
+            }
+            buses.add(new AcMonitoring.Bus(id, min, max));
+        }
+        var ids = new LinkedHashSet<>(resolved.getThermalBranchIds());
+        ids.addAll(resolved.getTieBranchIds());
+        var branches = new ArrayList<AcMonitoring.Branch>();
+        for (String id : ids) {
+            var branch = net.getBranch(id);
+            double normal = branch.getRatingMva1() > 0 ? branch.getRatingMva1() : Double.NaN;
+            double emergency = branch.getRatingMva2();
+            var basis = branch.isXfr() || branch.isPSXfr() ? AcMonitoring.Basis.MVA : AcMonitoring.Basis.CURRENT;
+            branches.add(new AcMonitoring.Branch(id, normal, emergency > 0 ? emergency : normal, basis));
+        }
+        var interfaces = new ArrayList<AcMonitoring.Interface>();
+        resolved.getInterfaceDefinitions().forEach((id, def) -> {
+            var members = def.members().stream()
+                    .map(member -> new AcMonitoring.Member(member.branchId(), member.fromTerminal())).toList();
+            interfaces.add(new AcMonitoring.Interface(id, def.ratingMw(), members, def.unresolvedMembers()));
+        });
+        if (buses.isEmpty() && branches.isEmpty() && interfaces.isEmpty()) {
+            throw new IllegalArgumentException("No monitors resolved from " + mon.getSourceFile());
+        }
+        return new AcMonitoring(buses, branches, interfaces);
+    }
+
+    private void requireSystem(String label) {
+        if (subFilter == null) throw new IllegalArgumentException("Use loadSubFile for monitored system " + label);
+        if (!subFilter.getSubsystemLabels().contains(label)) {
+            throw new IllegalArgumentException("Unknown monitored system " + label);
+        }
+    }
+
+    private AclfBus findBus(int number) {
+        var bus = net.getBus("Bus" + number);
+        if (bus != null && (bus.getNumber() == number || bus.getNumber() == 0)) return bus;
+        for (var candidate : net.getBusList()) {
+            if (candidate.getNumber() == number) return candidate;
+        }
+        return null;
+    }
+
+    private AclfBranch resolveBranch(MonBranchEntry entry) {
+        return entry.getThirdBusNum() == null
+                ? findBranch(entry.getFromBusNum(), entry.getToBusNum(), entry.getCkt())
+                : findThreeWindingMember(entry);
+    }
+
+    private static String describe(MonBranchEntry entry) {
+        return entry.getFromBusNum() + " to " + entry.getToBusNum()
+                + (entry.getThirdBusNum() == null ? "" : " to " + entry.getThirdBusNum())
+                + " circuit " + entry.getCkt();
     }
 
     // -----------------------------------------------------------------------
@@ -93,7 +177,7 @@ public class MonElementHelper {
             switch (type) {
                 case "BRANCHES", "BREAKERS" ->
                     // internal branches: both terminals inside the system
-                    collectInternalBranches(sysbusBusIds, result.thermalBranchIds());
+                    collectInternalBranches(sysbusBusIds, result.thermalBranchIds(), type.equals("BREAKERS"));
 
                 case "TIES" ->
                     // tie branches: exactly one terminal inside the system
@@ -106,9 +190,10 @@ public class MonElementHelper {
     }
 
     /** Both from-bus AND to-bus must be inside {@code sysIds}. */
-    private void collectInternalBranches(Set<String> sysIds, Set<String> out) {
+    private void collectInternalBranches(Set<String> sysIds, Set<String> out, boolean breakersOnly) {
         for (AclfBranch bra : net.getBranchList()) {
             if (!bra.isActive()) continue;
+            if (breakersOnly && bra.getBranchCode() != AclfBranchCode.BREAKER) continue;
             if (sysIds.contains(bra.getFromBus().getId())
                     && sysIds.contains(bra.getToBus().getId())) {
                 out.add(bra.getId());
@@ -141,14 +226,8 @@ public class MonElementHelper {
                 busIds.forEach(busId -> result.addVoltageRange(busId, d));
 
             } else if ("BUS".equalsIgnoreCase(d.getScope())) {
-                // find a single bus by number
-                int targetNum = d.getBusNum();
-                for (AclfBus bus : net.getBusList()) {
-                    if (bus.isActive() && (int) bus.getNumber() == targetNum) {
-                        result.addVoltageRange(bus.getId(), d);
-                        break;
-                    }
-                }
+                var bus = findBus(d.getBusNum());
+                if (bus != null && bus.isActive()) result.addVoltageRange(bus.getId(), d);
             }
         }
     }
@@ -165,17 +244,13 @@ public class MonElementHelper {
             var unresolved = new ArrayList<String>();
 
             for (MonBranchEntry entry : iface.getBranches()) {
-                AclfBranch branch = entry.getThirdBusNum() == null
-                        ? findBranch(entry.getFromBusNum(), entry.getToBusNum(), entry.getCkt())
-                        : findThreeWindingMember(entry);
+                AclfBranch branch = resolveBranch(entry);
                 if (branch != null) {
                     resolved.add(branch.getId());
                     members.add(new MonitoredElements.InterfaceMember(branch.getId(),
-                            branch.getFromBus().getNumber() == entry.getFromBusNum()));
+                            branch.getFromBus() == findBus(entry.getFromBusNum())));
                 } else {
-                    String member = entry.getFromBusNum() + " to " + entry.getToBusNum()
-                            + (entry.getThirdBusNum() == null ? "" : " to " + entry.getThirdBusNum())
-                            + " circuit " + entry.getCkt();
+                    String member = describe(entry);
                     unresolved.add(member);
                     log.warn("Interface '{}': branch {} not found", iface.getId(), member);
                 }
@@ -214,21 +289,11 @@ public class MonElementHelper {
      * @return the network branch, or {@code null} if not found
      */
     private AclfBranch findBranch(int fromNum, int toNum, String ckt) {
-        for (AclfBranch bra : net.getBranchList()) {
-            int bFrom = (int) bra.getFromBus().getNumber();
-            int bTo   = (int) bra.getToBus().getNumber();
-            String bCkt = bra.getCircuitNumber();
-
-            if (bCkt == null) bCkt = "1";    // default circuit
-
-            boolean cktMatch = bCkt.trim().equals(ckt.trim());
-            if (!cktMatch) continue;
-
-            if ((bFrom == fromNum && bTo == toNum)
-                    || (bFrom == toNum && bTo == fromNum)) {
-                return bra;
-            }
-        }
-        return null;
+        var from = findBus(fromNum);
+        var to = findBus(toNum);
+        if (from == null || to == null) return null;
+        var branch = net.getBranch(from.getId(), to.getId(), ckt);
+        if (branch == null) branch = net.getBranch(to.getId(), from.getId(), ckt);
+        return branch;
     }
 }

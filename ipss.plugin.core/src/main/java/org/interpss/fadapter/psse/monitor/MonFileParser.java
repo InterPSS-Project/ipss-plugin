@@ -38,19 +38,21 @@ public class MonFileParser {
                     + "(?:\\s+TO\\s+BUS\\s+(\\d+))?(?:\\s+(?:CKT|CIRCUIT)\\s+(\\S+))?",
             Pattern.CASE_INSENSITIVE);
 
+    private static final String SYSTEM = "(?:SUB)?SYSTEM\\s+('[^']+'|\"[^\"]+\"|\\S+)";
+
     // monitor branches/breakers in system <name>
     private static final Pattern SYS_PAT = Pattern.compile(
-            "(?:MONITOR)\\s+(BRANCHES|BREAKERS)\\s+IN\\s+SYSTEM\\s+(\\S+)",
+            "(?:MONITOR)\\s+(BRANCHES|BREAKERS)\\s+IN\\s+" + SYSTEM,
             Pattern.CASE_INSENSITIVE);
 
     // monitor ties from system <name>
     private static final Pattern TIES_PAT = Pattern.compile(
-            "(?:MONITOR)\\s+TIES\\s+FROM\\s+SYSTEM\\s+(\\S+)",
+            "(?:MONITOR)\\s+TIES\\s+FROM\\s+" + SYSTEM,
             Pattern.CASE_INSENSITIVE);
 
     // monitor voltage range system <name> <min> <max>
     private static final Pattern VOLT_SYS_PAT = Pattern.compile(
-            "(?:MONITOR)\\s+VOLTAGE\\s+RANGE\\s+SYSTEM\\s+(\\S+)\\s+([\\d.]+)\\s+([\\d.]+)",
+            "(?:MONITOR)\\s+VOLTAGE\\s+RANGE\\s+" + SYSTEM + "\\s+([\\d.]+)\\s+([\\d.]+)",
             Pattern.CASE_INSENSITIVE);
 
     // monitor voltage range bus <num> <min> <max>
@@ -58,16 +60,29 @@ public class MonFileParser {
             "(?:MONITOR)\\s+VOLTAGE\\s+RANGE\\s+BUS\\s+(\\d+)\\s+([\\d.]+)\\s+([\\d.]+)",
             Pattern.CASE_INSENSITIVE);
 
+    private static String label(String token) {
+        return token.startsWith("'") || token.startsWith("\"") ? token.substring(1, token.length() - 1) : token;
+    }
+
     public MonElementContainer parse(Path filePath) throws IOException {
+        return parse(filePath, false);
+    }
+
+    /** Reject incomplete directives when preparing an executable study. */
+    public MonElementContainer parse(Path filePath, boolean strict) throws IOException {
         List<MonFlowDirective>    sysDirectives  = new ArrayList<>();
         List<MonVoltageDirective> voltDirectives = new ArrayList<>();
         List<MonInterface>        interfaces     = new ArrayList<>();
 
+        var result = new MonElementContainer(filePath.toAbsolutePath().toString(),
+                sysDirectives, voltDirectives, interfaces);
         MonInterface currentIface = null;
 
         try (BufferedReader reader = new BufferedReader(new FileReader(filePath.toFile()))) {
+            int lineNumber = 0;
             String line;
             while ((line = reader.readLine()) != null) {
+                lineNumber++;
                 String trimmed = line.trim();
 
                 // Skip pure comment lines (start with /)
@@ -95,30 +110,37 @@ public class MonFileParser {
 
                 // MONITOR BRANCH  (must be checked before generic MONITOR patterns)
                 Matcher m = BRANCH_PAT.matcher(data);
-                if (m.find()) {
-                    if (currentIface != null) {
-                        int    from = Integer.parseInt(m.group(1));
-                        int    to   = Integer.parseInt(m.group(2));
-                        String ckt = m.group(4) == null ? "1" : m.group(4).replace("'", "").replace("\"", "");
-                        var branch = new MonBranchEntry(from, to, ckt, comment);
-                        if (m.group(3) != null) branch.setThirdBusNum(Integer.parseInt(m.group(3)));
-                        currentIface.addBranch(branch);
-                    }
+                if (strict ? m.matches() : m.find()) {
+                    int from = Integer.parseInt(m.group(1));
+                    int to = Integer.parseInt(m.group(2));
+                    String ckt = m.group(4) == null ? "1" : m.group(4).replace("'", "").replace("\"", "");
+                    var branch = new MonBranchEntry(from, to, ckt, comment);
+                    if (m.group(3) != null) branch.setThirdBusNum(Integer.parseInt(m.group(3)));
+                    if (currentIface == null) result.getBranches().add(branch);
+                    else currentIface.addBranch(branch);
                     continue;
                 }
 
-                // MONITOR INTERFACE
+                if (strict && currentIface != null) {
+                    throw new IllegalArgumentException("Expected interface branch or END at MON line " + lineNumber);
+                }
+
+                // An interface rating may be followed by a free-text revision note.
                 m = IFACE_PAT.matcher(data);
-                if (m.find()) {
+                if (strict ? m.lookingAt() : m.find()) {
+                    String id = m.group(1);
+                    if (strict && interfaces.stream().anyMatch(iface -> iface.getId().equals(id))) {
+                        throw new IllegalArgumentException("Duplicate interface at MON line " + lineNumber);
+                    }
                     // close any previously open interface (safety)
                     if (currentIface != null) interfaces.add(currentIface);
-                    currentIface = new MonInterface(m.group(1), Double.parseDouble(m.group(2)));
+                    currentIface = new MonInterface(id, Double.parseDouble(m.group(2)));
                     continue;
                 }
 
                 // monitor voltage range bus
                 m = VOLT_BUS_PAT.matcher(data);
-                if (m.find()) {
+                if (strict ? m.matches() : m.find()) {
                     voltDirectives.add(MonVoltageDirective.forBus(
                             Integer.parseInt(m.group(1)),
                             Double.parseDouble(m.group(2)),
@@ -128,9 +150,9 @@ public class MonFileParser {
 
                 // monitor voltage range system
                 m = VOLT_SYS_PAT.matcher(data);
-                if (m.find()) {
+                if (strict ? m.matches() : m.find()) {
                     voltDirectives.add(MonVoltageDirective.forSystem(
-                            m.group(1),
+                            label(m.group(1)),
                             Double.parseDouble(m.group(2)),
                             Double.parseDouble(m.group(3))));
                     continue;
@@ -138,25 +160,26 @@ public class MonFileParser {
 
                 // monitor branches/breakers in system
                 m = SYS_PAT.matcher(data);
-                if (m.find()) {
+                if (strict ? m.matches() : m.find()) {
                     sysDirectives.add(new MonFlowDirective(
-                            m.group(1).toUpperCase(), m.group(2)));
+                            m.group(1).toUpperCase(), label(m.group(2))));
                     continue;
                 }
 
                 // monitor ties from system
                 m = TIES_PAT.matcher(data);
-                if (m.find()) {
-                    sysDirectives.add(new MonFlowDirective("TIES", m.group(1)));
+                if (strict ? m.matches() : m.find()) {
+                    sysDirectives.add(new MonFlowDirective("TIES", label(m.group(1))));
                     continue;
                 }
-                // unrecognised lines are silently skipped
+                if (strict) throw new IllegalArgumentException("Invalid monitor directive at MON line " + lineNumber);
             }
         }
-        // close any unterminated interface block at EOF
+        if (strict && currentIface != null) {
+            throw new IllegalArgumentException("Missing END for interface " + currentIface.getId());
+        }
         if (currentIface != null) interfaces.add(currentIface);
 
-        return new MonElementContainer(filePath.toAbsolutePath().toString(),
-                sysDirectives, voltDirectives, interfaces);
+        return result;
     }
 }

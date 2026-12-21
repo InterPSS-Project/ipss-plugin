@@ -8,6 +8,7 @@ import com.google.gson.JsonObject;
 
 import com.interpss.core.algo.AclfMethodType;
 import com.interpss.core.algo.LoadflowAlgorithm;
+import com.interpss.core.algo.LoadflowAlgorithmInitializer;
 
 /**
  * Configuration class for contingency analysis parameters
@@ -90,7 +91,9 @@ public class AclfContingencyConfig  extends BaseContingencyConfig {
     }
 
     /** Apply explicit overrides to the factory's imported profile, or the defaults for a built model. */
-    void applySolverOptions(LoadflowAlgorithm algorithm, boolean imported) {
+    void applySolverOptions(LoadflowAlgorithm algorithm) {
+        boolean imported = algorithm.getNetwork().getExtraInfo().get(LoadflowAlgorithmInitializer.NETWORK_EXTRA_INFO_KEY)
+                instanceof LoadflowAlgorithmInitializer;
         if (loadflowProfile != null) {
             applySharedLoadflowProfile(algorithm);
             return;

@@ -177,6 +177,9 @@ public class SubsystemFilter {
             if (bus.getZone() == null) return false;
             if (!g.getZones().contains((int) bus.getZone().getNumber())) return false;
         }
+        if (!g.getOwners().isEmpty()) {
+            if (bus.getOwner() == null || !g.getOwners().contains((int) bus.getOwner().getNumber())) return false;
+        }
         // Explicit bus-number filter
         if (!g.getBuses().isEmpty()) {
             if (!g.getBuses().contains((int) bus.getNumber())) return false;

@@ -116,6 +116,11 @@ public class ConToIpssMapper {
      *         if no network elements could be resolved)
      */
     public AclfMultiOutage mapCase(ConCase cas) {
+        return mapCase(cas, false);
+    }
+
+    /** Require a complete outage and use the last operation on each physical branch. */
+    public AclfMultiOutage mapCase(ConCase cas, boolean strict) {
         AclfMultiOutage multiOutage = AclfContingencyObjectFactory.createAclfMultiOutage(cas.getLabel());
 
         // A repeated trip after a CLOSE must take effect at its last position.
@@ -127,7 +132,8 @@ public class ConToIpssMapper {
                     () -> mapBusDisconnect(event, multiOutage, cas.getLabel())));
         }
         for (var event : cas.getBranchEvents()) {
-            actions.put(buildBranchEventKey(event), new TopologyAction(event.sourceOrder(),
+            String key = strict ? branchIdentity(event) : buildBranchEventKey(event);
+            actions.put(key, new TopologyAction(event.sourceOrder(),
                     () -> mapBranchEvent(event, multiOutage, cas.getLabel())));
         }
         actions.values().stream().sorted(java.util.Comparator.comparingInt(TopologyAction::position))
@@ -157,6 +163,14 @@ public class ConToIpssMapper {
             var from = requireBus(move.getFromBusNum(), cas.getLabel());
             var to = requireBus(move.getToBusNum(), cas.getLabel());
             multiOutage.getOutageEquips().add(AclfBusChange.moveLoad(from, to.getId(), move.getValue()));
+        }
+        if (strict) {
+            int expected = actions.size() + mappedEquipEventKeys.size()
+                    + cas.getBusModEvents().size() + cas.getEquipMoveEvents().size();
+            var items = multiOutage.getOutageEquips();
+            if (expected == 0 || items.size() != expected || items.stream().anyMatch(item -> item.getOutageEquip() == null)) {
+                throw new IllegalArgumentException(cas.getLabel() + " has empty or unresolved outage actions");
+            }
         }
         return multiOutage;
     }
@@ -229,19 +243,21 @@ public class ConToIpssMapper {
     }
 
     private String buildBranchEventKey(ConBranchEvent event) {
+        return event.getAction() + "|" + branchIdentity(event);
+    }
+
+    private String branchIdentity(ConBranchEvent event) {
         if (event.isThreeWinding()) {
             int[] buses = new int[] { event.getFromBusNum(), event.getToBusNum(), event.getThirdBusNum() };
             java.util.Arrays.sort(buses);
-            //3 WINDING BRANCH EVENT KEY: action|3W|bus1|bus2|bus3|ckt (bus order normalized)
-            return event.getAction() + "|3W|" + buses[0] + "|" + buses[1] + "|" + buses[2] + "|" + event.getCkt(); 
+            return "3W|" + buses[0] + "|" + buses[1] + "|" + buses[2] + "|" + event.getCkt();
         }
 
         int busA = event.getFromBusNum();
         int busB = event.getToBusNum();
         int from = Math.min(busA, busB);
         int to = Math.max(busA, busB);
-        // TWO TERMINAL BRANCH EVENT KEY: action|2T|fromBus|toBus|ckt (from/to order normalized)
-        return event.getAction() + "|2T|" + from + "|" + to + "|" + event.getCkt(); 
+        return "2T|" + from + "|" + to + "|" + event.getCkt();
     }
 
     private String buildEquipEventKey(ConEquipEvent event) {

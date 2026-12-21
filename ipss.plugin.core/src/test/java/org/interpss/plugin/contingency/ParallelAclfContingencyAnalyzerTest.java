@@ -4,8 +4,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -24,6 +27,7 @@ import com.interpss.core.contingency.definition.ContingencyObjectType;
 import org.interpss.plugin.contingency.util.AclfContingencyDefinitionHelper;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import com.interpss.common.exp.InterpssException;
 import com.interpss.core.AclfContingencyObjectFactory;
@@ -40,6 +44,9 @@ import com.interpss.core.algo.LoadflowTerminationReport.Status;
 import com.interpss.core.algo.LoadflowAlgorithm;
 import com.interpss.core.algo.LoadflowAlgorithmInitializer;
 import com.interpss.core.algo.contingency.aclf.AcContingencyReportStatus;
+import com.interpss.core.algo.contingency.aclf.AcMonitoring;
+import com.interpss.core.algo.contingency.aclf.AcContingencyAnalyzer;
+import com.interpss.core.algo.contingency.aclf.AcContingencyStudy;
 import com.interpss.opf.OpfBranch;
 import com.interpss.opf.OpfBus;
 import com.interpss.opf.OpfNetwork;
@@ -49,6 +56,238 @@ class ParallelAclfContingencyAnalyzerTest {
     @BeforeAll
     static void initializeCore() {
         IpssCorePlugin.init();
+    }
+
+    @Test
+    void constructorAndFluentFactorySupportCoreStudiesAndKeepLegacyOptionsLocal() throws Exception {
+        var base = createAclfTriangle();
+        assertTrue(LoadflowAlgoObjectFactory.createLoadflowAlgorithm(base).loadflow());
+        var branch = base.getBranchList().getFirst();
+        var trip = new ContingencyDefinition("trip", List.of(new ContingencyAction(
+                ContingencyObjectType.BRANCH, ContingencyActionType.OPEN, branch.getId())));
+        var study = new AcContingencyStudy(List.of(trip),
+                new AcMonitoring(List.of(new AcMonitoring.Bus("Bus2", .9, 1.1)), List.of()));
+        var plugin = new ParallelAclfContingencyAnalyzer<AclfContingencyResultRec>(base);
+        List<AcContingencyAnalyzer> analyzers = List.of(plugin, ParallelAclfContingencyAnalyzer.withNetwork(base));
+        for (AcContingencyAnalyzer analyzer : analyzers) {
+            analyzer.configureLoadflow(algorithm -> algorithm.setTolerance(.0002));
+            var result = analyzer.analyze(study).cases().get("trip");
+            assertTrue(result.successful());
+            assertTrue(result.measurements().voltagePu().containsKey("Bus2"));
+            assertEquals(.0002, result.terminationReport().tolerancePu(), 1e-12);
+        }
+
+        var config = new AclfContingencyConfig();
+        config.setTolerance(.003);
+        var outage = AclfContingencyObjectFactory.createAclfMultiOutage("trip");
+        outage.getOutageEquips().add(AclfContingencyObjectFactory.createAclfBranchOutage(branch));
+        var legacy = plugin.analyzeOutages(List.of(outage), config, false, false);
+        assertEquals(.003, legacy.getCAResults().get("trip").getTerminationReport().tolerancePu(), 1e-12);
+        assertEquals(.0002, plugin.analyze(study).cases().get("trip").terminationReport().tolerancePu(), 1e-12);
+    }
+
+    @Test
+    void fluentConStudyMatchesSerialAndParallelWithoutChangingBase(@TempDir Path dir) throws Exception {
+        var base = createAclfTriangle();
+        assertTrue(LoadflowAlgoObjectFactory.createLoadflowAlgorithm(base).loadflow());
+        var voltage = base.getBus("Bus2").getVoltage();
+        var file = Files.writeString(dir.resolve("study.con"), """
+                CONTINGENCY 'z-first'
+                OPEN BRANCH FROM BUS 1 TO BUS 2 CKT 1
+                END
+                CONTINGENCY 'a-second'
+                OPEN BRANCH FROM BUS 2 TO BUS 3 CKT 1
+                END
+                END
+                """);
+        ParallelAclfContingencyAnalyzer<AclfContingencyResultRec> analyzer =
+                ParallelAclfContingencyAnalyzer.withNetwork(base).loadConFile(file.toString())
+                        .parallelism(4).adaptiveRecovery(true);
+        var parallel = analyzer.run();
+        var serial = ParallelAclfContingencyAnalyzer.withNetwork(base).loadConFile(file.toString())
+                .parallelism(1).adaptiveRecovery(true).run();
+
+        assertEquals(List.of("z-first", "a-second"), List.copyOf(parallel.cases().keySet()));
+        parallel.cases().forEach((id, result) -> {
+            assertTrue(result.successful(), () -> result.diagnostics().toString());
+            var reference = serial.cases().get(id);
+            assertTrue(reference.successful());
+            assertEquals(reference.terminationReport().maxPpu(), result.terminationReport().maxPpu(), 1e-12);
+            assertEquals(reference.terminationReport().maxQpu(), result.terminationReport().maxQpu(), 1e-12);
+        });
+        assertTrue(base.isLfConverged());
+        assertEquals(voltage, base.getBus("Bus2").getVoltage());
+        assertTrue(base.getBranchList().stream().allMatch(AclfBranch::isActive));
+    }
+
+    @Test
+    void monFileMatchesExplicitMonitorsInSerialAndParallel(@TempDir Path dir) throws Exception {
+        var base = createAclfTriangle();
+        var line = base.getBranch("Bus2", "Bus3", "1");
+        line.setRatingMva1(150);
+        line.setRatingMva2(10);
+        assertTrue(LoadflowAlgoObjectFactory.createLoadflowAlgorithm(base).loadflow());
+        var con = Files.writeString(dir.resolve("cases.con"), """
+                CONTINGENCY 'load-transfer'
+                OPEN BRANCH FROM BUS 1 TO BUS 2 CKT 1
+                END
+                CONTINGENCY 'trip'
+                OPEN BRANCH FROM BUS 2 TO BUS 3 CKT 1
+                END
+                END
+                """);
+        var mon = Files.writeString(dir.resolve("elements.mon"), """
+                monitor voltage range bus 2 0.90 0.95
+                MONITOR BRANCH FROM BUS 3 TO BUS 2 CIRCUIT '1' / reverse
+                END
+                """);
+        var manual = new AcMonitoring(List.of(new AcMonitoring.Bus("Bus2", .90, .95)),
+                List.of(new AcMonitoring.Branch(line.getId(), 150, 10, AcMonitoring.Basis.CURRENT)));
+        var expected = ParallelAclfContingencyAnalyzer.withNetwork(base).loadConFile(con).monitors(manual).run();
+        var actual = ParallelAclfContingencyAnalyzer.withNetwork(base).loadConFile(con.toString()).loadMonFile(mon.toString())
+                .parallelism(2).adaptiveRecovery(true).run();
+        assertEquals(expected.base(), actual.base());
+        assertEquals(expected.worstViolations(), actual.worstViolations());
+        actual.cases().forEach((id, row) -> {
+            assertTrue(row.successful());
+            assertEquals(expected.cases().get(id).measurements(), row.measurements());
+        });
+        assertTrue(actual.cases().get("load-transfer").measurements().flows().get(line.getId()).overloaded());
+        assertTrue(actual.cases().get("trip").measurements().flows().isEmpty());
+    }
+
+    @Test
+    void monFileExpandsSubsystemsAndKeepsDirectedInterfaces(@TempDir Path dir) throws Exception {
+        var base = createAclfTriangle();
+        for (int i = 1; i <= 3; i++) base.getBus("Bus" + i).setNumber(i);
+        var internal = base.getBranch("Bus1", "Bus2", "1");
+        var tie = base.getBranch("Bus2", "Bus3", "1");
+        tie.setRatingMva1(160);
+        assertTrue(LoadflowAlgoObjectFactory.createLoadflowAlgorithm(base).loadflow());
+        var con = Files.writeString(dir.resolve("study.con"), """
+                CONTINGENCY 'trip'
+                OPEN BRANCH FROM BUS 1 TO BUS 2 CKT 1
+                END
+                END
+                """);
+        var sub = Files.writeString(dir.resolve("areas.sub"), """
+                SUBSYSTEM 'North area'
+                BUSES 1 2
+                END
+                END
+                """);
+        var mon = Files.writeString(dir.resolve("areas.mon"), """
+                MONITOR BRANCHES IN SYSTEM 'North area'
+                MONITOR TIES FROM SYSTEM 'North area'
+                MONITOR VOLTAGE RANGE SUBSYSTEM 'North area' .9 1.1
+                MONITOR VOLTAGE RANGE BUS 2 .95 .96
+                MONITOR INTERFACE 'reverse' RATING 1 MW
+                BRANCH FROM BUS 3 TO BUS 2 CKT 1
+                BRANCH FROM BUS 1 TO BUS 2
+                END
+                MONITOR INTERFACE 'partial' RATING 10 MW
+                BRANCH FROM BUS 3 TO BUS 2
+                BRANCH FROM BUS 1 TO BUS 99
+                END
+                END
+                """);
+        var study = ParallelAclfContingencyAnalyzer.withNetwork(base).loadMonFile(mon).loadConFile(con);
+        assertThrows(IllegalArgumentException.class, study::run);
+        var report = study.loadSubFile(sub.toString()).run();
+        assertEquals(3, report.base().flows().size());
+        assertTrue(Double.isNaN(report.base().flows().get(internal.getId()).loadingPercent()));
+        assertEquals(java.util.Set.of("Bus1", "Bus2"), report.base().voltagePu().keySet());
+        var after = report.cases().get("trip").measurements();
+        assertEquals(2, after.flows().size());
+        assertEquals(160, after.flows().get(tie.getId()).ratingMva());
+        assertEquals(after.flows().get(tie.getId()).to().mw(), after.interfaces().get("reverse").mw(), 1e-10);
+        assertTrue(after.interfaces().get("reverse").overloaded());
+        assertTrue(Double.isNaN(after.interfaces().get("partial").mw()));
+        assertEquals(1, after.interfaces().get("partial").unresolvedMembers().size());
+        assertTrue(after.violations().stream().anyMatch(v -> v.id().equals("Bus2") && v.threshold() == .96));
+    }
+
+    @Test
+    void rejectsMissingOrPartialMonitorSelections(@TempDir Path dir) throws Exception {
+        var base = createAclfTriangle();
+        assertTrue(LoadflowAlgoObjectFactory.createLoadflowAlgorithm(base).loadflow());
+        var con = Files.writeString(dir.resolve("study.con"),
+                "CONTINGENCY 'trip'\nOPEN BRANCH FROM BUS 1 TO BUS 2 CKT 1\nEND\nEND\n");
+        var file = dir.resolve("study.mon");
+        var study = ParallelAclfContingencyAnalyzer.withNetwork(base).loadConFile(con).loadMonFile(file);
+        assertThrows(java.io.IOException.class, study::run);
+        Files.writeString(file, "/ no monitor selections\nEND\n");
+        assertThrows(IllegalArgumentException.class, study::run);
+        for (String bad : List.of("MONITOR UNKNOWN", "MONITOR BRANCH FROM BUS 1 TO BUS 2 CKT",
+                "MONITOR BRANCH FROM BUS 1 TO BUS 99", "MONITOR VOLTAGE RANGE BUS 99 .95 1.05",
+                "MONITOR INTERFACE 'unfinished' RATING 10 MW\nBRANCH FROM BUS 2 TO BUS 3")) {
+            Files.writeString(file, "MONITOR VOLTAGE RANGE BUS 2 .95 1.05\n" + bad + "\n");
+            assertThrows(IllegalArgumentException.class, study::run, bad);
+        }
+        var sub = Files.writeString(dir.resolve("study.sub"), "SYSTEM 'valid'\nBUS 2\nEND\nEND\n");
+        Files.writeString(file, "MONITOR TIES FROM SYSTEM unknown\nEND\n");
+        study.loadSubFile(sub);
+        assertThrows(IllegalArgumentException.class, study::run);
+        Files.writeString(file, "MONITOR TIES FROM SYSTEM valid\nEND\n");
+        Files.writeString(sub, "SYSTEM 'valid'\nBUS 2\nAREA invalid\nEND\n");
+        assertThrows(IllegalArgumentException.class, study::run);
+        Files.writeString(sub, "SYSTEM 'valid'\nBUS 2\nEND\n");
+        study.monitors(new AcMonitoring(List.of(new AcMonitoring.Bus("Bus1", .9, 1.1)), List.of()));
+        assertThrows(IllegalArgumentException.class, study::run);
+    }
+
+    @Test
+    void fluentStudyMonitorsCompoundOutage(@TempDir Path dir) throws Exception {
+        var base = createAclfTriangle();
+        assertTrue(LoadflowAlgoObjectFactory.createLoadflowAlgorithm(base).loadflow());
+        var file = Files.writeString(dir.resolve("compound.con"), """
+                CONTINGENCY 'compound'
+                CLOSE BRANCH FROM BUS 2 TO BUS 1 CK 1
+                OPEN BRANCH FROM BUS 1 TO BUS 2 CKT 1
+                SET BUS 2 SHUNT TO 0.00 MVAR
+                END
+                END
+                """);
+        String trip = base.getBranch("Bus1", "Bus2", "1").getId();
+        String line = base.getBranch("Bus2", "Bus3", "1").getId();
+        var monitors = new AcMonitoring(List.of(new AcMonitoring.Bus("Bus2", 0, .5)),
+                List.of(new AcMonitoring.Branch(trip, 100, 110), new AcMonitoring.Branch(line, 100, .01)));
+        var report = ParallelAclfContingencyAnalyzer.withNetwork(base).loadConFile(file).monitors(monitors).run();
+        var result = report.cases().get("compound");
+        assertTrue(result.successful(), () -> result.diagnostics().toString());
+        assertTrue(report.base().flows().containsKey(trip));
+        assertFalse(result.measurements().flows().containsKey(trip));
+        assertTrue(result.measurements().flows().get(line).overloaded());
+        assertTrue(result.measurements().voltagePu().get("Bus2") > .5);
+        assertEquals(2, report.worstViolations().size());
+    }
+
+    @Test
+    void fluentStudyRejectsIncompleteCasesBeforeSolving(@TempDir Path dir) throws Exception {
+        var base = createAclfTriangle();
+        var file = dir.resolve("study.con");
+        var study = ParallelAclfContingencyAnalyzer.withNetwork(base);
+        assertThrows(IllegalArgumentException.class, () -> study.parallelism(0));
+        assertThrows(IllegalStateException.class, study::run);
+        study.loadConFile(file.toString());
+        assertThrows(IllegalStateException.class, study::run);
+        assertTrue(LoadflowAlgoObjectFactory.createLoadflowAlgorithm(base).loadflow());
+        assertThrows(java.io.IOException.class, study::run);
+        Files.writeString(file, "COM no contingencies\nEND\n");
+        assertThrows(IllegalArgumentException.class, study::run);
+        for (String badAction : List.of("UNKNOWN ACTION", "OPEN BRANCH FROM BUS 2 TO BUS 99 CKT 1",
+                "IGNORE OPEN BUS 2", "OPEN BRANCH FROM BUS 2 TO BUS 3 CK 99", "OPEN BRANCH FROM BUS 2 TO BUS 3 CKT")) {
+            Files.writeString(file, """
+                    CONTINGENCY 'compound'
+                    OPEN BRANCH FROM BUS 1 TO BUS 2 CKT 1
+                    %s
+                    END
+                    """.formatted(badAction));
+            var error = assertThrows(IllegalArgumentException.class, study::run);
+            assertTrue(error.getMessage().contains("compound"));
+        }
+        Files.writeString(file, "CONTINGENCY 'incomplete'\nOPEN BUS 2\n");
+        assertThrows(IllegalArgumentException.class, study::run);
     }
 
     @Test
