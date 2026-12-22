@@ -124,6 +124,7 @@ public class DclfTransferPanelLargeCaseTest extends CorePluginTestSetup {
         Map<String, BranchCAResultRec> woodburyByKey = toResultMap(woodburyResults);
         Map<String, BranchCAResultRec> sparseByKey = toResultMap(sparseResults);
 
+        assertEquals(multiOutages.size() * monitors.size(), sparseByKey.size());
         assertEquals(sparseByKey.keySet(), woodburyByKey.keySet());
         for (Map.Entry<String, BranchCAResultRec> entry : sparseByKey.entrySet()) {
             BranchCAResultRec expected = entry.getValue();
@@ -928,7 +929,7 @@ public class DclfTransferPanelLargeCaseTest extends CorePluginTestSetup {
             for (DclfMonitoringBranch monitoringBranch : workingContingency.getMonitoringBranches()) {
                 AclfBranch monitor = monitoringBranch.getBranch();
                 double shiftedFlowMw = monitoringBranch.getShiftedFlow() * baseMva;
-                if (Math.abs(shiftedFlowMw) <= shiftThresholdMw) {
+                if (overloadThreshold > 0.0 && Math.abs(shiftedFlowMw) <= shiftThresholdMw) {
                     continue;
                 }
 

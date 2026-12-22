@@ -30,6 +30,7 @@ import org.junit.jupiter.api.Test;
 import com.interpss.algo.parallel.BranchCAResultRec;
 import com.interpss.common.exp.InterpssException;
 import com.interpss.core.aclf.AclfBranch;
+import com.interpss.core.aclf.AclfBus;
 import com.interpss.core.aclf.AclfNetwork;
 import com.interpss.core.algo.dclf.ContingencyAnalysisAlgorithm;
 import com.interpss.core.algo.dclf.solver.DclfContingencySolutionMethod;
@@ -836,22 +837,30 @@ public class DclfMixedActionComparisonTest extends CorePluginTestSetup {
     private static String topologySummary(AclfNetwork net, Scenario scenario) {
         Map<AclfBranch, Boolean> originalStatus = applyActions(net, scenario);
         try {
-            String refBusId = net.getRefBusId();
-            Map<String, List<String>> adjacency = activeAdjacency(net);
-            List<String> islands = new ArrayList<>();
-            Set<String> checked = new LinkedHashSet<>();
-            for (Action action : scenario.actions()) {
-                if (action.type() != ContingencyBranchOutageType.OPEN) {
-                    continue;
-                }
-                AclfBranch branch = net.getBranch(action.branchId());
-                addIslandIfFound(adjacency, branch.getFromBus().getId(), refBusId, checked, islands);
-                addIslandIfFound(adjacency, branch.getToBus().getId(), refBusId, checked, islands);
-            }
+            List<String> islands = outageIslands(net, scenario).stream()
+                    .map(component -> component.iterator().next() + ":" + component.size())
+                    .toList();
             return islands.isEmpty() ? "topology=refConnected" : "topology=island" + islands;
         } finally {
             restoreStatus(originalStatus);
         }
+    }
+
+    // Called after applying all actions, including any ties that reconnect an island.
+    private static List<Set<String>> outageIslands(AclfNetwork net, Scenario scenario) {
+        String refBusId = net.getRefBusId();
+        Map<String, List<String>> adjacency = activeAdjacency(net);
+        List<Set<String>> islands = new ArrayList<>();
+        Set<String> checked = new LinkedHashSet<>();
+        for (Action action : scenario.actions()) {
+            if (action.type() != ContingencyBranchOutageType.OPEN) {
+                continue;
+            }
+            AclfBranch branch = net.getBranch(action.branchId());
+            addIslandIfFound(adjacency, branch.getFromBus().getId(), refBusId, checked, islands);
+            addIslandIfFound(adjacency, branch.getToBus().getId(), refBusId, checked, islands);
+        }
+        return islands;
     }
 
     private static Map<String, List<String>> activeAdjacency(AclfNetwork net) {
@@ -873,7 +882,7 @@ public class DclfMixedActionComparisonTest extends CorePluginTestSetup {
             String seedBusId,
             String refBusId,
             Set<String> checked,
-            List<String> islands) {
+            List<Set<String>> islands) {
         if (!checked.add(seedBusId)) {
             return;
         }
@@ -897,7 +906,7 @@ public class DclfMixedActionComparisonTest extends CorePluginTestSetup {
             }
         }
         if (!reachesRef) {
-            islands.add(seedBusId + ":" + component.size());
+            islands.add(component);
         }
     }
 
@@ -941,7 +950,19 @@ public class DclfMixedActionComparisonTest extends CorePluginTestSetup {
         Map<String, Double> baseFlowMw = branchFlowsMw(baseAlgo, monitorIds, net.getBaseMva());
 
         Map<AclfBranch, Boolean> originalStatus = applyActions(net, scenario);
+        List<AclfBus> deactivated = new ArrayList<>();
         try {
+            // A singular island can pass numerical factorization with arbitrary flows.
+            // Replay the analyzer's de-energization policy using independent graph traversal.
+            for (Set<String> island : outageIslands(net, scenario)) {
+                for (String busId : island) {
+                    AclfBus bus = net.getBus(busId);
+                    if (bus.isActive()) {
+                        deactivated.add(bus);
+                        bus.setStatus(false);
+                    }
+                }
+            }
             ContingencyAnalysisAlgorithm directAlgo = createContingencyAnalysisAlgorithm(net);
             assertTrue(directAlgo.calculateDclf());
             Map<String, Double> directFlowMw = branchFlowsMw(directAlgo, monitorIds, net.getBaseMva());
@@ -966,6 +987,7 @@ public class DclfMixedActionComparisonTest extends CorePluginTestSetup {
             }
             return new Comparison(maxAbs, sumAbs / monitorIds.size(), maxAbs <= MW_TOLERANCE, worstMonitor);
         } finally {
+            deactivated.forEach(bus -> bus.setStatus(true));
             restoreStatus(originalStatus);
             assertTrue(createContingencyAnalysisAlgorithm(net).calculateDclf());
         }
@@ -996,7 +1018,8 @@ public class DclfMixedActionComparisonTest extends CorePluginTestSetup {
             double baseMva) {
         Map<String, Double> flows = new LinkedHashMap<>();
         for (String branchId : branchIds) {
-            flows.put(branchId, dclfAlgo.getBranchFlow(branchId) * baseMva);
+            AclfBranch branch = dclfAlgo.getNetwork().getBranch(branchId);
+            flows.put(branchId, branch.isActive() ? dclfAlgo.getBranchFlow(branch) * baseMva : 0.0);
         }
         return flows;
     }
