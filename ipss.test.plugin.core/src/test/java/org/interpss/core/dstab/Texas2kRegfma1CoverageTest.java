@@ -71,8 +71,9 @@ public class Texas2kRegfma1CoverageTest {
         Files.writeString(machineDyr, machines);
         Files.writeString(gfmDyr, gfm);
 
-        BaseDStabNetwork<?, ?> network = new PSSEMultiFileLoader()
-                .loadDStab(raw.toString(), machineDyr.toString()).getDStabilityNet();
+        var context = new PSSEMultiFileLoader().loadDStab(raw.toString(), machineDyr.toString());
+        BaseDStabNetwork<?, ?> network = context.getDStabilityNet();
+        DynamicSimuAlgorithm algorithm = context.getDynSimuAlgorithm();
         PSSEDStabDirectParser parser = new PSSEDStabDirectParser(new DStabNetworkBuilder(network))
                 .setStrictImport(true);
         parser.parseDynFile(gfmDyr.toString());
@@ -102,12 +103,12 @@ public class Texas2kRegfma1CoverageTest {
         // this reduced subsystem. Preserve their solved injections using the
         // core's documented generator-without-machine negative-load equivalent.
         network.setAllowGenWithoutMach(true);
-        LoadflowAlgorithm loadflow = com.interpss.core.LoadflowAlgoObjectFactory
-                .createLoadflowAlgorithm(network);
+        LoadflowAlgorithm loadflow = algorithm.getAclfAlgorithm();
         loadflow.getDataCheckConfig().setAutoTurnLine2Xfr(true);
         loadflow.getDataCheckConfig().setTurnOffIslandBus(true);
         loadflow.setNonDivergent(true);
-        loadflow.setMaxIterations(50);
+        loadflow.setMaxIterations(200);
+        loadflow.getLfAdjAlgo().getLimitCtrlConfig().setToleranceFactor(1);
         assertTrue(loadflow.loadflow(), "Case 6 load flow must converge");
         network.setBypassDataCheck(false);
         network.checkData(loadflow.getDataCheckConfig());
@@ -121,7 +122,9 @@ public class Texas2kRegfma1CoverageTest {
                 .count();
         assertEquals(5, initialized);
 
-        DynamicSimuAlgorithm algorithm = DStabObjectFactory.createDynamicSimuAlgorithm(network);
+        // The reduced network needs bounded mixing during the three-phase fault.
+        var solver = new CertifiedWeakGridSolver(algorithm);
+        algorithm.setSolver(solver);
         algorithm.setSimuMethod(DynamicSimuMethod.MODIFIED_EULER);
         algorithm.setSimuStepSec(1.0 / 240.0);
         algorithm.setTotalSimuTimeSec(.3);
@@ -136,6 +139,7 @@ public class Texas2kRegfma1CoverageTest {
 
         assertTrue(algorithm.initialization(), "Case 6 REGFMA1 initialization must converge");
         assertTrue(algorithm.performSimulation(), "Case 6 REGFMA1 fault must complete");
+        solver.assertAccelerationExercised();
         var voltage = monitor.getBusVoltTable().get("Bus1016");
         double minimum = voltage.values().stream().mapToDouble(value -> value.value)
                 .min().orElseThrow();

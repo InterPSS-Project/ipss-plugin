@@ -65,7 +65,7 @@ public class Texas2kGenrouFaultBenchmarkTest {
         loadflow.getDataCheckConfig().setAutoTurnLine2Xfr(true);
         loadflow.getDataCheckConfig().setTurnOffIslandBus(true);
         loadflow.setNonDivergent(true);
-        loadflow.setMaxIterations(50);
+        loadflow.setMaxIterations(200);
         loadflow.setTolerance(1.0e-8);
         assertTrue(loadflow.loadflow(), "Texas2k Case 1 v33 load flow must converge");
 

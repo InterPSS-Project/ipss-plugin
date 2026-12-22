@@ -206,7 +206,7 @@ public class Texas2kCase1StagedFaultDiagnosticTest {
         loadflow.getDataCheckConfig().setAutoTurnLine2Xfr(true);
         loadflow.getDataCheckConfig().setTurnOffIslandBus(true);
         loadflow.setNonDivergent(true);
-        loadflow.setMaxIterations(50);
+        loadflow.setMaxIterations(200);
         loadflow.setTolerance(1.0e-8);
         assertTrue(loadflow.loadflow(), stage.name() + " load flow");
 

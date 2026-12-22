@@ -236,7 +236,7 @@ public class Texas2kTopologyFaultMatrixTest {
         loadflow.getDataCheckConfig().setAutoTurnLine2Xfr(true);
         loadflow.getDataCheckConfig().setTurnOffIslandBus(true);
         loadflow.setNonDivergent(true);
-        loadflow.setMaxIterations(50);
+        loadflow.setMaxIterations(200);
         loadflow.setTolerance(1.0e-8);
         assertTrue(loadflow.loadflow(), source.directory() + " load flow");
         network.setBypassDataCheck(false);

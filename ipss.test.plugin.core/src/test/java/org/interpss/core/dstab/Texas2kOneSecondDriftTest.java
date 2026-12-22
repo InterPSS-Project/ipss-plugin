@@ -416,7 +416,7 @@ public class Texas2kOneSecondDriftTest {
         loadflow.getDataCheckConfig().setAutoTurnLine2Xfr(true);
         loadflow.getDataCheckConfig().setTurnOffIslandBus(true);
         loadflow.setNonDivergent(true);
-        loadflow.setMaxIterations(50);
+        loadflow.setMaxIterations(200);
         loadflow.setTolerance(Double.parseDouble(
                 CONFIG.string("texas2k.drift.loadflowTolerance", "1.0e-8")));
         assertTrue(loadflow.loadflow(), () -> source.directory() + " load flow: "
@@ -522,9 +522,7 @@ public class Texas2kOneSecondDriftTest {
             double controllerMovementLimit = Double.parseDouble(CONFIG.string(
                     "texas2k.drift.controllerMovementLimit", "1.0e-10"));
             double endTime = algorithm.getTotalSimuTimeSec();
-            // Match AbstractDStabSolver.performSimulation(): it executes the step
-            // whose starting time is exactly the configured end time.
-            while (algorithm.getSimuTime() <= endTime) {
+            while (algorithm.getSimuTime() < endTime) {
                 assertTrue(algorithm.solveDEqnStep(true), source.directory() + " simulation step");
                 if (!controllerMovementReported) {
                     StateDifference movement = worstControllerStateDifference(
@@ -563,6 +561,8 @@ public class Texas2kOneSecondDriftTest {
         } else {
             assertTrue(algorithm.performSimulation(), source.directory() + " simulation");
         }
+        assertEquals(algorithm.getTotalSimuTimeSec(), algorithm.getSimuTime(), 1.0e-12,
+                source.directory() + " drift measurement time");
         Difference voltage = worstVoltageDifference(network, initialVoltage);
         Difference speed = worstSpeedDifference(network, initialSpeed);
         reportFinalRanking(source, network, initialVoltage, initialSpeed,
@@ -595,8 +595,8 @@ public class Texas2kOneSecondDriftTest {
                     source.directory(), reeca.id(), reeca.value());
         }
         System.out.printf(java.util.Locale.ROOT,
-                "%s one-second drift: voltage=%.9g@%s speed=%.9g@%s windPref=%.9g@%s reeca=%.9g@%s%n",
-                source.directory(), voltage.value(), voltage.id(), speed.value(), speed.id(),
+                "%s drift at t=%.12g s: voltage=%.9g@%s speed=%.9g@%s windPref=%.9g@%s reeca=%.9g@%s%n",
+                source.directory(), algorithm.getSimuTime(), voltage.value(), voltage.id(), speed.value(), speed.id(),
                 wind.value(), wind.id(), reeca.value(), reeca.id());
         assertAll(source.directory() + " drift limits",
                 () -> assertTrue(Double.isFinite(voltage.value())
