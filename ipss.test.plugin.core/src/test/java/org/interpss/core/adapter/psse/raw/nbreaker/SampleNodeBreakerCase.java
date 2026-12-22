@@ -1,11 +1,19 @@
 package org.interpss.core.adapter.psse.raw.nbreaker;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeMap;
+
+import org.apache.commons.math3.complex.Complex;
+
+import com.interpss.core.aclf.AclfBus;
+import com.interpss.core.aclf.AclfNetwork;
 
 /** Add a small terminal overlay to the tracked bus-branch case without changing its dispatch. */
 public final class SampleNodeBreakerCase {
@@ -58,5 +66,25 @@ public final class SampleNodeBreakerCase {
         String marker = "0 / END OF SUBSTATION DATA";
         if (!raw.contains(marker)) throw new IllegalStateException("Missing substation section");
         return Files.writeString(directory.resolve("overlay.raw"), raw.replace(marker, overlay + marker)).toString();
+    }
+
+    public static void assertSwingPowers(AclfNetwork net) {
+        // Tracked v36 dispatch, 100 MVA base. The two DC orders at Bus301
+        // are 1490.65 and 1500 MW. Only the main island changes on activation.
+        assertSwingPower(net, "Bus301", 29.9065, 9.23249);
+        assertSwingPower(net, "Bus401", 3.21, 1.4748);
+        assertSwingPower(net, "Bus402", 3.21, 1.4748);
+        if (net.getBus("Bus208").isActive())
+            assertSwingPower(net, "Bus3011", 11.38895, 1.30205);
+        else
+            assertSwingPower(net, "Bus3011", 11.38988, 1.30194);
+    }
+
+    private static void assertSwingPower(AclfNetwork net, String busId, double p, double q) {
+        AclfBus bus = net.getBus(busId);
+        assertTrue(bus.isSwing(), busId);
+        Complex pq = bus.powerIntoNet();
+        assertEquals(p, pq.getReal(), 1.0e-3, busId + " P");
+        assertEquals(q, pq.getImaginary(), 1.0e-3, busId + " Q");
     }
 }

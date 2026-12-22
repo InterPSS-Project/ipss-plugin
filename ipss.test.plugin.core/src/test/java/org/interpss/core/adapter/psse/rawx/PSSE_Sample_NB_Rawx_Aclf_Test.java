@@ -9,8 +9,8 @@ import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.Set;
 
-import org.apache.commons.math3.complex.Complex;
 import org.interpss.CorePluginTestSetup;
+import org.interpss.core.adapter.psse.raw.nbreaker.SampleNodeBreakerCase;
 import org.interpss.fadapter.psse.PSSEJsonDirectParser;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
@@ -28,7 +28,7 @@ import com.interpss.core.funcImpl.zeroz.AclfNetZeroZBranchHelper;
 
 /**
  * Mirrors {@link org.interpss.nbreaker.PSSE_Sample_NB_Aclf_Sample}: init mismatch,
- * activated / maintenance / activate-then-topo ACLF solves on {@code sample_nb.raw}.
+ * activated / maintenance / activate-then-topo ACLF solves on {@code sample_nb.rawx}.
  */
 public class PSSE_Sample_NB_Rawx_Aclf_Test extends CorePluginTestSetup {
 
@@ -79,10 +79,7 @@ public class PSSE_Sample_NB_Rawx_Aclf_Test extends CorePluginTestSetup {
 
 		assertEquals(49, countActiveBuses(net));
 		assertEquals(55, countActiveBranches(net));
-		assertSwingPower(net, "Bus301", 29.9231, 9.1823);
-		assertSwingPower(net, "Bus401", 3.21, 1.4748);
-		assertSwingPower(net, "Bus402", 3.21, 1.4748);
-		assertSwingPower(net, "Bus3011", 11.3835, 1.2849);
+		SampleNodeBreakerCase.assertSwingPowers(net);
 	}
 
 	@Test
@@ -95,10 +92,7 @@ public class PSSE_Sample_NB_Rawx_Aclf_Test extends CorePluginTestSetup {
 
 		assertEquals(46, countActiveBuses(net));
 		assertEquals(52, countActiveBranches(net));
-		assertSwingPower(net, "Bus301", 29.9231, 9.1823);
-		assertSwingPower(net, "Bus401", 3.21, 1.4748);
-		assertSwingPower(net, "Bus402", 3.21, 1.4748);
-		assertSwingPower(net, "Bus3011", 11.3835, 1.2849);
+		SampleNodeBreakerCase.assertSwingPowers(net);
 	}
 
 	@Test
@@ -114,10 +108,7 @@ public class PSSE_Sample_NB_Rawx_Aclf_Test extends CorePluginTestSetup {
 		// Same footprint as the maintenance network after topo turns off open-switch equipment
 		assertEquals(46, countActiveBuses(net));
 		assertEquals(52, countActiveBranches(net));
-		assertSwingPower(net, "Bus301", 29.9231, 9.1823);
-		assertSwingPower(net, "Bus401", 3.21, 1.4748);
-		assertSwingPower(net, "Bus402", 3.21, 1.4748);
-		assertSwingPower(net, "Bus3011", 11.3835, 1.2849);
+		SampleNodeBreakerCase.assertSwingPowers(net);
 	}
 
 	private static AclfNetwork parseAndConfigure() throws Exception {
@@ -159,13 +150,5 @@ public class PSSE_Sample_NB_Rawx_Aclf_Test extends CorePluginTestSetup {
 
 	private static long countActiveBranches(AclfNetwork net) {
 		return net.getBranchList().stream().filter(b -> b.isActive()).count();
-	}
-
-	private static void assertSwingPower(AclfNetwork net, String busId, double p, double q) {
-		AclfBus bus = net.getBus(busId);
-		assertTrue(bus.isSwing(), busId);
-		Complex pq = bus.powerIntoNet();
-		assertEquals(p, pq.getReal(), 1.0e-3, busId + " P");
-		assertEquals(q, pq.getImaginary(), 1.0e-3, busId + " Q");
 	}
 }

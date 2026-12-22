@@ -7,7 +7,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.HashSet;
 import java.util.Set;
 
-import org.apache.commons.math3.complex.Complex;
 import org.interpss.CorePluginTestSetup;
 import org.interpss.fadapter.psse.PSSEDirectParser;
 import org.junit.jupiter.api.Tag;
@@ -79,7 +78,7 @@ public class PSSE_Sample_NB_Aclf_Test extends CorePluginTestSetup {
 
 		assertEquals(49, countActiveBuses(net));
 		assertEquals(55, countActiveBranches(net));
-		assertSwingPowers(net);
+		SampleNodeBreakerCase.assertSwingPowers(net);
 	}
 
 	@Test
@@ -93,7 +92,7 @@ public class PSSE_Sample_NB_Aclf_Test extends CorePluginTestSetup {
 
 		assertEquals(46, countActiveBuses(net));
 		assertEquals(52, countActiveBranches(net));
-		assertSwingPowers(net);
+		SampleNodeBreakerCase.assertSwingPowers(net);
 	}
 
 	@Test
@@ -110,7 +109,7 @@ public class PSSE_Sample_NB_Aclf_Test extends CorePluginTestSetup {
 		// Same footprint as the maintenance network after topo turns off open-switch equipment
 		assertEquals(46, countActiveBuses(net));
 		assertEquals(52, countActiveBranches(net));
-		assertSwingPowers(net);
+		SampleNodeBreakerCase.assertSwingPowers(net);
 	}
 
 	private AclfNetwork parseAndConfigure() throws Exception {
@@ -153,25 +152,5 @@ public class PSSE_Sample_NB_Aclf_Test extends CorePluginTestSetup {
 
 	private static long countActiveBranches(AclfNetwork net) {
 		return net.getBranchList().stream().filter(b -> b.isActive()).count();
-	}
-
-	private static void assertSwingPowers(AclfNetwork net) {
-		// Tracked v36 dispatch, 100 MVA base. The two DC orders at Bus301
-		// are 1490.65 and 1500 MW. Only the main island changes on activation.
-		assertSwingPower(net, "Bus301", 29.9065, 9.23249);
-		assertSwingPower(net, "Bus401", 3.21, 1.4748);
-		assertSwingPower(net, "Bus402", 3.21, 1.4748);
-		if (net.getBus("Bus208").isActive())
-			assertSwingPower(net, "Bus3011", 11.38895, 1.30205);
-		else
-			assertSwingPower(net, "Bus3011", 11.38988, 1.30194);
-	}
-
-	private static void assertSwingPower(AclfNetwork net, String busId, double p, double q) {
-		AclfBus bus = net.getBus(busId);
-		assertTrue(bus.isSwing(), busId);
-		Complex pq = bus.powerIntoNet();
-		assertEquals(p, pq.getReal(), 1.0e-3, busId + " P");
-		assertEquals(q, pq.getImaginary(), 1.0e-3, busId + " Q");
 	}
 }
