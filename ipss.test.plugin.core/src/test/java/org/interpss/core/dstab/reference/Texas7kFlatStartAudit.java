@@ -3,6 +3,7 @@ package org.interpss.core.dstab.reference;
 import java.nio.file.*;
 import java.util.*;
 import com.google.gson.GsonBuilder;
+import com.interpss.core.algo.LoadflowAlgorithm;
 import com.interpss.dstab.algo.DynamicSimuAlgorithm;
 import com.interpss.dstab.algo.DynamicSimuMethod;
 import com.interpss.dstab.mach.Machine;
@@ -13,6 +14,17 @@ import org.interpss.fadapter.psse.PsseDStabSolver;
 /** All-bus no-event diagnostic; acceptance requires a complete imported stack as a separate gate. */
 public final class Texas7kFlatStartAudit {
     private Texas7kFlatStartAudit(){}
+
+    public static void configureDynamicLoadflow(LoadflowAlgorithm lf) {
+        lf.getDataCheckConfig().setAutoTurnLine2Xfr(true);
+        lf.getDataCheckConfig().setTurnOffIslandBus(true);
+        lf.setNonDivergent(true);
+        // Let remote voltage controls settle and keep the initial mismatch below
+        // the controller-state drift threshold without adding a startup current.
+        lf.setMaxIterations(200);
+        lf.setTolerance(1.e-10);
+    }
+
     private static final class AuditSolver extends PsseDStabSolver {
         AuditSolver(DynamicSimuAlgorithm algorithm,double tolerance){super(algorithm);converge_tol=tolerance;}
     }
@@ -54,8 +66,7 @@ public final class Texas7kFlatStartAudit {
             net.setStaticLoadModel(com.interpss.dstab.StaticLoadModel.CONST_I);
             net.setReactiveStaticLoadModel(com.interpss.dstab.StaticLoadModel.CONST_Z);
             net.setStaticLoadIncludedInYMatrix(false);net.setStaticLoadZPartInYMatrix(true);
-            lf.getDataCheckConfig().setAutoTurnLine2Xfr(true);lf.getDataCheckConfig().setTurnOffIslandBus(true);
-            lf.setNonDivergent(true);lf.setMaxIterations(50);lf.setTolerance(.001);
+            configureDynamicLoadflow(lf);
             if(!lf.loadflow())throw new IllegalStateException("Power flow failed: "+net.maxMismatch(com.interpss.core.algo.AclfMethodType.NR));
             result.put("power_flow_mismatch",net.maxMismatch(com.interpss.core.algo.AclfMethodType.NR).toString());
             algorithm.setSimuStepSec(step);algorithm.setSimuMethod(DynamicSimuMethod.MODIFIED_EULER);

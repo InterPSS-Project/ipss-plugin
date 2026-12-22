@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 import java.nio.file.*;
 import org.interpss.IpssCorePlugin;
+import org.interpss.core.dstab.reference.Texas7kFlatStartAudit;
 import org.interpss.fadapter.psse.PSSEMultiFileLoader;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.io.TempDir;
@@ -21,16 +22,24 @@ public class Texas7kSimulationTest {
     @Test void optimizedCaseHoldsAllBusAndControllerStatesForTenSeconds(@TempDir Path directory)throws Exception {
         assertCompleteCaseEquilibrium(true,directory);
     }
+    @Test void optimizedExciterNeedsTwoLocalStepsAtFiveMilliseconds(@TempDir Path directory)throws Exception {
+        assumeTrue(Files.isRegularFile(ROOT.resolve("Texas7k_20210804.dyr")),"Private Texas7k inputs unavailable");
+        var result=Texas7kFlatStartAudit.run(ROOT,directory.resolve("coarse"),.01,1e-4,true,0.,.005);
+        var counts=(java.util.Map<?,?>)result.get("resolved_exciter_substeps");
+        assertEquals(2,counts.get("Bus200169-mach1"),"The stiff EXAC2 mode requires local resolution at 5 ms");
+    }
     private void assertCompleteCaseEquilibrium(boolean optimized,Path directory)throws Exception {
         assumeTrue(Files.isRegularFile(ROOT.resolve("Texas7k_20210804.dyr")),"Private Texas7k inputs unavailable");
         Path output=directory.resolve("flat");
-        var result=org.interpss.core.dstab.reference.Texas7kFlatStartAudit.run(ROOT,output,10,1e-4,optimized);
+        var result=Texas7kFlatStartAudit.run(ROOT,output,10,1e-4,optimized);
         assertEquals(true,result.get("import_complete"));assertEquals(120,result.get("bsg_entries"));
         assertEquals(java.util.List.of(),result.get("disabled_controllers"));
         if(optimized) {
             var counts=(java.util.Map<?,?>)result.get("resolved_exciter_substeps");
             assertEquals(137,counts.size(),"Every additional active exciter must be bound");
-            assertEquals(2,counts.get("Bus200169-mach1"),"The stiff EXAC2 mode requires local resolution");
+            // The corrected EXAC2 |A| cutoff leaves this initial field unsaturated.
+            // The resulting poles fit one 1/240 s step, but require two at 5 ms.
+            assertEquals(1,counts.get("Bus200169-mach1"));
         }
         assertTrue((double)result.get("max_voltage_drift_pu")<1e-6);
         assertTrue((double)result.get("max_speed_drift_pu")<1e-8);
@@ -73,8 +82,8 @@ public class Texas7kSimulationTest {
         var context=loader.loadDStab(ROOT.resolve("Texas7k_20210804.RAW").toString(),ROOT.resolve("Texas7k_20210804.dyr").toString());
         assertTrue(loader.getLastDynamicImportReport().isStrictlyComplete(),loader.getLastDynamicImportReport().failureSummary());
         var net=context.getDStabilityNet();var algorithm=context.getDynSimuAlgorithm();var lf=algorithm.getAclfAlgorithm();
-        lf.getDataCheckConfig().setAutoTurnLine2Xfr(true);lf.getDataCheckConfig().setTurnOffIslandBus(true);
-        lf.setNonDivergent(true);lf.setMaxIterations(50);lf.setTolerance(.001);assertTrue(lf.loadflow());
+        Texas7kFlatStartAudit.configureDynamicLoadflow(lf);
+        assertTrue(lf.loadflow());
         net.setStaticLoadModel(com.interpss.dstab.StaticLoadModel.CONST_I);
         net.setReactiveStaticLoadModel(com.interpss.dstab.StaticLoadModel.CONST_Z);
         net.setStaticLoadIncludedInYMatrix(false);net.setStaticLoadZPartInYMatrix(true);
@@ -112,8 +121,7 @@ public class Texas7kSimulationTest {
                 &&entry.status()==org.interpss.fadapter.psse.dyr.DynamicModelImportStatus.ATTACHED).count());
         System.out.println("TEXAS7K_IMPORT "+report.failureSummary()+" gaps="+gaps);
         var algorithm=context.getDynSimuAlgorithm();var lf=algorithm.getAclfAlgorithm();
-        lf.getDataCheckConfig().setAutoTurnLine2Xfr(true);lf.getDataCheckConfig().setTurnOffIslandBus(true);
-        lf.setNonDivergent(true);lf.setMaxIterations(50);lf.setTolerance(.001);
+        Texas7kFlatStartAudit.configureDynamicLoadflow(lf);
         assertTrue(lf.loadflow());algorithm.setSimuMethod(DynamicSimuMethod.MODIFIED_EULER);
         algorithm.setSimuStepSec(1./240);algorithm.setTotalSimuTimeSec(.1);
         var monitor=new StateMonitor();monitor.addBusStdMonitor(new String[]{"Bus111180","Bus150502","Bus230272"});

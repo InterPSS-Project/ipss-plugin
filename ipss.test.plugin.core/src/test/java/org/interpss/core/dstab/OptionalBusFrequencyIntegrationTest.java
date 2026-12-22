@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.util.*;
 import org.junit.jupiter.api.Test;
 import org.interpss.IpssCorePlugin;
+import org.interpss.core.dstab.reference.Texas7kFlatStartAudit;
 import org.interpss.fadapter.psse.*;
 import com.interpss.dstab.algo.dynamic.*;
 import com.interpss.dstab.algo.DynamicSimuMethod;
@@ -21,8 +22,8 @@ class OptionalBusFrequencyIntegrationTest {
         IpssCorePlugin.init();IpssCorePlugin.configureSparseSolver("java-klu");
         var context=new PSSEMultiFileLoader().loadDStab(root.resolve("Texas7k_20210804.RAW").toString(),root.resolve("Texas7k_20210804.dyr").toString());
         var algorithm=context.getDynSimuAlgorithm();var network=context.getDStabilityNet();var lf=algorithm.getAclfAlgorithm();
-        lf.getDataCheckConfig().setAutoTurnLine2Xfr(true);lf.getDataCheckConfig().setTurnOffIslandBus(true);
-        lf.setNonDivergent(true);lf.setMaxIterations(50);lf.setTolerance(.001);assertTrue(lf.loadflow());
+        Texas7kFlatStartAudit.configureDynamicLoadflow(lf);
+        assertTrue(lf.loadflow());
         network.setStaticLoadModel(com.interpss.dstab.StaticLoadModel.CONST_I);
         network.setReactiveStaticLoadModel(com.interpss.dstab.StaticLoadModel.CONST_Z);
         network.setStaticLoadIncludedInYMatrix(false);network.setStaticLoadZPartInYMatrix(true);
