@@ -74,9 +74,9 @@ public class CompositeMotorRecloseTest {
         }
     }
 
-    @ParameterizedTest @org.junit.jupiter.params.provider.ValueSource(ints={1,2})
-    void repeatedHistorySurvivesWarmCopyAndReadOnlyObservation(int stage)throws Exception {
-        var bus=bus("source");var motor=new com.interpss.dstab.dynLoad.impl.InductionMotorImpl(bus,"M");
+    private static com.interpss.dstab.dynLoad.impl.InductionMotorImpl protectedMotor(
+            com.interpss.dstab.DStabBus bus, int stage) throws Exception {
+        var motor=new com.interpss.dstab.dynLoad.impl.InductionMotorImpl(bus,"M");
         motor.setXm(3);motor.setXl(.07);motor.setRa(.032);motor.setXr1(.2);motor.setRr1(.01);
         motor.setMvaBase(50);motor.setH(1);motor.setLoadPercent(50);motor.setRatedVoltage(1000);
         motor.setInitLoadPQ(new org.apache.commons.math3.complex.Complex(.3,.12));
@@ -84,6 +84,34 @@ public class CompositeMotorRecloseTest {
         motor.setVtr2(stage==2?.8:0);motor.setTtr2(.005);motor.setFtr2(stage==2?.25:0);motor.setVrc2(.9);motor.setTrc2(.01);
         motor.setLegacyCompositeProtectionScheduling(true);
         assertTrue(motor.initStates());
+        return motor;
+    }
+
+    @org.junit.jupiter.api.Test
+    void repeatedTripsPublishBeforeChangingOnlineFraction() throws Exception {
+        var bus = bus("source");
+        var motor = protectedMotor(bus, 1);
+        // Motor A action times from docs/dynamic-models/cmldblu1-induction-reclose.md.
+        // Drive the protection input directly, with two 50 ms sags and 0.5 ms steps.
+        double expectedOnline = 1;
+        for (int step = 1; step <= 600; step++) {
+            double startMs = (step - 1) * .5;
+            double endMs = step * .5;
+            boolean sag = (startMs >= 50 && startMs < 100) || (startMs >= 200 && startMs < 250);
+            bus.setVoltage(new org.apache.commons.math3.complex.Complex(sag ? .7 : 1, 0));
+            motor.afterStep(.0005);
+
+            boolean tripped = (endMs >= 55 && endMs < 110) || (endMs >= 205 && endMs < 260);
+            double expectedUv = tripped ? .75 : 1;
+            assertEquals(expectedUv, motor.getFuv(), 0, "Published fraction at " + endMs + " ms");
+            assertEquals(expectedOnline, motor.getFonline(), 0, "Applied fraction at " + endMs + " ms");
+            expectedOnline = expectedUv;
+        }
+    }
+
+    @ParameterizedTest @org.junit.jupiter.params.provider.ValueSource(ints={1,2})
+    void repeatedHistorySurvivesWarmCopyAndReadOnlyObservation(int stage)throws Exception {
+        var bus=bus("source");var motor=protectedMotor(bus,stage);
         com.interpss.dstab.dynLoad.impl.InductionMotorImpl copy=null;
         int changes=0;double prior=1;
         for(int i=0;i<500;i++) {

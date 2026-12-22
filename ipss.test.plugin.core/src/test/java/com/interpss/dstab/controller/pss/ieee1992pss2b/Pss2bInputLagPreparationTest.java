@@ -9,6 +9,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.Arguments;
+import com.interpss.dstab.controller.cml.field.block.DelayControlBlock;
 import com.interpss.dstab.controller.pss.ieee1992pss2b.Ieee1992PSS2BStabilizerData;
 
 /** Independent input-transducer boundary controls, preserving both integration paths. */
@@ -77,6 +78,32 @@ public class Pss2bInputLagPreparationTest {
         return java.util.stream.Stream.of("0p0005","0p00025").flatMap(grid->
                 java.util.stream.Stream.of(1,2).flatMap(slot->
                 java.util.stream.Stream.of("0","2","2p1").map(ratio->Arguments.of(grid,slot,ratio))));
+    }
+
+    @ParameterizedTest(name="lag response {0}, input={1}, ratio={2}") @MethodSource("sourceProfiles")
+    void transducerStepResponseAtPreparationBoundary(String grid, int slot, String ratio) throws Exception {
+        IpssCorePlugin.init();
+        var model = Pss2bCompiledStageTest.model(false, 5, 1);
+        double step = Double.parseDouble(grid.replace('p', '.'));
+        double entered = (float)(step * Double.parseDouble(ratio.replace('p', '.')));
+        model.getData().setKs2(.5);
+        if (slot == 1) model.getData().setT6(entered);
+        else model.getData().setT7(entered);
+        model.configureIntegrationStep(step);
+        assertTrue(model.initStates(model.getMachine().getDStabBus(), model.getMachine()));
+        var input = slot == 1 ? model.inputPath1 : model.inputPath2;
+        var lag = (DelayControlBlock) input.getFieldWrapperList().stream()
+                .filter(w -> w.getFieldName().equals("delayBlock")).findFirst().orElseThrow().getField();
+        assertTrue(lag.initStateY0(0.));
+        // A constant step gives y(h) = K*u*(r - r^2/2) under modified Euler,
+        // r = h/T. The 0 and 2h profiles are algebraic at both stages.
+        double target = slot == 1 ? .2 : .1;
+        boolean active = ratio.equals("2p1");
+        double r = active ? step / entered : 1.;
+        lag.eulerStep1(.2, step);
+        assertEquals(target * r, lag.getY(), 1e-12);
+        lag.eulerStep2(.2, step);
+        assertEquals(active ? target * (r - .5*r*r) : target, lag.getY(), 1e-12);
     }
 
     @ParameterizedTest(name="output reconstruction {0}, input={1}, ratio={2}") @MethodSource("sourceProfiles")

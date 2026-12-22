@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import com.interpss.core.acsc.fault.SimpleFaultCode;
@@ -25,6 +26,35 @@ import com.interpss.dstab.cache.StateMonitor;
 /** Independent constant-gamma controls, including rectifier minimum-angle limitation. */
 public class Cdc6tConstantGammaTest extends CorePluginTestSetup {
     @TempDir Path folder;
+
+    // Ideal two-bridge links have no overlap. At 1 kA the 5-ohm line drops 5 kV.
+    // The inverter sets 90% of its open-circuit voltage unless the rectifier
+    // reaches 96% of its own. A scheduled 500 kV must not clip constant gamma.
+    @ParameterizedTest
+    @CsvSource({"1.0, 0.9, 450500, 445500", "1.0, 1.1, 549500, 544500", "0.8, 1.0, 460800, 455800"})
+    void idealBridgePowerAndAnglesAtBothControlLimits(double vr, double vi, double rectVolts, double invVolts) {
+        double bridgeFactor = 6 * Math.sqrt(2) / Math.PI;
+        var link = JavaFirstCdc6tOwnership.link(
+                new Cdc6tConverterBoundary(true, 2, 600000 / bridgeFactor, 1, 1, 0, 1e8),
+                new Cdc6tConverterBoundary(false, 2, 550000 / bridgeFactor, 1, 1, 0, 1e8),
+                5, Math.acos(.96), Math.acos(.90), Cdc6tConductingLink.InverterControl.CONSTANT_GAMMA);
+        var order = new Cdc6tCurrentOrder(Cdc6tCurrentOrder.Mode.POWER, -500, 500, 0);
+        double current = order.amperes(500000, 505000, 0);
+        assertEquals(1000, current, 1e-10);
+        double[] output = new double[8];
+        link.evaluate(vr, vi, current, order.inverterVoltage(current), output, 0);
+        assertEquals(rectVolts, output[6], 1e-7);
+        assertEquals(invVolts, output[7], 1e-7);
+        // With zero overlap, apparent power is open-circuit DC voltage times current.
+        double pr = rectVolts / 1e5, pi = invVolts / 1e5;
+        assertEquals(pr, output[0], 1e-12);
+        assertEquals(-pi, output[3], 1e-12);
+        assertEquals(Math.sqrt(36 * vr * vr - pr * pr), output[1], 1e-12);
+        assertEquals(Math.sqrt(30.25 * vi * vi - pi * pi), output[4], 1e-12);
+        assertEquals(Math.acos(pr / (6 * vr)), output[2], 1e-12);
+        assertEquals(Math.acos(pi / (5.5 * vi)), output[5], 1e-12);
+    }
+
     static java.util.stream.Stream<Arguments> profiles(){
         return java.util.stream.Stream.of("fixed-inverter","fixed-rectifier","limited-inverter","limited-rectifier","order-current","order-inverter-power","order-rectifier-power","order-half-inverter-power","low","high","rectifier","schedule495","schedule505","rectifier-power")
                 .flatMap(p->java.util.stream.Stream.of(false,true).map(s->Arguments.of(p,s)));
