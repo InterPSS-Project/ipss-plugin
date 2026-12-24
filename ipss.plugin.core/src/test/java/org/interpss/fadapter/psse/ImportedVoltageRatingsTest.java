@@ -21,7 +21,7 @@ import com.interpss.state.snapshot.BaseAclfNetworkSnapshotFactory;
 public class ImportedVoltageRatingsTest {
     @TempDir Path temporary;
 
-    @Test public void positionalRawKeepsDistinctRatingsAndLeavesControlVoltageLimitsAlone() throws Exception {
+    @Test public void positionalRawImportsNormalBusLimitsSeparatelyFromEmergencyRatings() throws Exception {
         String buses = """
                 1,'SWING',230,3,1,1,1,1.01,0.0,1.05,0.95,1.10,0.90
                 2,'NORMAL',230,1,1,1,1,1.00,0.0,1.04,0.96,1.10,
@@ -33,8 +33,6 @@ public class ImportedVoltageRatingsTest {
         var replay = BaseAclfNetworkSnapshotFactory.createReplayCopy(net);
         var ratings = (AclfEmergencyVoltageLimits) replay.getExtraInfo().get(AclfEmergencyVoltageLimits.NETWORK_EXTRA_INFO_KEY);
         assertEquals(new PsseBusVoltageRatings.VoltageBand(0.90, 1.10), ratings.forBus("Bus1"));
-        assertEquals(net.getBus("Bus4").getVLimit().getMin(), net.getBus("Bus1").getVLimit().getMin(), 0.0);
-        assertEquals(net.getBus("Bus4").getVLimit().getMax(), net.getBus("Bus1").getVLimit().getMax(), 0.0);
     }
 
     @Test public void namedRawxRatingsAreIndependentOfColumnOrderAndMissingBounds() throws Exception {
@@ -93,5 +91,15 @@ public class ImportedVoltageRatingsTest {
         assertNull(noEmergency.emergency());
         assertTrue(PsseBusVoltageRatings.find(net, "Bus3").isEmpty());
         assertTrue(PsseBusVoltageRatings.find(net, "Bus4").isEmpty());
+        assertLimits(net, "Bus1", 0.95, 1.05);
+        assertLimits(net, "Bus2", 0.96, 1.04);
+        assertLimits(net, "Bus3", 0.90, 1.10);
+        assertLimits(net, "Bus4", 0.90, 1.10);
+    }
+
+    private static void assertLimits(AclfNetwork net, String id, double min, double max) {
+        var limits = net.getBus(id).getVLimit();
+        assertEquals(min, limits.getMin(), 0.0, id);
+        assertEquals(max, limits.getMax(), 0.0, id);
     }
 }

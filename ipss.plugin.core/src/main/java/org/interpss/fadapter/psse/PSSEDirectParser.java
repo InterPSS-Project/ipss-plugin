@@ -396,9 +396,11 @@ public class PSSEDirectParser {
                 vm, Math.toRadians(va), areaId, zoneId, ownerId);
         applyNameTagMetadata(rec, bus);
         if (version >= 33) {
-            PsseBusVoltageRatings.put(builder.getBaseNetwork(), busId,
+            var normal = PsseBusVoltageRatings.put(builder.getBaseNetwork(), busId,
                     rec.getDouble(10, Double.NaN), rec.getDouble(9, Double.NaN),
                     rec.getDouble(12, Double.NaN), rec.getDouble(11, Double.NaN));
+            builder.setBusVoltageLimit(busId, normal == null ? 1.1 : normal.maximumPu(),
+                    normal == null ? 0.9 : normal.minimumPu());
         }
 
         if (ide == 4) bus.setStatus(false);

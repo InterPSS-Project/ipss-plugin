@@ -49,12 +49,12 @@ public record PsseBusVoltageRatings(VoltageBand normal, VoltageBand emergency) {
         }
     }
 
-    static void put(BaseAclfNetwork<?, ?> network, String busId, double normalMin, double normalMax,
+    static VoltageBand put(BaseAclfNetwork<?, ?> network, String busId, double normalMin, double normalMax,
             double emergencyMin, double emergencyMax) {
         VoltageBand normal = VoltageBand.of(normalMin, normalMax);
         VoltageBand emergency = normal != null && normalMin == emergencyMin && normalMax == emergencyMax
                 ? normal : VoltageBand.of(emergencyMin, emergencyMax);
-        if (normal == null && emergency == null) return;
+        if (normal == null && emergency == null) return null;
 
         @SuppressWarnings("unchecked")
         var ratings = (Map<String, PsseBusVoltageRatings>) network.getExtraInfo()
@@ -62,5 +62,6 @@ public record PsseBusVoltageRatings(VoltageBand normal, VoltageBand emergency) {
         ratings.put(busId, new PsseBusVoltageRatings(normal, emergency));
         network.getExtraInfo().computeIfAbsent(AclfEmergencyVoltageLimits.NETWORK_EXTRA_INFO_KEY,
                 ignored -> new ImportedEmergencyLimits(ratings));
+        return normal;
     }
 }

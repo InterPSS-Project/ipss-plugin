@@ -27,6 +27,41 @@ import org.interpss.fadapter.psse.PsseRev;
 public class PSSE_AutoVersion_Bus0_Regression_Test extends CorePluginTestSetup {
 
 	@Test
+	public void rawBusNormalVoltageLimitsAreImported() throws Exception {
+		Path raw = Files.createTempFile("psse_voltage_limits", ".RAW");
+		try {
+			Files.writeString(raw, minimalV36RawWithLocalTapControl().replace(
+					"1.10000,0.90000,1.10000,0.90000",
+					"1.07000,0.93000,1.15000,0.85000"));
+			AclfNetwork net = loadWithAutoDetectedVersion(raw.toString());
+			assertEquals(1.07, net.getBus("Bus1").getVLimit().getMax(), 1e-9);
+			assertEquals(0.93, net.getBus("Bus1").getVLimit().getMin(), 1e-9);
+			assertEquals(1.07, net.getBus("Bus2").getVLimit().getMax(), 1e-9);
+			assertEquals(0.93, net.getBus("Bus2").getVLimit().getMin(), 1e-9);
+		}
+		finally {
+			Files.deleteIfExists(raw);
+		}
+	}
+
+	@Test
+	public void rawBusMissingOrBlankVoltageLimitsUseDefaults() throws Exception {
+		Path raw = Files.createTempFile("psse_default_voltage_limits", ".RAW");
+		try {
+			for (String limits : new String[] { "", ",,," }) {
+				Files.writeString(raw, minimalV36RawWithLocalTapControl().replace(
+						",1.10000,0.90000,1.10000,0.90000\n", limits + "\n"));
+				AclfNetwork net = loadWithAutoDetectedVersion(raw.toString());
+				assertEquals(1.1, net.getBus("Bus1").getVLimit().getMax(), 1e-9);
+				assertEquals(0.9, net.getBus("Bus1").getVLimit().getMin(), 1e-9);
+			}
+		}
+		finally {
+			Files.deleteIfExists(raw);
+		}
+	}
+
+	@Test
 	public void ieee9V36_autoVersion_noBus0() throws Exception {
 		AclfNetwork net = loadWithAutoDetectedVersion("testData/psse/v36/ieee9_v36.raw");
 

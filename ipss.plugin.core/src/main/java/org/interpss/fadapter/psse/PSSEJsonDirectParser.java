@@ -417,9 +417,11 @@ public class PSSEJsonDirectParser {
         BaseAclfBus bus = builder.addBus(busId, name, busNum, baseKv * 1000.0,
                 vm, Math.toRadians(va), areaId, zoneId, ownerId);
 
-        PsseBusVoltageRatings.put(builder.getBaseNetwork(), busId,
+        var normal = PsseBusVoltageRatings.put(builder.getBaseNetwork(), busId,
                 getDouble(row, "nvlo", Double.NaN), getDouble(row, "nvhi", Double.NaN),
                 getDouble(row, "evlo", Double.NaN), getDouble(row, "evhi", Double.NaN));
+        builder.setBusVoltageLimit(busId, normal == null ? 1.1 : normal.maximumPu(),
+                normal == null ? 0.9 : normal.minimumPu());
 
         if (ide == 4) bus.setStatus(false);
         if (ide == 3) {
