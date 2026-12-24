@@ -10,6 +10,7 @@ import org.junit.jupiter.api.io.TempDir;
  * RAW is genuinely imported; CDC constants and marker are attached
  * programmatically after LF. This does not cover native CDC DYR decoding.
  */
+@org.junit.jupiter.api.Tag("hvdc-two-processors")
 class Cdc6tPhysicalEngineTest {
  @TempDir Path folder;
  @Test void coldSentinelsAndFirstPositiveBoundaryMatchOriginalOrdinaryRuntime()throws Exception{RunCdcComparison.main(new String[]{folder.resolve("cold").toString(),"1"});}

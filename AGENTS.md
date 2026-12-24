@@ -3,8 +3,8 @@
 ## Project Overview
 
 - **Purpose** — Extend the InterPSS Core engine with file adapters, study workflows, three-phase simulation, and other power-system applications.
-- **Tech Stack** — Java 21, Maven, InterPSS Core, IEEE Open Data Model, Eclipse EMF, JUnit 5 and Surefire, and Python 3 verification tools.
-- **Package Manager** — Use Maven (`mvn`) from the repository root with a Java 21 JDK. Use the configured `codeartifact` server for private dependencies or install matching sibling build artifacts into the local Maven repository.
+- **Tech Stack** — Java 25, Maven, InterPSS Core, IEEE Open Data Model, Eclipse EMF, JUnit 5 and Surefire, and Python 3 verification tools.
+- **Package Manager** — Use Maven (`mvn`) from the repository root with a Java 25 JDK. Use the configured `codeartifact` server for private dependencies or install matching sibling build artifacts into the local Maven repository.
 
 ## Essential Commands
 

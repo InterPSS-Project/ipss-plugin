@@ -37,7 +37,7 @@ jobs:
     - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
       with:
         distribution: temurin
-        java-version: '21'
+        java-version: '25'
     - name: Configure verify credentials
       uses: aws-actions/configure-aws-credentials@61815dcd50bd041e203e49132bacad1fd04d2708
       with:
@@ -122,7 +122,7 @@ jobs:
     - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
       with:
         distribution: temurin
-        java-version: '21'
+        java-version: '25'
     - name: Download this run verified artifacts
       uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
       with:

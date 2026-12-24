@@ -3,7 +3,10 @@ ipss-plugin
 
 ##### Java Runtime
 
-Starting from 2025/12, the default Java version for the plugin model is Java-21.
+Build and run Plugin with JDK 25. Check the JDK selected by Maven with `mvn -version`.
+For a local build, install the matching Core checkout first. Before running the full
+suite, set `ipss.qualification.expectedCoreSha` to the trusted SHA-256 of that
+Core JAR in the [test configuration](docs/test-configuration.md).
 
 ##### Maven-based Development
 

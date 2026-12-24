@@ -8,6 +8,7 @@ import org.junit.jupiter.api.io.TempDir;
  * constants/marker are attached after LF, not decoded from a CHV DYR record.
  * Conducting-only consistent policy is explicit and is not native equivalence.
  */
+@org.junit.jupiter.api.Tag("hvdc-two-processors")
 public class Chvdc2ConsistentPhysicalEngineTest {
     @TempDir Path folder;
     @Test void actualImportedTerminalsColdPowerAndTwentyNominalSteps()throws Exception{

@@ -9,8 +9,8 @@
         <maven.source.skip>true</maven.source.skip>
         <revision>1.6.2-SNAPSHOT</revision>
         <ipss.core.version>1.6.2-SNAPSHOT</ipss.core.version>
-        <maven.compiler.source>21</maven.compiler.source>
-        <maven.compiler.target>21</maven.compiler.target>
+        <maven.compiler.source>25</maven.compiler.source>
+        <maven.compiler.target>25</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
     </properties>

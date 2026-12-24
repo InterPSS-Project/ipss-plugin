@@ -121,6 +121,24 @@
                 <configuration>
                     <excludedGroups>${test.excludedGroups}</excludedGroups>
                 </configuration>
+                <executions>
+                    <execution>
+                        <id>default-test</id>
+                        <configuration>
+                            <excludedGroups>hvdc-two-processors,${test.excludedGroups}</excludedGroups>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>hvdc-two-processors</id>
+                        <phase>test</phase>
+                        <goals><goal>test</goal></goals>
+                        <configuration>
+                            <groups>hvdc-two-processors</groups>
+                            <argLine>-Xmx2g -XX:ActiveProcessorCount=2</argLine>
+                            <reportsDirectory>${project.build.directory}/surefire-reports/hvdc-two-processors</reportsDirectory>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
         </plugins>
     </build>
