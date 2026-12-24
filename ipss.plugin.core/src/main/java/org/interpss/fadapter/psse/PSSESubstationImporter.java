@@ -28,6 +28,7 @@ import com.interpss.core.aclf.BaseAclfBus;
 import com.interpss.core.aclf.adj.SwitchedShunt;
 import com.interpss.core.net.Branch;
 import com.interpss.core.net.NameTag;
+import com.interpss.core.net.NetFactory;
 import com.interpss.core.net.Substation;
 import com.interpss.core.net.nb.NBEquipConnection;
 import com.interpss.core.net.nb.NBModelEquipType;
@@ -546,8 +547,19 @@ public class PSSESubstationImporter {
 		}
 		case FIXED_SHUNT:
 			return bus.getCompensator(eqId);
-		case IND_MACH:
-			return builder.getNamedEquipment("I|" + bus.getId() + "|" + eqId);
+		case IND_MACH: {
+			String key = "I|" + bus.getId() + "|" + eqId;
+			NameTag machine = builder.getNamedEquipment(key);
+			// ACLF export writes the initialized machine as its IM-<id> equivalent load.
+			// Restore the terminal identity without adding a second power injection.
+			if (machine == null && bus.getContributeLoad("IM-" + eqId) != null) {
+				machine = NetFactory.eINSTANCE.createNameTag();
+				machine.setId(eqId);
+				machine.setName(eqId);
+				builder.registerNamedEquipment(key, machine);
+			}
+			return machine;
+		}
 		default:
 			return null;
 		}

@@ -23,6 +23,7 @@ public class PSSEDataRec {
     private final List<String> fields = new ArrayList<>();
     private String nameTagDescription;
     private String externalUid;
+    private String trailingComment;
 
     public PSSEDataRec() {}
 
@@ -34,6 +35,7 @@ public class PSSEDataRec {
         fields.clear();
         nameTagDescription = null;
         externalUid = null;
+        trailingComment = "";
         parseNameTagMetadata(lineStr);
         String str = removeComments(lineStr);
 
@@ -109,7 +111,10 @@ public class PSSEDataRec {
             if (c == '/' && !inQuotes) {
                 boolean preceded = i == 0 || Character.isWhitespace(str.charAt(i - 1));
                 boolean followed = i + 1 >= str.length() || Character.isWhitespace(str.charAt(i + 1));
-                if (preceded || followed) break;
+                if (preceded || followed) {
+                    trailingComment = str.substring(i + 1).trim();
+                    break;
+                }
             }
             result.append(c);
         }
@@ -117,6 +122,8 @@ public class PSSEDataRec {
     }
 
     public int size() { return fields.size(); }
+
+    String getTrailingComment() { return trailingComment; }
 
     public boolean hasNameTagMetadata() { return nameTagDescription != null; }
 

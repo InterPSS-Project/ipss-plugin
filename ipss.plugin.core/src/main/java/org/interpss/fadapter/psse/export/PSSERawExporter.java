@@ -13,6 +13,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.StringJoiner;
+import java.util.stream.Collectors;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -41,7 +42,6 @@ import org.interpss.fadapter.psse.PsseLoadflowSolutionSettings;
 public class PSSERawExporter {
 	private final JsonObject network;
 	private final int version;
-	private final double baseMva;
 	private final List<String> systemWideDataLines;
 
 	public PSSERawExporter(BaseAclfNetwork<?, ?> aclfNet, int version) {
@@ -58,7 +58,6 @@ public class PSSERawExporter {
 		this.systemWideDataLines = initializer instanceof PsseLoadflowSolutionSettings settings
 				? settings.rawLines() : List.of();
 		this.network = new PSSEJsonExporter(aclfNet, exportSolvedState).export().getAsJsonObject("network");
-		this.baseMva = firstDataRow("caseid").get(1).getAsDouble();
 	}
 
 	public void export(Path path) throws IOException {
@@ -71,8 +70,9 @@ public class PSSERawExporter {
 
 	public String exportToString() {
 		StringBuilder out = new StringBuilder();
-		out.append("0, ").append(n(baseMva)).append(", ").append(version)
-				.append(", 0, 1, 60.0 / PSS/E RAW exported by InterPSS\n");
+		JsonArray caseId = firstDataRow("caseid");
+		out.append("0, ").append(caseId.get(1).getAsDouble()).append(", ").append(version)
+				.append(", 0, 1, ").append(caseId.get(5).getAsDouble()).append(" / PSS/E RAW exported by InterPSS\n");
 		out.append("InterPSS RAW export\n");
 		out.append("Exported from ACLF network\n");
 		if (version == 30) {
@@ -124,10 +124,54 @@ public class PSSERawExporter {
 			end(out, "INTERFACE DATA", "INTERFACE ELEMENT DATA");
 			end(out, "INTERFACE ELEMENT DATA", "SUBSTATION DATA");
 		}
+		if (version >= 34 && network.has("sub")) {
+			if (version < 36) end(out, "INDUCTION MACHINE DATA", "SUBSTATION DATA");
+			writeSubstations(out);
+		}
 		out.append("Q\n");
 		return out.toString();
 	}
 
+	private Map<Integer, List<JsonArray>> bySubstation(String section) {
+		return rawRows(section).stream().collect(Collectors.groupingBy(row -> row.get(0).getAsInt()));
+	}
+
+	private void writeSubstations(StringBuilder out) {
+		var nodes = bySubstation("subnode");
+		var switches = bySubstation("subswd");
+		var terminals = bySubstation("subterm");
+		for (JsonArray station : rawRows("sub")) {
+			int id = station.get(0).getAsInt();
+			out.append(csv(station.asList())).append('\n');
+			for (JsonArray node : nodes.getOrDefault(id, List.of())) {
+				out.append(csv(node.asList().subList(1, node.size()))).append('\n');
+			}
+			end(out, "SUBSTATION NODE DATA", "SUBSTATION SWITCHING DEVICE DATA");
+			for (JsonArray sw : switches.getOrDefault(id, List.of())) {
+				out.append(csv(sw.asList().subList(1, 9)));
+				// v34/v35 reserve three numeric rating slots. The model stores only the rating name.
+				if (version < 36) out.append(",0,0,0");
+				if (version >= 36 || !sw.get(9).getAsString().isEmpty()) {
+					out.append(',').append(rawValue(sw.get(9)));
+				}
+				out.append('\n');
+			}
+			end(out, "SUBSTATION SWITCHING DEVICE DATA", "SUBSTATION TERMINAL DATA");
+			for (JsonArray term : terminals.getOrDefault(id, List.of())) {
+				// RAW places I before the node, omits absent J/K buses and puts ID last.
+				List<JsonElement> values = new ArrayList<>();
+				values.add(term.get(4));
+				values.add(term.get(1));
+				values.add(term.get(2));
+				if (hasValue(term.get(5))) values.add(term.get(5));
+				if (hasValue(term.get(6))) values.add(term.get(6));
+				values.add(term.get(3));
+				out.append(csv(values)).append('\n');
+			}
+			out.append("0 / END OF SUBSTATION TERMINAL DATA\n");
+		}
+		out.append("0 / END OF SUBSTATION DATA\n");
+	}
 
 	private void writeMultiTerminalDcSection(StringBuilder out) {
 		for (JsonArray header : rawRows("ntermdc")) {
@@ -494,7 +538,13 @@ public class PSSERawExporter {
 					values.add(row.get("b" + i));
 				}
 			}
-			out.append(csv(values)).append('\n');
+			out.append(csv(values));
+			// v34 has no shunt ID column. Keep terminal references unambiguous on reimport.
+			JsonElement shuntId = row.get("shntid");
+			if (version == 34 && network.has("sub") && hasValue(shuntId) && !"1".equals(shuntId.getAsString())) {
+				out.append(" / IPSS_SHUNT_ID=").append(shuntId.getAsString());
+			}
+			out.append('\n');
 		}
 	}
 

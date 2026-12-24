@@ -1142,6 +1142,9 @@ public class PSSEDirectParser {
             binit = rec.getDouble(11, 0.0);
         } else if (version >= 32) {
             // v32-34: I, MODSW, ADJM, ST, VSWHI, VSWLO, SWREG, RMPCT, RMIDNT, BINIT, N1, B1, ...
+            if (version == 34 && rec.getTrailingComment().startsWith("IPSS_SHUNT_ID=")) {
+                shuntId = rec.getTrailingComment().substring("IPSS_SHUNT_ID=".length()).trim();
+            }
             modsw = rec.getInt(1, 1);
             stat = rec.getInt(3, 1);
             vswhi = rec.getDouble(4, 1.0);

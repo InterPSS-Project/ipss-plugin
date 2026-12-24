@@ -67,6 +67,7 @@ import com.interpss.core.aclf.hvdc.VSCConverter;
 import com.interpss.core.aclf.facts.StaticVarCompensator;
 import com.interpss.core.algo.LoadflowAlgorithm;
 import com.interpss.core.algo.LoadflowAlgorithmInitializer;
+import com.interpss.core.net.Bus;
 import com.interpss.dstab.svc.FixedShuntAdmittance;
 
 /**
@@ -199,9 +200,50 @@ public class PSSEJsonExporter {
 		network.add("zone", zoneSection());
 		network.add("owner", ownerSection());
 		network.add("facts", factsSection());
+		if (aclfNet.isNodeBreakerModel()) {
+			addSubstationSections(network, aclfNet);
+		}
 		return root;
 	}
 
+	private static void addSubstationSections(JsonObject network, BaseAclfNetwork<?, ?> net) {
+		JsonObject stations = section(List.of("isub", "name", "lati", "long", "srg"));
+		JsonObject nodes = section(List.of("isub", "inode", "name", "ibus", "stat", "vm", "va"));
+		JsonObject switches = section(List.of("isub", "inode", "jnode", "swdid", "name",
+				"type", "stat", "nstat", "xpu", "rsetnam"));
+		JsonObject terminals = section(List.of("isub", "inode", "type", "eqid", "ibus", "jbus", "kbus"));
+		for (var station : net.getSubstationMap().values()) {
+			long id = station.getNumber();
+			stations.getAsJsonArray("data").add(row(id, station.getName(), station.getLatitude(),
+					station.getLongitude(), station.getGroundingResistance()));
+			for (var node : station.getNbNodeList()) {
+				nodes.getAsJsonArray("data").add(row(id, node.getNumber(), node.getName(),
+						node.getBus() == null ? 0 : busNumber(node.getBus()), node.isStatus() ? 1 : 0,
+						node.getVoltageMag(), node.getVoltageAng()));
+			}
+			for (var sw : station.getNbSwitchList()) {
+				switches.getAsJsonArray("data").add(row(id, sw.getFromNBNode().getNumber(),
+						sw.getToNBNode().getNumber(), sw.getCircuitId(), sw.getName(),
+						sw.getSwitchType().getValue() + 1, sw.getCurrentStatus(), sw.getNormalStatus(),
+						sw.getXpu(), nullToEmpty(sw.getNameRating())));
+			}
+			for (var conn : station.getNbEquipConnectList()) {
+				// The importer keeps TYPE:EQID even when B and 2 share the same equipment type.
+				String[] terminal = nullToEmpty(conn.getName()).split(":", 2);
+				if (terminal.length != 2 || terminal[0].isEmpty() || conn.getFromBus() == null) {
+					throw new IllegalStateException("Missing terminal type, ID or source bus for " + conn.getId());
+				}
+				terminals.getAsJsonArray("data").add(row(id,
+						conn.getBnNode() == null ? 0 : conn.getBnNode().getNumber(), terminal[0], terminal[1],
+						busNumber(conn.getFromBus()), conn.getToBus() == null ? null : busNumber(conn.getToBus()),
+						conn.getTertBus() == null ? null : busNumber(conn.getTertBus())));
+			}
+		}
+		network.add("sub", stations);
+		network.add("subnode", nodes);
+		network.add("subswd", switches);
+		network.add("subterm", terminals);
+	}
 
 	/** Preserve the complete MTDC topology; omitting terminals changes AC injections. */
 	private void addMultiTerminalDcSections(JsonObject network) {
@@ -1411,7 +1453,7 @@ public class PSSEJsonExporter {
 				|| voltage < range.getMin() - tolerance);
 	}
 
-	private static int busNumber(AclfBus bus) {
+	private static int busNumber(Bus bus) {
 		if (bus.getNumber() > 0) return (int) bus.getNumber();
 		return busNumber(bus.getId(), 0);
 	}
